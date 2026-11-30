@@ -194,6 +194,16 @@ Buffs: {
 		Description: Increases wing time and horizontal flight
 	}
 
+	DraconicSurge: {
+		DisplayName: Draconic Surge
+		Description: Dragon soul power enhances your flight, defense, and revival
+	}
+
+	DraconicSurgeCooldown: {
+		DisplayName: Dragon Soul Cooldown
+		Description: The dragon soul power is regathering
+	}
+
 	TitanScale: {
 		DisplayName: Titan Scale
 		Description: Increases knockback resistance, defense, and damage reduction
@@ -947,6 +957,19 @@ Items: {
 	RevivifyPotion: {
 		DisplayName: Revivify Potion
 		Tooltip: Damage taken restores one fifteenth of the damage as life
+	}
+
+	DraconicElixir: {
+		DisplayName: Draconic Elixir
+		Tooltip:
+			'''
+			35% increased wing flight time and 15% increased horizontal flight speed and acceleration
+			+16 defense
+			Base effects stack independently with Calamity's native Draconic Elixir
+			Revival enhancement applies only to CalamityRebirth's Auric Tesla set
+			Its God Slayer or Silva revival restores full life
+			This healing consumes Draconic Surge and grants a 30-second Dragon Soul Cooldown
+			'''
 	}
 
 	ShatteringPotion: {

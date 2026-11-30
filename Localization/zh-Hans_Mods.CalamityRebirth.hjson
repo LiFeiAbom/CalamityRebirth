@@ -194,6 +194,16 @@ Buffs: {
 		Description: 提高翅膀飞行时间和水平飞行能力
 	}
 
+	DraconicSurge: {
+		DisplayName: 龙之涌动
+		Description: 龙魂之力正在强化你的飞行、防御与复苏
+	}
+
+	DraconicSurgeCooldown: {
+		DisplayName: 龙魂冷却
+		Description: 龙魂之力正在重新聚集
+	}
+
 	TitanScale: {
 		DisplayName: 泰坦之鳞
 		Description: 提高击退抗性、防御和伤害减免
@@ -949,6 +959,19 @@ Items: {
 	RevivifyPotion: {
 		DisplayName: 新生药水
 		Tooltip: 受到伤害时按伤害的十五分之一回复生命
+	}
+
+	DraconicElixir: {
+		DisplayName: 龙魂秘药
+		Tooltip:
+			'''
+			翅膀飞行时间提高 35%，水平飞行速度与加速度各提高 15%
+			防御 +16
+			基础效果与灾厄原生龙魂秘药独立叠加
+			复活强化仅对本模组古圣金源套装生效
+			其弑神者或始源林海复苏会回满生命
+			该治疗会消耗龙之涌动并使你获得 30 秒龙魂冷却
+			'''
 	}
 
 	ShatteringPotion: {

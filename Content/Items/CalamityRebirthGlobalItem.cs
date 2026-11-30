@@ -113,6 +113,16 @@ namespace CalamityRebirth.Content.Items
         {
             VanillaNerfRevertSystem.RestoreVerticalWingSpeeds(item, ref maxAscentMultiplier);
         }
+        /// <summary>本工程龙之涌动提高翅膀水平速度与加速度，并与灾厄原生效果独立叠加。</summary>
+        public override void HorizontalWingSpeeds(Item item, Player player
+            , ref float speed, ref float acceleration)
+        {
+            CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
+            if (!modPlayer.draconicSurge)
+                return;
+            speed *= 1.15f;
+            acceleration *= 1.15f;
+        }
         /// <summary>
         /// 向三个灾厄分支的血肉宿主与掠夺者宝藏袋追加血神核心系列掉落。
         /// 2.2.2 把血腥蠕虫牙设为血肉宿主的专家门槛物品，因此只在它的宝藏袋中固定掉落。

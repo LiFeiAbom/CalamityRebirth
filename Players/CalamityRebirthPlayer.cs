@@ -105,6 +105,8 @@ namespace CalamityRebirth.Players
         public bool revivify;
         /// <summary>本帧是否受到翱翔药水影响。</summary>
         public bool soaring;
+        /// <summary>本帧是否由本工程龙魂秘药点亮龙之涌动。</summary>
+        public bool draconicSurge;
         /// <summary>本帧是否受到泰坦之鳞药水影响。</summary>
         public bool titanScale;
         /// <summary>本帧是否受到胜利药水影响。</summary>
@@ -298,6 +300,7 @@ namespace CalamityRebirth.Players
             profanedRage = false;
             revivify = false;
             soaring = false;
+            draconicSurge = false;
             titanScale = false;
             triumph = false;
             bloodflareCore = false;
@@ -2026,6 +2029,11 @@ namespace CalamityRebirth.Players
             }
             if (soaring)
                 Player.wingTimeMax = (int)(Player.wingTimeMax * 1.1);
+            if (draconicSurge)
+            {
+                Player.wingTimeMax = (int)(Player.wingTimeMax * 1.35);
+                Player.statDefense += 16;
+            }
             if (profanedRage)
             {
                 Player.GetCritChance<GenericDamageClass>() += 12;
@@ -2074,6 +2082,23 @@ namespace CalamityRebirth.Players
             }
             if (vodka)
                 Player.statDefense -= 5;
+        }
+        /// <summary>本工程龙魂秘药自身的冷却是否正在阻止再次饮用。</summary>
+        internal bool IsLocalDraconicSurgeOnCooldown
+            => Player.HasBuff(ModContent.BuffType<DraconicSurgeCooldown>());
+        /// <summary>判断本工程古圣金源套装是否可以消耗龙之涌动强化复苏。</summary>
+        private bool HasAuricTeslaDraconicSurgeForRevival()
+            => auricSet && draconicSurge && !IsLocalDraconicSurgeOnCooldown;
+        /// <summary>
+        /// 消耗本工程龙之涌动并施加三十秒专属冷却；灾厄原生龙之涌动保持独立。
+        /// </summary>
+        private void ConsumeDraconicSurge()
+        {
+            int ownBuffType = ModContent.BuffType<DraconicSurge>();
+            if (Player.HasBuff(ownBuffType))
+                Player.ClearBuff(ownBuffType);
+            Player.AddBuff(ModContent.BuffType<DraconicSurgeCooldown>(), 30 * 60);
+            draconicSurge = false;
         }
         /// <summary>
         /// 把世界内尚未进入拾取延迟的掉落物向玩家加速。
@@ -3091,7 +3116,10 @@ namespace CalamityRebirth.Players
             if (godSlayerShrapnelCooldown > 0)
                 godSlayerShrapnelCooldown--;
         }
-        /// <summary>触发弑神保命：回复 100 生命并附加 45 秒冷却。</summary>
+        /// <summary>
+        /// 触发弑神保命：本工程古圣金源套装且龙魂生效时回满生命，否则回复 100 生命，
+        /// 并附加 45 秒冷却。
+        /// </summary>
         private bool TryActivateGodSlayerRevival()
         {
             if (!godSlayer || godSlayerCooldown)
@@ -3107,8 +3135,12 @@ namespace CalamityRebirth.Players
                 Main.dust[dust].scale *= 1f + Main.rand.Next(40) * 0.01f;
                 Main.dust[dust].shader = GameShaders.Armor.GetSecondaryShader(Player.cWaist, Player);
             }
-            Player.statLife = Math.Min(Player.statLifeMax2, Player.statLife + 100);
-            Player.HealEffect(100);
+            bool draconicRevival = HasAuricTeslaDraconicSurgeForRevival();
+            int heal = draconicRevival ? Player.statLifeMax2 : 100;
+            Player.statLife = Math.Min(Player.statLifeMax2, Player.statLife + heal);
+            Player.HealEffect(heal);
+            if (draconicRevival)
+                ConsumeDraconicSurge();
             Player.AddBuff(ModContent.BuffType<GodSlayerCooldown>(), 2700);
             return true;
         }
@@ -4897,7 +4929,10 @@ namespace CalamityRebirth.Players
             }
             return targetIndex;
         }
-        /// <summary>触发致命伤保护、生命惩罚计数和 10 秒复苏标记。</summary>
+        /// <summary>
+        /// 触发致命伤保护、生命惩罚计数和 10 秒复苏标记；
+        /// 本工程古圣金源套装且龙魂生效时首次触发回满生命。
+        /// </summary>
         private bool TryActivateSilvaRevival()
         {
             if (!silvaSet || silvaCountdown <= 0)
@@ -4908,6 +4943,13 @@ namespace CalamityRebirth.Players
             {
                 SoundEngine.PlaySound(SoundID.Item60, Player.position);
                 Player.AddBuff(ModContent.BuffType<SilvaRevival>(), 600);
+                if (HasAuricTeslaDraconicSurgeForRevival())
+                {
+                    int heal = Player.statLifeMax2;
+                    Player.statLife = Math.Min(Player.statLifeMax2, Player.statLife + heal);
+                    Player.HealEffect(heal);
+                    ConsumeDraconicSurge();
+                }
             }
             hasSilvaEffect = true;
             if (Player.statLife < 1)
