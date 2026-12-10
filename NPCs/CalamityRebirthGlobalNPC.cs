@@ -32,12 +32,6 @@ namespace CalamityRebirth.NPCs
     /// </summary>
     internal class CalamityRebirthGlobalNPC : GlobalNPC
     {
-        /// <summary>当前 NPC 是否处于近战饰品强化后的原版狱火状态。</summary>
-        public bool warriorBurning;
-        /// <summary>当前 NPC 是否处于烈火手套EX强化后的原版破晓状态。</summary>
-        public bool warriorDaybreak;
-        /// <summary>当前 NPC 是否处于晶光头骨强化后的原版触电状态。</summary>
-        public bool crystalSkullElectrified;
         /// <summary>当前 NPC 是否处于始源林海迟滞状态。</summary>
         public bool silvaHysteresis;
         /// <summary>当前 NPC 是否处于魔影灼燃状态。</summary>
@@ -55,9 +49,6 @@ namespace CalamityRebirth.NPCs
         /// </summary>
         public override void ResetEffects(NPC npc)
         {
-            warriorBurning = false;
-            warriorDaybreak = false;
-            crystalSkullElectrified = false;
             silvaHysteresis = false;
             demonshadeBurn = false;
             enraged = false;
@@ -81,38 +72,6 @@ namespace CalamityRebirth.NPCs
         /// </summary>
         public override void UpdateLifeRegen(NPC npc, ref int damage)
         {
-            if (warriorBurning)
-            {
-                if (npc.lifeRegen > 0)
-                    npc.lifeRegen = 0;
-                npc.lifeRegen -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcBurningLifeRegenLoss;
-                if (damage < Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcBurningDamagePerSecond)
-                    damage = Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                        .NpcBurningDamagePerSecond;
-            }
-            if (warriorDaybreak)
-            {
-                npc.lifeRegen += Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .GetVanillaNpcDaybreakLifeRegenLoss(npc);
-                if (npc.lifeRegen > 0)
-                    npc.lifeRegen = 0;
-                npc.lifeRegen -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcDaybreakLifeRegenLoss;
-                if (damage < Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcDaybreakDamagePerSecond)
-                    damage = Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                        .NpcDaybreakDamagePerSecond;
-            }
-            if (crystalSkullElectrified)
-            {
-                if (npc.lifeRegen > 0)
-                    npc.lifeRegen = 0;
-                npc.lifeRegen -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcLifeRegenLoss;
-                if (damage < Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDamagePerSecond)
-                    damage = Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDamagePerSecond;
-            }
             if (silvaHysteresis)
             {
                 if (npc.lifeRegen > 0)
@@ -140,32 +99,6 @@ namespace CalamityRebirth.NPCs
         public override Color? GetAlpha(NPC npc, Color drawColor)
         {
             return enraged ? new Color(200, 50, 50, npc.alpha) : null;
-        }
-        /// <summary>
-        /// 在受击最终结算阶段降低防御并提高承伤倍率。
-        /// 两种减益都采用乘算承伤，因此同时存在时会保留彼此独立的增伤效果。
-        /// </summary>
-        public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers)
-        {
-            if (warriorBurning)
-            {
-                modifiers.Defense.Flat -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcBurningDefenseLoss;
-                modifiers.FinalDamage *= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcBurningDamageTakenMultiplier;
-            }
-            if (warriorDaybreak)
-            {
-                modifiers.Defense.Flat -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcDaybreakDefenseLoss;
-                modifiers.FinalDamage *= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .NpcDaybreakDamageTakenMultiplier;
-            }
-            if (crystalSkullElectrified)
-            {
-                modifiers.Defense.Flat -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDefenseLoss;
-                modifiers.FinalDamage *= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDamageTakenMultiplier;
-            }
         }
         /// <summary>
         /// 龙蒿套装持有者附近的合法敌怪死亡时，有 1/5 概率额外掉落红心。
@@ -254,11 +187,6 @@ namespace CalamityRebirth.NPCs
         /// </summary>
         public override void DrawEffects(NPC npc, ref Color drawColor)
         {
-            if (crystalSkullElectrified)
-            {
-                Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
-                    .SpawnNpcElectricVisuals(npc);
-            }
             if (demonshadeBurn)
                 DemonshadeBurnParticleSet.SpawnSurfaceVisuals(npc);
         }

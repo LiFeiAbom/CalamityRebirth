@@ -290,22 +290,6 @@ Items: {
 			'''
 	}
 
-	AncientAuricWings: {
-		DisplayName: 灼辉金源之翼
-		Tooltip:
-			'''
-			绝对惊艳
-			+8% 伤害
-			+8% 暴击率
-			+8% 伤害减免
-			水平速度：12
-			水平加速度倍率：3
-			飞行时间：400
-			极佳的垂直速度
-			免疫摔落伤害
-			'''
-	}
-
 	AngelTreads: {
 		DisplayName: 天使之靴
 		Tooltip:
@@ -504,11 +488,10 @@ Items: {
 			最大生命和伤害减免提高 {3}% 和 {4}%，防御提高 {5}
 			移动速度和全职业击退提高 {6}% 和 {7}%
 			飞行时间提高 {8}%
-			生命再生和魔力再生提高 {9} HP/s 和 {10} MP/s
-			魔力消耗降低 {11}%
+			生命再生提高 {9} HP/s
 			'''
 		ProgressHeader: 首领进度：{0}/{1}（{2}%）。每完成一个节点，归一心元石都会成长。
-		ProgressPerNode: 每完成一个节点：成长属性 +{0}%，防御 +{1}，飞行时间 +{2}%，生命与魔力再生 +{3} HP/MP/s
+		ProgressPerNode: 每完成一个节点：成长属性 +{0}%，防御 +{1}，飞行时间 +{2}%，生命再生 +{3} HP/s
 		ProgressCompleted: "[x]"
 		ProgressPending: "[ ]"
 		ProgressNode1: 石巨人
@@ -538,9 +521,9 @@ Items: {
 			'''
 			“被不可知的仇恨摧毁，却仍保留着归一心元石的全部力量……”
 			伤害、暴击率、近战攻速、最大生命、伤害减免、移动速度和全职业击退提高 20%
-			防御提高 20，魔力消耗降低 20%
+			防御提高 20
 			飞行时间提高 35%，额外获得 2 个召唤栏
-			生命再生和魔力再生提高 5 HP/s 和 5 MP/s
+			生命再生提高 5 HP/s
 			[SHATTERED_LEVEL]
 			[SHATTERED_PROGRESS]
 			'''
@@ -589,45 +572,6 @@ Items: {
 			'''
 	}
 
-	WarriorEmblemEX: {
-		DisplayName: 战士徽章EX
-		Tooltip:
-			'''
-			+18% 近战伤害
-			+8% 近战暴击率
-			+12% 近战攻击速度
-			近战命中会造成狱火
-			'''
-	}
-
-	FireGauntletEX: {
-		DisplayName: 烈火手套EX
-		Tooltip:
-			'''
-			+22% 近战伤害
-			+22% 近战暴击率
-			+22% 近战攻击速度
-			+400 仇恨值
-			近战击退和近战武器大小提高 10%
-			允许自动挥舞近战武器和鞭子
-			获得烈火手套和天界壳的效果
-			近战命中会造成狱火
-			近战命中会造成破晓
-			'''
-	}
-
-	RangerEmblemEX: {
-		DisplayName: 游侠徽章EX
-		Tooltip:
-			'''
-			+18% 远程伤害
-			+8% 远程暴击率
-			+12% 射击速度
-			+8% 弹药飞行速度
-			20% 概率不消耗弹药
-			'''
-	}
-
 	DaedalusEmblem: {
 		DisplayName: 代达罗斯纹章
 		Tooltip:
@@ -661,49 +605,6 @@ Items: {
 			20% 概率不消耗弹药
 			箭矢有较小概率分裂成两枚镜像箭矢
 			非箭类远程弹幕最终伤害提高 5%
-			'''
-	}
-
-	SniperScopeEX: {
-		DisplayName: 狙击镜EX
-		Tooltip:
-			'''
-			+22% 远程伤害
-			+22% 远程暴击率
-			+22% 射击速度
-			+22% 远程弹幕飞行速度
-			40% 概率不消耗弹药
-			-400 仇恨
-			获得熔岩箭袋和潜行者箭袋的其余效果
-			饰品可见时获得步枪瞄准镜的缩放能力
-			'''
-	}
-
-	SorcererEmblemEX: {
-		DisplayName: 法师徽章EX
-		Tooltip:
-			'''
-			+18% 魔法伤害
-			+8% 魔法暴击率
-			+12% 施法速度
-			+100 最大魔力值
-			+2 魔力/秒
-			降低 10% 魔力消耗
-			'''
-	}
-
-	CelestialEmblemEX: {
-		DisplayName: 天界纹章EX
-		Tooltip:
-			'''
-			+22% 魔法伤害
-			+22% 魔法暴击率
-			+22% 施法速度
-			+200 最大魔力值
-			+4 魔力/秒
-			降低 40% 魔力消耗
-			免疫魔力病
-			获得奥术花、天界手铐和魔力斗篷的效果
 			'''
 	}
 
@@ -791,67 +692,6 @@ Items: {
 			+20% 盗贼伤害与暴击率
 			召唤攻击施加时间之殇与暗影焰
 			允许连续跳跃、爬墙、冲刺和闪避攻击
-			'''
-	}
-
-	SummonerEmblemEX: {
-		DisplayName: 召唤师徽章EX
-		Tooltip:
-			'''
-			+18% 召唤伤害
-			+2 召唤栏
-			+1 哨兵栏
-			+12% 鞭子攻击速度
-			+12% 鞭子攻击范围
-			+24% 召唤击退
-			召唤伤害无视目标 10% 防御
-			'''
-	}
-
-	PapyrusScarabEX: {
-		DisplayName: 甲虫莎草纸EX
-		Tooltip:
-			'''
-			+22% 召唤伤害
-			+22% 鞭子攻击速度
-			+22% 鞭子攻击范围
-			+4 召唤栏
-			+1 哨兵栏
-			+44% 召唤击退
-			召唤伤害无视目标 30% 防御
-			'''
-	}
-
-	RogueEmblemEX: {
-		DisplayName: 盗贼徽章EX
-		Tooltip:
-			'''
-			+18% 盗贼伤害
-			+8% 盗贼暴击率
-			+12% 盗贼武器攻击速度
-			+60 最大潜行值
-			潜行打击只消耗 75% 最大潜行值
-			潜行值恢复速度提高 5%
-			静止不动时额外提高 5% 潜行值恢复速度
-			'''
-	}
-
-	CrystalSkull: {
-		DisplayName: 晶光头骨
-		Tooltip:
-			'''
-			+120 最大潜行值
-			+22% 盗贼伤害
-			+22% 盗贼暴击率
-			+22% 盗贼攻击速度
-			+10% 潜行值恢复速度
-			潜行攻击只消耗 50% 最大潜行值
-			盗贼攻击有 10% 概率召唤闪电
-			闪电会造成触电
-			获得电工手套的效果
-			潜行命中时召唤电火花，每枚造成 95 点基础伤害
-			触电对敌人：受到的伤害增加 5%，防御降低 5 点，每秒损失 125 点生命
-			触电对玩家：防御降低 15 点，每秒损失 30 点生命
 			'''
 	}
 
@@ -2462,11 +2302,6 @@ Items: {
 }
 
 Rarities: {
-	WarriorEXRarity.DisplayName: 战士EX
-	RangerEXRarity.DisplayName: 游侠EX
-	SorcererEXRarity.DisplayName: 法师EX
-	SummonerEXRarity.DisplayName: 召唤EX
-	RogueEXRarity.DisplayName: 盗贼EX
 	BurnishedAuricRarity.DisplayName: 灼辉金源
 	CosmicPurpleRarity.DisplayName: 宇宙暗紫
 	TurquoiseRarity.DisplayName: 绿松石
@@ -2515,8 +2350,6 @@ Projectiles: {
 	FabRay.DisplayName: 绝学光束
 	FabOrb.DisplayName: 绝学法球
 	FabBolt.DisplayName: 绝学追踪弹
-	CrystalSkullLightning.DisplayName: 晶光头骨闪电
-	CrystalSkullSpark.DisplayName: 晶光头骨电火花
 	AbyssalMirrorProjectile.DisplayName: 深渊魔镜弹幕
 	EclipseMirrorBurst.DisplayName: 蚀日魔镜闪光
 	NanotechBlade.DisplayName: 纳米刀刃

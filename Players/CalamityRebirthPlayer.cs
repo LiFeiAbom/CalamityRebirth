@@ -47,8 +47,6 @@ namespace CalamityRebirth.Players
         public const byte MsgShieldSlamDash = 2;
         /// <summary>盾牌冲刺撞击粒子表现的同步消息码。</summary>
         public const byte MsgShieldSlamDashHit = 3;
-        /// <summary>晶光头骨潜行治疗来源。</summary>
-        public const byte HealRequestCrystalSkull = 0;
         /// <summary>新生药水受击治疗来源。</summary>
         public const byte HealRequestRevivify = 1;
         /// <summary>光合作用红心治疗来源。</summary>
@@ -137,30 +135,14 @@ namespace CalamityRebirth.Players
         private int shatteredRageGainCooldown;
         /// <summary>血肉图腾接触减伤剩余冷却帧数。</summary>
         private int fleshTotemCooldown;
-        /// <summary>本帧是否装备了战士徽章EX，用于近战命中附加强化狱火。</summary>
-        public bool warriorEmblemEX;
-        /// <summary>本帧是否装备了烈火手套EX，用于复合增益和附加两种近战减益。</summary>
-        public bool fireGauntletEX;
         /// <summary>本帧是否装备魔君之证章，用于经典近战面板、低生命增伤与圣火命中。</summary>
         public bool yharimsInsignia;
         /// <summary>本帧是否装备元素之握，用于近战面板、命中与 PvP 结算。</summary>
         public bool elementalGauntlet;
-        /// <summary>本帧是否装备了游侠徽章EX，用于远程省弹和弹速结算。</summary>
-        public bool rangerEmblemEX;
         /// <summary>本帧是否装备了代达罗斯纹章，用于 20% 概率不消耗弹药。</summary>
         public bool daedalusEmblem;
         /// <summary>本帧是否装备了元素箭袋，用于省弹、箭矢分裂与非箭弹幕增伤。</summary>
         public bool elementalQuiver;
-        /// <summary>本帧是否装备了狙击镜EX，用于远程省弹、弹速和瞄准能力。</summary>
-        public bool sniperScopeEX;
-        /// <summary>本帧是否装备了法师徽章EX，用于额外回蓝。</summary>
-        public bool sorcererEmblemEX;
-        /// <summary>本帧是否装备了天界纹章EX，用于高阶回蓝与隐藏兼容能力。</summary>
-        public bool celestialEmblemEX;
-        /// <summary>本帧是否装备了召唤师徽章EX，用于召唤穿防。</summary>
-        public bool summonerEmblemEX;
-        /// <summary>本帧是否装备了甲虫莎草纸EX，用于召唤穿防。</summary>
-        public bool papyrusScarabEX;
         /// <summary>本帧是否装备了始源暗影炎，用于仆从命中附加暗影焰。</summary>
         public bool theFirstShadowflame;
         /// <summary>本帧是否装备斯塔提斯的祝福。</summary>
@@ -169,10 +151,6 @@ namespace CalamityRebirth.Players
         public bool statisCurse;
         /// <summary>本帧是否装备斯塔提斯诅咒腰带。</summary>
         public bool statisBeltOfCurses;
-        /// <summary>本帧是否装备了盗贼徽章EX，用于晚装阶段应用三版本盗贼属性。</summary>
-        public bool rogueEmblemEX;
-        /// <summary>本帧是否装备了晶光头骨，用于盗贼属性、潜行追击与闪电结算。</summary>
-        public bool crystalSkull;
         /// <summary>本帧是否装备欺诈硬币。</summary>
         public bool coinofDeceit;
         /// <summary>本帧是否装备毁灭徽章。</summary>
@@ -213,12 +191,6 @@ namespace CalamityRebirth.Players
         private int amalgamFireCountdown;
         /// <summary>本帧是否装备纳米技术。</summary>
         public bool nanotech;
-        /// <summary>本帧玩家是否受到晶光头骨强化后的原版触电影响。</summary>
-        public bool crystalSkullElectrified;
-        /// <summary>本帧玩家是否受到近战饰品强化后的原版狱火影响。</summary>
-        public bool warriorBurning;
-        /// <summary>本帧玩家是否受到烈火手套EX强化后的原版破晓影响。</summary>
-        public bool warriorDaybreak;
         /// <summary>本帧玩家是否受到本模组自定义暗影焰影响。</summary>
         public bool shadowflameII;
         /// <summary>本帧是否装备王冠宝石；实际再生由 UpdateLifeRegen 统一结算。</summary>
@@ -275,14 +247,6 @@ namespace CalamityRebirth.Players
         public bool ataraxiaHitSound;
         /// <summary>玩家是否已经食用天界洋葱并永久获得额外饰品槽。</summary>
         public bool extraAccessoryML;
-        /// <summary>法力饰品的逐帧计时器，累计到 60 帧后统一回复每秒法力值。</summary>
-        public int passiveManaRegenTimer;
-        /// <summary>晶光头骨闪电的剩余冷却帧数。</summary>
-        private int crystalSkullLightningCooldown;
-        /// <summary>本次潜行打击已经触发电火花的命中次数。</summary>
-        private int crystalSkullStealthHitCount;
-        /// <summary>本次潜行打击是否已经触发过治疗。</summary>
-        private bool crystalSkullHealedThisStrike;
         /// <summary>镜子闪避的共享冷却帧数。</summary>
         private int mirrorDodgeCooldown;
         /// <summary>纳米技术潜行火花冷却帧数。</summary>
@@ -329,24 +293,14 @@ namespace CalamityRebirth.Players
             theCommunity = false;
             shatteredCommunity = false;
             shatteredCommunityItem = null;
-            warriorEmblemEX = false;
-            fireGauntletEX = false;
             yharimsInsignia = false;
             elementalGauntlet = false;
-            rangerEmblemEX = false;
             daedalusEmblem = false;
             elementalQuiver = false;
-            sniperScopeEX = false;
-            sorcererEmblemEX = false;
-            celestialEmblemEX = false;
-            summonerEmblemEX = false;
-            papyrusScarabEX = false;
             theFirstShadowflame = false;
             statisBlessing = false;
             statisCurse = false;
             statisBeltOfCurses = false;
-            rogueEmblemEX = false;
-            crystalSkull = false;
             coinofDeceit = false;
             ruinMedallion = false;
             silencingSheath = false;
@@ -364,9 +318,6 @@ namespace CalamityRebirth.Players
             fungalClump = false;
             theAmalgam = false;
             nanotech = false;
-            crystalSkullElectrified = false;
-            warriorBurning = false;
-            warriorDaybreak = false;
             shadowflameII = false;
             crownJewel = false;
             infectedJewel = false;
@@ -419,8 +370,6 @@ namespace CalamityRebirth.Players
         {
             if (enraged)
                 modifiers.FinalDamage *= 2.25f;
-            ApplySummonDefenseIgnore(item.DamageType, ref modifiers);
-            ApplyCrystalSkullStealthModifiers(item.DamageType, ref modifiers);
             ApplySilvaMeleeDamage(item, ref modifiers);
         }
         /// <summary>弹幕攻击 NPC 时应用召唤物无视防御与版本专属原版伤害回调。</summary>
@@ -428,8 +377,6 @@ namespace CalamityRebirth.Players
         {
             if (enraged)
                 modifiers.FinalDamage *= 2.25f;
-            ApplySummonDefenseIgnore(proj.DamageType, ref modifiers);
-            ApplyCrystalSkullStealthModifiers(proj.DamageType, ref modifiers);
             ApplyRogueMirrorHitModifiers(proj, ref modifiers);
             ApplyElementalQuiverProjectileBonus(proj, ref modifiers);
             ApplySilvaProjectileDamage(proj, ref modifiers);
@@ -457,33 +404,6 @@ namespace CalamityRebirth.Players
                 return;
             Player.runAcceleration *= 1.50f;
             Player.maxRunSpeed *= 1.50f;
-        }
-        /// <summary>
-        /// 将召唤饰品的无视防御比例转换为 DefenseEffectiveness 乘数。
-        /// 多个饰品的比例先相加，再一次性乘算，避免重复走命中修饰器。
-        /// </summary>
-        private void ApplySummonDefenseIgnore(DamageClass damageType, ref NPC.HitModifiers modifiers)
-        {
-            if (!damageType.CountsAsClass(DamageClass.Summon))
-                return;
-            float ignore = 0f;
-            if (summonerEmblemEX)
-                ignore += SummonerEmblemEX.DefenseIgnore;
-            if (papyrusScarabEX)
-                ignore += PapyrusScarabEX.DefenseIgnore;
-            if (ignore > 0f)
-                modifiers.DefenseEffectiveness *= 1f - ignore;
-        }
-        /// <summary>
-        /// 晶光头骨继承电工手套的潜行打击穿甲与增伤。
-        /// 只对当前灾厄版本确认处于潜行打击的盗贼伤害生效。
-        /// </summary>
-        private void ApplyCrystalSkullStealthModifiers(DamageClass damageType, ref NPC.HitModifiers modifiers)
-        {
-            if (!crystalSkull || !damageType.CountsAsClass(DamageClass.Throwing) || !CRUtil.IsStealthStrike(Player))
-                return;
-            modifiers.ArmorPenetration += CrystalSkull.StealthArmorPenetration;
-            modifiers.FinalDamage *= 1f + CrystalSkull.StealthDamageBonus;
         }
         /// <summary>
         /// 暗物质剑鞘与蚀日魔镜让盗贼潜行打击必定暴击。
@@ -520,7 +440,6 @@ namespace CalamityRebirth.Players
             ApplyMeleeHitDebuffs(target, hit.DamageType);
             ApplyPotionHitDebuffs(target);
             ApplyDemonshadeBurn(target);
-            ApplyCrystalSkullOnHit(target, hit, -1);
             if (item.CountsAsClass(DamageClass.Melee) || item.CountsAsClass(DamageClass.MeleeNoSpeed))
                 ApplyBloodflareMeleeHit(target);
             ApplyGodSlayerItemHit(item, hit);
@@ -533,7 +452,6 @@ namespace CalamityRebirth.Players
             ApplySummonAccessoryHitDebuffs(proj, target);
             ApplyPotionHitDebuffs(target);
             ApplyDemonshadeBurn(target);
-            ApplyCrystalSkullOnHit(target, hit, proj.type);
             ApplyNanotechOnHit(proj, hit);
             TrySpawnAbaddonCrit(proj, target, hit);
             ApplyTarragonProjectileHit(proj, target, hit);
@@ -591,17 +509,11 @@ namespace CalamityRebirth.Players
                 CalamityCompatUtil.TryAddBuff(target, "CalRD", "ArmorCrunch", 240);
             }
         }
-        /// <summary>
-        /// 仅对近战伤害附加减益：EX 近战饰品提供原版狱火强化，烈火手套EX额外提供破晓。
-        /// </summary>
+        /// <summary>仅对近战伤害附加魔君之证章与元素之握提供的减益。</summary>
         private void ApplyMeleeHitDebuffs(NPC target, DamageClass damageType)
         {
             if (!damageType.CountsAsClass(DamageClass.Melee))
                 return;
-            if (warriorEmblemEX || fireGauntletEX)
-                target.AddBuff(BuffID.OnFire3, WarriorEmblemEX.OnFireDuration);
-            if (fireGauntletEX)
-                target.AddBuff(BuffID.Daybreak, FireGauntletEX.DaybreakDuration);
             if (yharimsInsignia)
                 ApplyYharimsInsigniaHolyFire(target);
             if (elementalGauntlet)
@@ -621,50 +533,6 @@ namespace CalamityRebirth.Players
             ElementalGauntlet.ApplyDebuffs(target);
         }
         /// <summary>
-        /// 处理晶光头骨在盗贼命中后的全部效果。
-        /// 闪电对所有盗贼命中独立判定；潜行火花、治疗与穿甲则由潜行打击状态触发。
-        /// </summary>
-        private void ApplyCrystalSkullOnHit(NPC target, NPC.HitInfo hit, int triggerProjectileType)
-        {
-            if (!crystalSkull || !hit.DamageType.CountsAsClass(DamageClass.Throwing)
-                || Player.whoAmI != Main.myPlayer)
-                return;
-            TrySpawnCrystalSkullLightning(target, hit, triggerProjectileType);
-            bool stealthStrike = CRUtil.IsStealthStrike(Player);
-            if (!stealthStrike || crystalSkullStealthHitCount >= CrystalSkull.MaxSparkHitTriggers)
-                return;
-            crystalSkullStealthHitCount++;
-            if (!crystalSkullHealedThisStrike)
-            {
-                RequestHeal(Player, HealRequestCrystalSkull);
-                crystalSkullHealedThisStrike = true;
-            }
-            int sparkType = ModContent.ProjectileType<CrystalSkullSpark>();
-            int sparkDamage = CRUtil.GetRogueDamage(Player, CrystalSkull.SparkBaseDamage);
-            for (int i = 0; i < CrystalSkull.SparksPerTrigger; i++)
-            {
-                Vector2 velocity = new Vector2(5f, 0f).RotatedByRandom(MathHelper.TwoPi)
-                    * Main.rand.NextFloat(0.65f, 1.15f);
-                Projectile.NewProjectile(Player.GetSource_OnHit(target), target.Center, velocity, sparkType
-                    , sparkDamage, 0f, Player.whoAmI);
-            }
-        }
-        /// <summary>
-        /// 按 10% 概率召唤晶光头骨闪电，并用短冷却限制高频穿透弹幕。
-        /// 闪电自身被排除，防止一次闪电继续递归触发新的闪电。
-        /// </summary>
-        private void TrySpawnCrystalSkullLightning(NPC target, NPC.HitInfo hit, int triggerProjectileType)
-        {
-            int lightningType = ModContent.ProjectileType<CrystalSkullLightning>();
-            if (crystalSkullLightningCooldown > 0 || triggerProjectileType == lightningType
-                || Main.rand.NextFloat() >= CrystalSkull.LightningChance)
-                return;
-            crystalSkullLightningCooldown = CrystalSkull.LightningCooldown;
-            int damage = Math.Max(1, (int)(hit.Damage * CrystalSkull.LightningDamageMultiplier));
-            Projectile.NewProjectile(Player.GetSource_OnHit(target), target.Center, Vector2.Zero, lightningType
-                , damage, 0f, Player.whoAmI, target.whoAmI);
-        }
-        /// <summary>
         /// PvP 版本的目标是玩家而非 NPC，因此从攻击者的 ModPlayer 读取装备状态并调用 AddBuff。
         /// 该入口同时供物品和弹幕全局钩子复用。
         /// </summary>
@@ -675,10 +543,6 @@ namespace CalamityRebirth.Players
             if (!damageType.CountsAsClass(DamageClass.Melee))
                 return;
             CalamityRebirthPlayer attackerPlayer = attacker.GetModPlayer<CalamityRebirthPlayer>();
-            if (attackerPlayer.warriorEmblemEX || attackerPlayer.fireGauntletEX)
-                target.AddBuff(BuffID.OnFire3, WarriorEmblemEX.OnFireDuration);
-            if (attackerPlayer.fireGauntletEX)
-                target.AddBuff(BuffID.Daybreak, FireGauntletEX.DaybreakDuration);
             if (attackerPlayer.yharimsInsignia)
                 ApplyYharimsInsigniaHolyFire(target);
             if (attackerPlayer.elementalGauntlet)
@@ -714,25 +578,6 @@ namespace CalamityRebirth.Players
             CalamityCompatUtil.TryAddBuff(target, "CalamityMod", "HolyFlames", duration);
             CalamityCompatUtil.TryAddBuff(target, "CalamityModClassicPreTrailer", "HolyLight", duration);
             CalamityCompatUtil.TryAddBuff(target, "CalRD", "HolyFlames", duration);
-        }
-        /// <summary>
-        /// PvP 版本的晶光头骨闪电判定。
-        /// 闪电以负 NPC 索引生成，并在命中玩家时由弹幕自身施加原版触电。
-        /// </summary>
-        public static void TryApplyCrystalSkullLightningOnPvP(Player attacker, Player target
-            , DamageClass damageType, int sourceDamage)
-        {
-            if (attacker is null || target is null || !attacker.active || !target.active
-                || attacker.whoAmI != Main.myPlayer || !damageType.CountsAsClass(DamageClass.Throwing))
-                return;
-            CalamityRebirthPlayer attackerPlayer = attacker.GetModPlayer<CalamityRebirthPlayer>();
-            if (!attackerPlayer.crystalSkull || attackerPlayer.crystalSkullLightningCooldown > 0
-                || Main.rand.NextFloat() >= CrystalSkull.LightningChance)
-                return;
-            attackerPlayer.crystalSkullLightningCooldown = CrystalSkull.LightningCooldown;
-            int damage = Math.Max(1, (int)(sourceDamage * CrystalSkull.LightningDamageMultiplier));
-            Projectile.NewProjectile(attacker.GetSource_OnHit(target), target.Center, Vector2.Zero
-                , ModContent.ProjectileType<CrystalSkullLightning>(), damage, 0f, attacker.whoAmI, -1f);
         }
         /// <summary>
         /// PvP 版本的神圣之怒与碎甲药水命中入口。
@@ -778,25 +623,11 @@ namespace CalamityRebirth.Players
         public override void UpdateBadLifeRegen()
         {
             ApplySilvaDebuffRegenProtection();
-            if (!warriorBurning && !warriorDaybreak
-                && !crystalSkullElectrified
-                && !Player.HasBuff<ShadowflameII>() && !Player.HasBuff<DemonshadeBurn>())
+            if (!Player.HasBuff<ShadowflameII>() && !Player.HasBuff<DemonshadeBurn>())
                 return;
             if (Player.lifeRegen > 0)
                 Player.lifeRegen = 0;
             Player.lifeRegenTime = 0;
-            if (warriorBurning)
-            {
-                Player.lifeRegen -= CalamityRebirthGlobalBuff
-                    .GetSupplementalPlayerBurningLifeRegenLoss();
-            }
-            if (warriorDaybreak)
-                Player.lifeRegen -= CalamityRebirthGlobalBuff.PlayerDaybreakLifeRegenLoss;
-            if (crystalSkullElectrified)
-            {
-                Player.lifeRegen -= CalamityRebirthGlobalBuff
-                    .GetSupplementalPlayerLifeRegenLoss(Player);
-            }
             if (Player.HasBuff<ShadowflameII>())
                 Player.lifeRegen -= 30;
             if (Player.HasBuff<DemonshadeBurn>())
@@ -1047,68 +878,11 @@ namespace CalamityRebirth.Players
             return count;
         }
         /// <summary>
-        /// 装备属性全部计算后的统一收尾：
-        /// 处理负面减益减防、法系饰品的每秒回蓝，以及三版本盗贼兼容属性。
+        /// 装备属性全部计算后的统一收尾，处理三版本盗贼兼容属性。
         /// </summary>
         public override void PostUpdateEquips()
         {
-            if (warriorBurning)
-                Player.statDefense -= CalamityRebirthGlobalBuff.PlayerBurningDefenseLoss;
-            if (warriorDaybreak)
-                Player.statDefense -= CalamityRebirthGlobalBuff.PlayerDaybreakDefenseLoss;
-            if (crystalSkullElectrified)
-                Player.statDefense -= CalamityRebirthGlobalBuff.PlayerDefenseLoss;
-            int passiveManaPerSecond = 0;
-            // 两个法系饰品可同时装备，因此回蓝速度先相加，再由同一个 60 帧计时器发放。
-            if (sorcererEmblemEX)
-                passiveManaPerSecond += SorcererEmblemEX.ManaPerSecond;
-            if (celestialEmblemEX)
-                passiveManaPerSecond += CelestialEmblemEX.ManaPerSecond;
-            if (theCommunity)
-                passiveManaPerSecond += TheCommunity.GetManaRegenBonus(TheCommunity.GetProgress());
-            if (shatteredCommunity)
-                passiveManaPerSecond += TheCommunity.MaximumManaRegen;
-            if (passiveManaPerSecond > 0 && Player.whoAmI == Main.myPlayer)
-            {
-                // 仅在本地玩家身上推进计时，避免多人模式下每个客户端都修改同一份法力。
-                passiveManaRegenTimer++;
-                if (passiveManaRegenTimer >= 60)
-                {
-                    // 用减法而不是归零，确保高帧率累积不会丢失整除后的节拍。
-                    passiveManaRegenTimer -= 60;
-                    if (Player.statMana < Player.statManaMax2)
-                        Player.statMana += passiveManaPerSecond;
-                    if (Player.statMana > Player.statManaMax2)
-                        Player.statMana = Player.statManaMax2;
-                }
-            }
-            else
-            {
-                passiveManaRegenTimer = 0;
-            }
-            if (rogueEmblemEX)
-            {
-                // 盗贼职业由三版灾厄分别提供不同 API，统一交给 CRUtil 在运行时桥接。
-                CRUtil.ApplyRogueStats(
-                    Player,
-                    RogueEmblemEX.RogueDamageBonus,
-                    RogueEmblemEX.RogueCritBonus,
-                    RogueEmblemEX.RogueSpeedBonus,
-                    RogueEmblemEX.StealthBonus,
-                    0.10f,
-                    0.05f);
-            }
             ApplyRogueAccessoryStealthEffects();
-            if (crystalSkull)
-            {
-                CRUtil.ApplyCrystalSkullStats(
-                    Player,
-                    CrystalSkull.RogueDamageBonus,
-                    CrystalSkull.RogueCritBonus,
-                    CrystalSkull.RogueSpeedBonus,
-                    CrystalSkull.MaxStealthBonus,
-                    CrystalSkull.StealthRegenBonus);
-            }
             ApplyGenericStealthStrikeCost();
             UpdateAuricCarpetTexture();
         }
@@ -1163,30 +937,23 @@ namespace CalamityRebirth.Players
         private void ApplyGenericStealthStrikeCost()
         {
             float costFraction = 1f;
-            if (rogueEmblemEX || coinofDeceit)
+            if (coinofDeceit)
                 costFraction = CRUtil.StealthStrikeCost75;
-            if (crystalSkull || ruinMedallion || darkMatterSheath || eclipseMirror)
+            if (ruinMedallion || darkMatterSheath || eclipseMirror)
                 costFraction = CRUtil.StealthStrikeCost50;
             if (costFraction < 1f)
                 CRUtil.SetStealthStrikeCost(Player, costFraction);
         }
         /// <summary>
-        /// 维护晶光头骨闪电冷却与每次潜行打击的命中计数。
+        /// 维护盗贼镜子、纳米技术与魔影灼燃的逐帧冷却。
         /// </summary>
         public override void PostUpdate()
         {
             UpdateDemonshadeBurnFireDrawer();
-            if (crystalSkullLightningCooldown > 0)
-                crystalSkullLightningCooldown--;
             if (mirrorDodgeCooldown > 0)
                 mirrorDodgeCooldown--;
             if (nanotechFlareCooldown > 0)
                 nanotechFlareCooldown--;
-            if (crystalSkull && !CRUtil.IsStealthStrike(Player))
-            {
-                crystalSkullStealthHitCount = 0;
-                crystalSkullHealedThisStrike = false;
-            }
             bool nanotechStealthStrike = nanotech && CRUtil.IsStealthStrike(Player);
             if (!nanotechStealthStrike)
                 nanotechHealedThisStrike = false;
@@ -1220,13 +987,11 @@ namespace CalamityRebirth.Players
         }
         // 仅在正常绘制通道触发，避免残影把同一份粒子重复生成。
         /// <summary>
-        /// 为强化破晓和自定义暗影焰生成玩家粒子。
+        /// 为自定义暗影焰与魔影灼燃生成玩家粒子。
         /// shadow 为 0 可排除残影绘制，防止一次画面更新重复消耗粒子和视觉预算。
         /// </summary>
         public override void DrawEffects(PlayerDrawSet drawInfo, ref float r, ref float g, ref float b, ref float a, ref bool fullBright)
         {
-            if (drawInfo.shadow == 0f && warriorDaybreak)
-                CalamityRebirthGlobalBuff.SpawnPlayerDaybreakVisuals(Player);
             if (drawInfo.shadow == 0f && Player.HasBuff<ShadowflameII>())
                 ShadowflameII.DrawEffects(drawInfo);
             if (drawInfo.shadow == 0f && Player.HasBuff<DemonshadeBurn>())
@@ -1305,17 +1070,11 @@ namespace CalamityRebirth.Players
             }
         }
         /// <summary>
-        /// 玩家受到伤害前应用强化狱火、强化破晓等易伤倍率，并结算血契暴击惩罚。
-        /// 各减益同时存在时保留独立乘算；血契自身再进行一次 25% 概率判定。
+        /// 玩家受到伤害前应用狂怒易伤并结算血契暴击惩罚。
+        /// 两者同时存在时保留独立乘算；血契自身再进行一次 25% 概率判定。
         /// </summary>
         public override void ModifyHurt(ref Player.HurtModifiers modifiers)
         {
-            if (warriorBurning)
-                modifiers.FinalDamage *= CalamityRebirthGlobalBuff
-                    .PlayerBurningDamageTakenMultiplier;
-            if (warriorDaybreak)
-                modifiers.FinalDamage *= CalamityRebirthGlobalBuff
-                    .PlayerDaybreakDamageTakenMultiplier;
             if (enraged)
                 modifiers.FinalDamage *= 1.25f;
             // NextFloat 的上界不包含 1，因此这里与该概率区间一一对应。
@@ -1493,7 +1252,6 @@ namespace CalamityRebirth.Players
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             int heal = reason switch
             {
-                HealRequestCrystalSkull when modPlayer.crystalSkull => CrystalSkull.StealthHeal,
                 HealRequestRevivify when player.HasBuff<Revivify>() => (int)(Math.Clamp(damageSource, 0, 1500) / 15D),
                 HealRequestPhotosynthesis when player.HasBuff<Photosynthesis>() => 5,
                 HealRequestNanotech when modPlayer.nanotech => 1,
@@ -1518,16 +1276,11 @@ namespace CalamityRebirth.Players
                     , player.statLife, player.statMana);
             }
         }
-        /// <summary>
-        /// 对远程武器执行概率省弹。返回 false 表示本次弹药不被消耗。
-        /// 游侠徽章和狙击镜独立判定，因此同时装备时理论省弹率高于单件。
-        /// </summary>
+        /// <summary>对远程武器执行各饰品独立的概率省弹判定。</summary>
         public override bool CanConsumeAmmo(Item weapon, Item ammo)
         {
             if (demonshadeAmmoSaving && weapon.CountsAsClass(DamageClass.Ranged)
                 && Main.rand.NextFloat() < 0.50f)
-                return false;
-            if (rangerEmblemEX && Main.rand.NextFloat() < RangerEmblemEX.AmmoSaveChance)
                 return false;
             if (daedalusEmblem && weapon.CountsAsClass(DamageClass.Ranged)
                 && Main.rand.NextFloat() < DaedalusEmblem.AmmoSaveChance)
@@ -1535,22 +1288,7 @@ namespace CalamityRebirth.Players
             if (elementalQuiver && weapon.CountsAsClass(DamageClass.Ranged)
                 && Main.rand.NextFloat() < ElementalQuiver.AmmoSaveChance)
                 return false;
-            if (sniperScopeEX && Main.rand.NextFloat() < SniperScopeEX.AmmoSaveChance)
-                return false;
             return true;
-        }
-        /// <summary>
-        /// 只处理真正消耗弹药的远程射击，避免把法杖、召唤武器或无限弹药武器误判为远程弹幕。
-        /// 两件饰品的弹速倍率连续乘算。
-        /// </summary>
-        public override void ModifyShootStats(Item item, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
-        {
-            if (item.useAmmo == AmmoID.None || !item.CountsAsClass(DamageClass.Ranged))
-                return;
-            if (rangerEmblemEX)
-                velocity *= 1f + RangerEmblemEX.AmmoVelocityBonus;
-            if (sniperScopeEX)
-                velocity *= 1f + SniperScopeEX.ProjectileVelocityBonus;
         }
         /// <summary>
         /// 龙舌兰日出在昼夜均提供 +3% 武器击退，白天再追加 +7%。
@@ -1753,7 +1491,6 @@ namespace CalamityRebirth.Players
                 Player.wingTimeMax = (int)(Player.wingTimeMax
                     * (1f + TheCommunity.GetFlightBonus(progress)));
             Player.lifeRegen += TheCommunity.GetLifeRegenBonus(progress) * 2;
-            Player.manaCost *= 1f - percent;
             if (TheCommunity.HasMaximumTierMinionBonus())
                 Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
         }
@@ -1777,7 +1514,6 @@ namespace CalamityRebirth.Players
                 Player.wingTimeMax = (int)(Player.wingTimeMax
                     * (1f + TheCommunity.MaximumFlightBonus));
             Player.lifeRegen += TheCommunity.MaximumLifeRegen * 2;
-            Player.manaCost *= 1f - percent;
             Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
             if (shatteredRageGainCooldown > 0)
                 shatteredRageGainCooldown--;

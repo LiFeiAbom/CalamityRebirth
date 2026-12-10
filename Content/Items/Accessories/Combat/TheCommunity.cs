@@ -35,10 +35,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
         internal const int InitialLifeRegen = 1;
         /// <summary>最高档的每秒生命再生。</summary>
         internal const int MaximumLifeRegen = 5;
-        /// <summary>最低档的每秒魔力再生。</summary>
-        internal const int InitialManaRegen = 1;
-        /// <summary>最高档的每秒魔力再生。</summary>
-        internal const int MaximumManaRegen = 5;
         /// <summary>最高档额外提供的召唤栏数量。</summary>
         internal const int MaximumTierMinionBonus = 2;
         /// <summary>三个分支统一使用十六个里程碑节点。</summary>
@@ -123,9 +119,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
         /// <summary>返回当前成长比例对应的整数生命再生值。</summary>
         internal static int GetLifeRegenBonus(float progress) => (int)MathHelper.Lerp(
             InitialLifeRegen, MaximumLifeRegen, MathHelper.Clamp(progress, 0f, 1f));
-        /// <summary>返回当前成长比例对应的整数魔力再生值。</summary>
-        internal static int GetManaRegenBonus(float progress) => (int)MathHelper.Lerp(
-            InitialManaRegen, MaximumManaRegen, MathHelper.Clamp(progress, 0f, 1f));
         /// <summary>
         /// 判断是否满足最终档召唤栏奖励。
         /// 现代分支击败星流巨械或至尊灾厄任一即可；两个经典分支只要求至尊灾厄。
@@ -147,7 +140,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
             float percent = GetPercentBonus(progress);
             int defense = GetDefenseBonus(progress);
             int lifeRegen = GetLifeRegenBonus(progress);
-            int manaRegen = GetManaRegenBonus(progress);
             float flight = GetFlightBonus(progress);
             string stats = Language.GetText("Mods.CalamityRebirth.Items.TheCommunity.StatsList").Format(
                 FormatPercent(percent),
@@ -159,9 +151,7 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
                 FormatPercent(percent),
                 FormatPercent(percent),
                 FormatPercent(flight),
-                lifeRegen,
-                manaRegen,
-                FormatPercent(percent));
+                lifeRegen);
             string progressText = BuildProgressText(cachedProgressMask, completed, total);
             string bonusKey = HasMaximumTierMinionBonus()
                 ? "Mods.CalamityRebirth.Items.TheCommunity.MaximumTierBonusUnlocked"

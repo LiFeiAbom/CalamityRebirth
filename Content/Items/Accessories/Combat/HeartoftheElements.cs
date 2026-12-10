@@ -29,12 +29,12 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
 			Main.RegisterItemAnimation(Item.type, new DrawAnimationVertical(5, 8));
 			ItemID.Sets.AnimatesAsSoul[Type] = true;
 		}
-		/// <summary>设置二十像素判定、九点防御、现代红色稀有度与饰品类型。</summary>
+		/// <summary>设置二十像素判定、十点防御、现代红色稀有度与饰品类型。</summary>
 		public override void SetDefaults()
 		{
 			Item.width = 20;
 			Item.height = 20;
-			Item.defense = 9;
+			Item.defense = 10;
 			RarityUtil.Apply(Item, ItemRarityID.Red, Item.buyPrice(0, 80, 0, 0));
 			Item.accessory = true;
 		}

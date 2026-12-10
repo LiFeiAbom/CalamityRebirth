@@ -491,8 +491,6 @@ namespace CalamityRebirth.Content.Items
             CalamityRebirthPlayer.TryApplyMeleeHitDebuffsOnPvP(player, target, item.DamageType);
             CalamityRebirthPlayer.TryApplyPotionHitDebuffsOnPvP(player, target);
             CalamityRebirthPlayer.TryApplyDemonshadeBurnOnPvP(player, target);
-            CalamityRebirthPlayer.TryApplyCrystalSkullLightningOnPvP(player, target, item.DamageType
-                , hurtInfo.Damage);
         }
         /// <summary>PvP 真近战命中复用始源林海近战 25% 五倍伤害判定。</summary>
         public override void ModifyHitPvp(Item item, Player player, Player target

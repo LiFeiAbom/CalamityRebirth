@@ -152,8 +152,6 @@ namespace CalamityRebirth.Content.Projectiles
             CalamityRebirthPlayer.TryApplyMeleeHitDebuffsOnPvP(attacker, target, projectile.DamageType);
             CalamityRebirthPlayer.TryApplyPotionHitDebuffsOnPvP(attacker, target);
             CalamityRebirthPlayer.TryApplyDemonshadeBurnOnPvP(attacker, target);
-            CalamityRebirthPlayer.TryApplyCrystalSkullLightningOnPvP(attacker, target, projectile.DamageType
-                , info.Damage);
         }
         /// <summary>
         /// 烦恼项链使任意友方弹幕命中 NPC 时附加毒液，覆盖射手、法师、召唤和盗贼弹幕。

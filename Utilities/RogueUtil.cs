@@ -270,57 +270,6 @@ namespace CalamityRebirth.Utilities
             Initialize();
             return modernRogueClass ?? DamageClass.Throwing;
         }
-        /// <summary>
-        /// 应用晶光头骨专用的盗贼属性。
-        /// 本方法增加 120 点最大潜行和 10% 潜行恢复；
-        /// 潜行攻击消耗由统一的 50% 通用档位处理，不再使用固定损耗减免。
-        /// </summary>
-        public static void ApplyCrystalSkullStats(Player player, float damageBonus, int critBonus
-            , float speedBonus, float stealthBonus, float stealthRegenBonus)
-        {
-            Initialize();
-            stealthBonus = NormalizeStealthBonus(stealthBonus);
-            stealthRegenBonus = NormalizeStealthBonus(stealthRegenBonus);
-            if (modernRogueClass != null)
-            {
-                player.GetDamage(modernRogueClass) += damageBonus;
-                player.GetCritChance(modernRogueClass) += critBonus;
-                player.GetAttackSpeed(modernRogueClass) += speedBonus;
-                if (modernMod != null)
-                {
-                    modernMod.Call("AddMaxStealth", player, stealthBonus);
-                    modernMod.Call("SetWearingRogueArmor", player, true);
-                }
-                object modPlayer = InvokePlayerGetter(modernPlayerGetter, player);
-                SetBool(modernWearingRogueArmorField, modPlayer, true);
-                AddFloat(modernStealthStandstillField, modPlayer, stealthRegenBonus);
-                AddFloat(modernStealthMovingField, modPlayer, stealthRegenBonus);
-                return;
-            }
-            player.GetAttackSpeed(DamageClass.Throwing) += speedBonus;
-            if (classic1457PlayerGetter != null)
-            {
-                object modPlayer = classic1457PlayerGetter.Invoke(player, null);
-                AddFloat(classic1457DamageField, modPlayer, damageBonus);
-                AddInt(classic1457CritField, modPlayer, critBonus);
-                AddFloat(classic1457StealthField, modPlayer, stealthBonus);
-                SetBool(classic1457WearingArmorField, modPlayer, true);
-                AddFloat(classic1457StealthStandstillField, modPlayer, stealthRegenBonus);
-                AddFloat(classic1457StealthMovingField, modPlayer, stealthRegenBonus);
-                return;
-            }
-            if (classic142ThrowingGetter != null)
-            {
-                object throwingPlayer = classic142ThrowingGetter.Invoke(player, null);
-                AddFloat(classic142DamageField, throwingPlayer, damageBonus);
-                AddInt(classic142CritField, throwingPlayer, critBonus);
-            }
-            if (classic142PlayerGetter != null)
-            {
-                object modPlayer = classic142PlayerGetter.Invoke(player, null);
-                AddFloat(classic142StealthField, modPlayer, stealthBonus);
-            }
-        }
         /// <summary>读取当前灾厄版本是否在本帧触发潜行打击。</summary>
         public static bool IsStealthStrike(Player player)
         {

@@ -290,22 +290,6 @@ Items: {
 			'''
 	}
 
-	AncientAuricWings: {
-		DisplayName: Burnished Auric Wings
-		Tooltip:
-			'''
-			Absolutely Fabulous
-			8% increased damage
-			8% increased critical strike chance
-			8% damage reduction
-			Horizontal speed: 12
-			Acceleration multiplier: 3
-			Flight time: 400
-			Excellent vertical speed
-			Immunity to fall damage
-			'''
-	}
-
 	AngelTreads: {
 		DisplayName: Angel Treads
 		Tooltip:
@@ -504,11 +488,10 @@ Items: {
 			Increases max life by {3}%, damage reduction by {4}%, and defense by {5}
 			Increases movement speed and all-class knockback by {6}% and {7}%
 			Increases flight time by {8}%
-			Increases life and mana regeneration by {9} HP/s and {10} MP/s
-			Reduces mana cost by {11}%
+			Increases life regeneration by {9} HP/s
 			'''
 		ProgressHeader: Boss progress: {0}/{1} ({2}%). Each completed node strengthens the stone.
-		ProgressPerNode: Per completed node: +{0}% scaling stats, +{1} defense, +{2}% flight time, and +{3} HP/MP per second
+		ProgressPerNode: Per completed node: +{0}% scaling stats, +{1} defense, +{2}% flight time, and +{3} HP/s life regeneration
 		ProgressCompleted: "[x]"
 		ProgressPending: "[ ]"
 		ProgressNode1: Golem
@@ -538,9 +521,9 @@ Items: {
 			'''
 			'Ruined by unknowable hatred, it still contains the full power of The Community...'
 			Increases damage, critical strike chance, melee attack speed, max life, damage reduction, movement speed, and all-class knockback by 20%
-			Increases defense by 20 and reduces mana cost by 20%
+			Increases defense by 20
 			Increases flight time by 35% and grants +2 minion slots
-			Increases life and mana regeneration by 5 HP/s and 5 MP/s
+			Increases life regeneration by 5 HP/s
 			[SHATTERED_LEVEL]
 			[SHATTERED_PROGRESS]
 			'''
@@ -589,45 +572,6 @@ Items: {
 			'''
 	}
 
-	WarriorEmblemEX: {
-		DisplayName: Warrior Emblem EX
-		Tooltip:
-			'''
-			18% increased melee damage
-			8% increased melee critical strike chance
-			12% increased melee attack speed
-			Melee hits inflict Hellfire
-			'''
-	}
-
-	FireGauntletEX: {
-		DisplayName: Fire Gauntlet EX
-		Tooltip:
-			'''
-			22% increased melee damage
-			22% increased melee critical strike chance
-			22% increased melee attack speed
-			+400 aggro
-			Increases melee knockback and melee weapon size by 10%
-			Allows autoswing for melee weapons and whips
-			Grants the effects of the Fire Gauntlet and Celestial Shell
-			Melee hits inflict Hellfire
-			Melee hits inflict Daybreak
-			'''
-	}
-
-	RangerEmblemEX: {
-		DisplayName: Ranger Emblem EX
-		Tooltip:
-			'''
-			18% increased ranged damage
-			8% increased ranged critical strike chance
-			12% increased ranged attack speed
-			8% increased ammo velocity
-			20% chance not to consume ammo
-			'''
-	}
-
 	DaedalusEmblem: {
 		DisplayName: Daedalus Emblem
 		Tooltip:
@@ -661,49 +605,6 @@ Items: {
 			20% chance not to consume ammo
 			Arrows have a small chance to split into two mirrored arrows
 			Non-arrow ranged projectiles deal 5% more final damage
-			'''
-	}
-
-	SniperScopeEX: {
-		DisplayName: Sniper Scope EX
-		Tooltip:
-			'''
-			22% increased ranged damage
-			22% increased ranged critical strike chance
-			22% increased ranged attack speed
-			22% increased ranged projectile velocity
-			40% chance not to consume ammo
-			-400 aggro
-			Grants the remaining effects of the Molten Quiver and the Stalker's Quiver
-			Grants the Rifle Scope's zoom while visible
-			'''
-	}
-
-	SorcererEmblemEX: {
-		DisplayName: Sorcerer Emblem EX
-		Tooltip:
-			'''
-			18% increased magic damage
-			8% increased magic critical strike chance
-			12% increased cast speed
-			+100 maximum mana
-			+2 mana per second
-			10% reduced mana cost
-			'''
-	}
-
-	CelestialEmblemEX: {
-		DisplayName: Celestial Emblem EX
-		Tooltip:
-			'''
-			22% increased magic damage
-			22% increased magic critical strike chance
-			22% increased cast speed
-			+200 maximum mana
-			+4 mana per second
-			40% reduced mana cost
-			Immune to Mana Sickness
-			Grants the effects of the Arcane Flower, Celestial Cuffs, and Mana Cloak
 			'''
 	}
 
@@ -789,67 +690,6 @@ Items: {
 			20% increased rogue damage and critical strike chance
 			Summon attacks inflict Temporal Sadness and Shadowflame
 			Allows continuous jumping, wall climbing, dashing, and dodging
-			'''
-	}
-
-	SummonerEmblemEX: {
-		DisplayName: Summoner Emblem EX
-		Tooltip:
-			'''
-			18% increased summon damage
-			+2 minion slots
-			+1 sentry slot
-			12% increased whip attack speed
-			12% increased whip range
-			24% increased summon knockback
-			Summon damage ignores 10% of target defense
-			'''
-	}
-
-	PapyrusScarabEX: {
-		DisplayName: Papyrus Scarab EX
-		Tooltip:
-			'''
-			22% increased summon damage
-			22% increased whip attack speed
-			22% increased whip range
-			+4 minion slots
-			+1 sentry slot
-			44% increased summon knockback
-			Summon damage ignores 30% of target defense
-			'''
-	}
-
-	RogueEmblemEX: {
-		DisplayName: Rogue Emblem EX
-		Tooltip:
-			'''
-			18% increased rogue damage
-			8% increased rogue critical strike chance
-			12% increased rogue weapon attack speed
-			+60 maximum stealth
-			Stealth strikes consume only 75% of maximum stealth
-			5% increased stealth regeneration speed
-			An additional 5% increased stealth regeneration speed while standing still
-			'''
-	}
-
-	CrystalSkull: {
-		DisplayName: Crystal Skull
-		Tooltip:
-			'''
-			+120 maximum stealth
-			+22% rogue damage
-			+22% rogue critical strike chance
-			+22% rogue attack speed
-			+10% stealth regeneration speed
-			Stealth strikes consume only 50% of maximum stealth
-			Rogue attacks have a 10% chance to call down lightning
-			Lightning inflicts Electrified
-			Grants the effects of the Electrician's Glove
-			Stealth strikes summon electric sparks that deal 95 base damage each
-			Electrified enemies: take 5% more damage, lose 5 defense, and lose 125 life per second
-			Electrified players: lose 15 defense and 30 life per second
 			'''
 	}
 
@@ -2460,11 +2300,6 @@ Items: {
 }
 
 Rarities: {
-	WarriorEXRarity.DisplayName: Warrior EX
-	RangerEXRarity.DisplayName: Ranger EX
-	SorcererEXRarity.DisplayName: Sorcerer EX
-	SummonerEXRarity.DisplayName: Summoner EX
-	RogueEXRarity.DisplayName: Rogue EX
 	BurnishedAuricRarity.DisplayName: Burnished Auric
 	CosmicPurpleRarity.DisplayName: Cosmic Purple
 	TurquoiseRarity.DisplayName: Turquoise
@@ -2513,8 +2348,6 @@ Projectiles: {
 	FabRay.DisplayName: Fab Beam
 	FabOrb.DisplayName: Fab Orb
 	FabBolt.DisplayName: Fab Bolt
-	CrystalSkullLightning.DisplayName: Crystal Skull Lightning
-	CrystalSkullSpark.DisplayName: Crystal Skull Spark
 	AbyssalMirrorProjectile.DisplayName: Abyssal Mirror Projectile
 	EclipseMirrorBurst.DisplayName: Eclipse Mirror Burst
 	NanotechBlade.DisplayName: Nanotech Blade
