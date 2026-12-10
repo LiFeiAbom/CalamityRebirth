@@ -505,7 +505,7 @@ Items: {
 			Increases movement speed and all-class knockback by {6}% and {7}%
 			Increases flight time by {8}%
 			Increases life and mana regeneration by {9} HP/s and {10} MP/s
-			Increases max mana by {11}% and reduces mana cost by {12}%
+			Reduces mana cost by {11}%
 			'''
 		ProgressHeader: Boss progress: {0}/{1} ({2}%). Each completed node strengthens the stone.
 		ProgressPerNode: Per completed node: +{0}% scaling stats, +{1} defense, +{2}% flight time, and +{3} HP/MP per second
@@ -537,7 +537,7 @@ Items: {
 		Tooltip:
 			'''
 			'Ruined by unknowable hatred, it still contains the full power of The Community...'
-			Increases damage, critical strike chance, melee attack speed, max life, damage reduction, movement speed, all-class knockback, and max mana by 20%
+			Increases damage, critical strike chance, melee attack speed, max life, damage reduction, movement speed, and all-class knockback by 20%
 			Increases defense by 20 and reduces mana cost by 20%
 			Increases flight time by 35% and grants +2 minion slots
 			Increases life and mana regeneration by 5 HP/s and 5 MP/s

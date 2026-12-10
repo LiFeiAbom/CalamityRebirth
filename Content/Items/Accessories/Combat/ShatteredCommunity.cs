@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.IO;
 using Terraria;
-using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -59,6 +58,8 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.shatteredCommunity = true;
             modPlayer.shatteredCommunityItem = this;
+            float percent = TheCommunity.MaximumPercentBonus;
+            player.statLifeMax2 += (int)(player.statLifeMax * percent);
         }
         /// <summary>幻灭心元石不能主动使用。</summary>
         public override bool CanUseItem(Player player) => false;
@@ -88,24 +89,11 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
             Item.NetStateChanged();
             PlayLevelUpEffects(player);
         }
-        /// <summary>生成 DD2 紫色光柱、空间音效与升级战斗文本。</summary>
+        /// <summary>等级提升仅显示战斗文本，不生成音效、粒子或光柱。</summary>
         private void PlayLevelUpEffects(Player player)
         {
             if (Main.dedServ)
                 return;
-            var source = player.GetSource_Accessory(Item);
-            Projectile effect = Projectile.NewProjectileDirect(source
-                , player.Center + new Vector2(0f, 800f), Vector2.Zero
-                , ProjectileID.DD2ElderWins, 0, 0f, player.whoAmI);
-            effect.friendly = false;
-            effect.hostile = false;
-            effect.timeLeft = 107;
-            effect.MaxUpdates = 2;
-            SoundStyle levelSound = SoundID.DD2_EtherianPortalDryadTouch with
-            {
-                Volume = SoundID.DD2_EtherianPortalDryadTouch.Volume * 1.4f
-            };
-            SoundEngine.PlaySound(levelSound, player.Center);
             CombatText.NewText(new Rectangle((int)player.Center.X, (int)player.Center.Y, 1, 1)
                 , new Color(236, 209, 236)
                 , Language.GetTextValue("Mods.CalamityRebirth.Items.ShatteredCommunity.LevelUpText"));

@@ -1745,7 +1745,6 @@ namespace CalamityRebirth.Players
             Player.GetDamage(DamageClass.Generic) += percent;
             Player.GetCritChance(DamageClass.Generic) += percent * 100f;
             Player.GetAttackSpeed(DamageClass.Melee) += percent;
-            Player.statLifeMax2 += (int)(Player.statLifeMax2 * percent);
             Player.endurance += percent;
             Player.statDefense += TheCommunity.GetDefenseBonus(progress);
             Player.moveSpeed += percent;
@@ -1754,7 +1753,6 @@ namespace CalamityRebirth.Players
                 Player.wingTimeMax = (int)(Player.wingTimeMax
                     * (1f + TheCommunity.GetFlightBonus(progress)));
             Player.lifeRegen += TheCommunity.GetLifeRegenBonus(progress) * 2;
-            Player.statManaMax2 += (int)(Player.statManaMax2 * percent);
             Player.manaCost *= 1f - percent;
             if (TheCommunity.HasMaximumTierMinionBonus())
                 Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
@@ -1771,7 +1769,6 @@ namespace CalamityRebirth.Players
             Player.GetDamage(DamageClass.Generic) += percent;
             Player.GetCritChance(DamageClass.Generic) += percent * 100f;
             Player.GetAttackSpeed(DamageClass.Melee) += percent;
-            Player.statLifeMax2 += (int)(Player.statLifeMax2 * percent);
             Player.endurance += percent;
             Player.statDefense += TheCommunity.MaximumDefense;
             Player.moveSpeed += percent;
@@ -1780,7 +1777,6 @@ namespace CalamityRebirth.Players
                 Player.wingTimeMax = (int)(Player.wingTimeMax
                     * (1f + TheCommunity.MaximumFlightBonus));
             Player.lifeRegen += TheCommunity.MaximumLifeRegen * 2;
-            Player.statManaMax2 += (int)(Player.statManaMax2 * percent);
             Player.manaCost *= 1f - percent;
             Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
             if (shatteredRageGainCooldown > 0)

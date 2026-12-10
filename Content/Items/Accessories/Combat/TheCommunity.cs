@@ -79,6 +79,9 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.GetModPlayer<CalamityRebirthPlayer>().theCommunity = true;
+            float progress = GetProgress();
+            float percent = GetPercentBonus(progress);
+            player.statLifeMax2 += (int)(player.statLifeMax * percent);
         }
         /// <summary>归一心元石与幻灭心元石双向互斥，防止最高档固定面板重复叠加。</summary>
         public override bool CanAccessoryBeEquippedWith(Item equippedItem, Item incomingItem
@@ -158,7 +161,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
                 FormatPercent(flight),
                 lifeRegen,
                 manaRegen,
-                FormatPercent(percent),
                 FormatPercent(percent));
             string progressText = BuildProgressText(cachedProgressMask, completed, total);
             string bonusKey = HasMaximumTierMinionBonus()
