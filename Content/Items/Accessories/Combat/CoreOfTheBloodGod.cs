@@ -20,8 +20,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat
         public const float DamageBonus = 0.12f;
         /// <summary>通用暴击率提高值。</summary>
         public const int CritBonus = 12;
-        /// <summary>近战攻速提高比例；按用户要求从旧版 10% 调整为 12%。</summary>
-        public const float MeleeSpeedBonus = 0.12f;
         /// <summary>伤害减免提高比例，对应 Player.endurance。</summary>
         public const float DamageReduction = 0.10f;
         /// <summary>防御低于 100 时追加的通用伤害比例。</summary>

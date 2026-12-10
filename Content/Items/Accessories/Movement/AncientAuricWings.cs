@@ -10,7 +10,7 @@ namespace CalamityRebirth.Content.Items.Accessories.Movement
 {
     /// <summary>
     /// 灼辉金源之翼：高阶段飞行饰品。
-    /// 本体提供月后档翅膀机动性，并以通用伤害、暴击、近战攻速和伤害减免构成综合战斗面板。
+    /// 本体提供月后档翅膀机动性，并以通用伤害、暴击和伤害减免构成综合战斗面板。
     /// </summary>
     [AutoloadEquip(EquipType.Wings)]
     internal sealed class AncientAuricWings : ModItem
@@ -21,8 +21,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Movement
         public const float GenericDamageBonus = 0.08f;
         /// <summary>通用暴击率加成，单位为百分点。</summary>
         public const float GenericCritBonus = 8f;
-        /// <summary>近战攻击速度加成比例。</summary>
-        public const float MeleeSpeedBonus = 0.08f;
         /// <summary>最终伤害减免加成比例。</summary>
         public const float DamageReductionBonus = 0.08f;
         /// <summary>每份配方需要的圣金源锭数量。</summary>
@@ -59,7 +57,6 @@ namespace CalamityRebirth.Content.Items.Accessories.Movement
         {
             player.GetDamage(DamageClass.Generic) += GenericDamageBonus;
             player.GetCritChance(DamageClass.Generic) += GenericCritBonus;
-            player.GetAttackSpeed(DamageClass.Melee) += MeleeSpeedBonus;
             player.endurance += DamageReductionBonus;
             player.noFallDmg = true;
             if (player.controlJump

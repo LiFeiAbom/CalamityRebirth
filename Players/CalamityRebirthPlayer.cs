@@ -2304,7 +2304,6 @@ namespace CalamityRebirth.Players
                 Player.statLifeMax2 += (int)(Player.statLifeMax2 * CoreOfTheBloodGod.MaxLifeBonus);
                 Player.GetDamage<GenericDamageClass>() += CoreOfTheBloodGod.DamageBonus;
                 Player.GetCritChance<GenericDamageClass>() += CoreOfTheBloodGod.CritBonus;
-                Player.GetAttackSpeed<MeleeDamageClass>() += CoreOfTheBloodGod.MeleeSpeedBonus;
                 Player.endurance += CoreOfTheBloodGod.DamageReduction;
                 SpawnBloodGodAura(CoreOfTheBloodGod.AuraBaseDamage, CoreOfTheBloodGod.AuraHitCooldown);
             }

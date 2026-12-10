@@ -1,10 +1,10 @@
 来自旧日灾厄的回忆与荣光，如今再次苏醒。
-收录五职业EX饰品、进阶饰品链、五套终局盔甲、22种药水、天界洋葱、鸿蒙方舟完整近战链、破灭魔王剑完整链、禅心剑、北辰鹦哥鱼与绝学法杖。武器仅限用户点名的这些内容，不进行其他武器的回归或引进。本模组并非旧版灾厄的完整复刻。
+收录五职业EX饰品、进阶饰品链、唯一的终局盔甲魔影，以及龙蒿、血炎、始源林海、弑神者与古圣金源五套阶段进阶盔甲，另含22种药水、天界洋葱、鸿蒙方舟完整近战链、破灭魔王剑完整链、禅心剑、北辰鹦哥鱼与绝学法杖。武器仅限用户点名的这些内容，不进行其他武器的回归或引进。本模组并非旧版灾厄的完整复刻。
 破灭魔王剑链指定基础伤害：刃冠誓约剑 36、旧主誓约剑 144、禁忌誓言之刃 110、崇高誓言之刃 150、破灭魔王剑 520。
 适配 CalamityMod、经典 1.4.2.101 与 CalRD，建议一次只启用一个灾厄分支。
 版本：0.1.3.0
 A revival of memories and former glories from the legacy Calamity era.
-Selected legacy content returns, including class emblem EX accessories, advanced accessory chains, five endgame armor sets, 22 potions, the Celestial Onion, the complete Ark of the Cosmos melee chain, the complete Devil's Devastation chain, Ataraxia, Polaris Parrotfish, and the Fabstaff. Weapons are limited to these five designated additions; no other weapon restoration or introduction is included. This is not a complete legacy restoration.
+Selected legacy content returns, including class emblem EX accessories, advanced accessory chains, the sole endgame armor set Demonshade, five progression armor sets (Tarragon, Bloodflare, Silva, God Slayer, and Auric Tesla), 22 potions, the Celestial Onion, the complete Ark of the Cosmos melee chain, the complete Devil's Devastation chain, Ataraxia, Polaris Parrotfish, and the Fabstaff. Weapons are limited to these five designated additions; no other weapon restoration or introduction is included. This is not a complete legacy restoration.
 Designated base damage in the Devil's Devastation chain: Bladecrest Oathsword 36, Old Lord Claymore 144, Forbidden Oathblade 110, Exalted Oathblade 150, and Devil's Devastation 520.
 Supports CalamityMod, Classic 1.4.2.101, and CalRD. Enable only one Calamity branch at a time.
 Version: 0.1.3.0
