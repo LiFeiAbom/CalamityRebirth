@@ -30,7 +30,7 @@ namespace CalamityRebirth.Content.Items.Armors.GodSlayer
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.godSlayer = true;
             modPlayer.godSlayerMage = true;
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay, 100);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay, 100);
         }
         /// <summary>增加魔法伤害、暴击、最大魔力并降低魔力消耗。</summary>
         public override void UpdateEquip(Player player)

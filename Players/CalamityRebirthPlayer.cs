@@ -127,9 +127,17 @@ namespace CalamityRebirth.Players
         /// 本帧是否装备烦恼项链，用于低生命动态增伤与 NPC 命中附加毒液。
         /// </summary>
         public bool vexation;
+        /// <summary>本帧是否装备归一心元石；成长属性在杂项效果阶段统一结算。</summary>
+        public bool theCommunity;
+        /// <summary>本帧是否装备幻灭心元石。</summary>
+        public bool shatteredCommunity;
+        /// <summary>当前装备的幻灭心元石实例，用于累计独立等级数据。</summary>
+        internal ShatteredCommunity shatteredCommunityItem;
+        /// <summary>经典分支补充受伤涨怒时使用的十帧冷却。</summary>
+        private int shatteredRageGainCooldown;
         /// <summary>血肉图腾接触减伤剩余冷却帧数。</summary>
         private int fleshTotemCooldown;
-        /// <summary>本帧是否装备了战士徽章EX，用于近战命中附加燃烧III。</summary>
+        /// <summary>本帧是否装备了战士徽章EX，用于近战命中附加强化狱火。</summary>
         public bool warriorEmblemEX;
         /// <summary>本帧是否装备了烈火手套EX，用于复合增益和附加两种近战减益。</summary>
         public bool fireGauntletEX;
@@ -205,10 +213,14 @@ namespace CalamityRebirth.Players
         private int amalgamFireCountdown;
         /// <summary>本帧是否装备纳米技术。</summary>
         public bool nanotech;
-        /// <summary>本帧玩家是否受到触电II影响。</summary>
-        public bool electrifiedII;
-        /// <summary>本帧玩家是否受到元素混合II影响。</summary>
-        public bool elementalMixII;
+        /// <summary>本帧玩家是否受到晶光头骨强化后的原版触电影响。</summary>
+        public bool crystalSkullElectrified;
+        /// <summary>本帧玩家是否受到近战饰品强化后的原版狱火影响。</summary>
+        public bool warriorBurning;
+        /// <summary>本帧玩家是否受到烈火手套EX强化后的原版破晓影响。</summary>
+        public bool warriorDaybreak;
+        /// <summary>本帧玩家是否受到本模组自定义暗影焰影响。</summary>
+        public bool shadowflameII;
         /// <summary>本帧是否装备王冠宝石；实际再生由 UpdateLifeRegen 统一结算。</summary>
         public bool crownJewel;
         /// <summary>本帧是否装备感染宝石；实际再生与动态防御由 UpdateLifeRegen 统一结算。</summary>
@@ -223,6 +235,8 @@ namespace CalamityRebirth.Players
         public bool demonshadeAmmoSaving;
         /// <summary>本帧是否装备魔影护腿，用于提高跑速与加速度。</summary>
         public bool demonshadeShadowSpeed;
+        /// <summary>玩家底部魔影灼燃火簇的客户端绘制实例。</summary>
+        private DemonshadeBurnParticleSet demonshadeBurnFireDrawer;
         /// <summary>玩家是否持有狂怒状态。</summary>
         public bool enraged;
         /// <summary>魔影套装是否要求维持红魔弹幕。</summary>
@@ -257,6 +271,8 @@ namespace CalamityRebirth.Players
         /// 该值不能放进 ResetEffects，否则每帧清零后无法形成持续回退效果。
         /// </summary>
         private int jewelBonusDefense;
+        /// <summary>禅心剑每次挥砍只播放一次命中音效，此标记在首次近战命中后清零。</summary>
+        public bool ataraxiaHitSound;
         /// <summary>玩家是否已经食用天界洋葱并永久获得额外饰品槽。</summary>
         public bool extraAccessoryML;
         /// <summary>法力饰品的逐帧计时器，累计到 60 帧后统一回复每秒法力值。</summary>
@@ -310,6 +326,9 @@ namespace CalamityRebirth.Players
             bloodyWormTooth = false;
             coreOfTheBloodGod = false;
             vexation = false;
+            theCommunity = false;
+            shatteredCommunity = false;
+            shatteredCommunityItem = null;
             warriorEmblemEX = false;
             fireGauntletEX = false;
             yharimsInsignia = false;
@@ -345,8 +364,10 @@ namespace CalamityRebirth.Players
             fungalClump = false;
             theAmalgam = false;
             nanotech = false;
-            electrifiedII = false;
-            elementalMixII = false;
+            crystalSkullElectrified = false;
+            warriorBurning = false;
+            warriorDaybreak = false;
+            shadowflameII = false;
             crownJewel = false;
             infectedJewel = false;
             purity = false;
@@ -492,9 +513,10 @@ namespace CalamityRebirth.Players
                 return;
             modifiers.FinalDamage *= ElementalQuiver.NonArrowDamageMultiplier;
         }
-        /// <summary>物品近战命中后补挂燃烧III与破晓II。</summary>
+        /// <summary>物品近战命中后补挂强化狱火与破晓。</summary>
         public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone)
         {
+            AccumulateShatteredCommunityLevelDamage(damageDone, target.type);
             ApplyMeleeHitDebuffs(target, hit.DamageType);
             ApplyPotionHitDebuffs(target);
             ApplyDemonshadeBurn(target);
@@ -503,9 +525,10 @@ namespace CalamityRebirth.Players
                 ApplyBloodflareMeleeHit(target);
             ApplyGodSlayerItemHit(item, hit);
         }
-        /// <summary>近战弹幕命中后补挂燃烧III与破晓II。</summary>
+        /// <summary>近战弹幕命中后补挂强化狱火与破晓。</summary>
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
+            AccumulateShatteredCommunityLevelDamage(damageDone, target.type);
             ApplyMeleeHitDebuffs(target, hit.DamageType);
             ApplySummonAccessoryHitDebuffs(proj, target);
             ApplyPotionHitDebuffs(target);
@@ -569,33 +592,33 @@ namespace CalamityRebirth.Players
             }
         }
         /// <summary>
-        /// 仅对近战伤害附加减益：任意 EX 近战饰品提供燃烧III，烈火手套EX额外提供破晓II。
+        /// 仅对近战伤害附加减益：EX 近战饰品提供原版狱火强化，烈火手套EX额外提供破晓。
         /// </summary>
         private void ApplyMeleeHitDebuffs(NPC target, DamageClass damageType)
         {
             if (!damageType.CountsAsClass(DamageClass.Melee))
                 return;
             if (warriorEmblemEX || fireGauntletEX)
-                target.AddBuff(ModContent.BuffType<BurningIII>(), BurningIII.Duration);
+                target.AddBuff(BuffID.OnFire3, WarriorEmblemEX.OnFireDuration);
             if (fireGauntletEX)
-                target.AddBuff(ModContent.BuffType<DaybreakII>(), DaybreakII.SpreadDuration);
+                target.AddBuff(BuffID.Daybreak, FireGauntletEX.DaybreakDuration);
             if (yharimsInsignia)
                 ApplyYharimsInsigniaHolyFire(target);
             if (elementalGauntlet)
                 ApplyElementalGauntletDebuffs(target);
         }
         /// <summary>
-        /// 元素之握只施加本工程的强化减益元素混合II。
+        /// 元素之握按当前加载的灾厄版本施加对应原生减益。
         /// NPC 与 PvP 玩家分别使用重载，避免命中路径遗漏。
         /// </summary>
         private static void ApplyElementalGauntletDebuffs(NPC target)
         {
-            target.AddBuff(ModContent.BuffType<ElementalMixII>(), ElementalGauntlet.HitDebuffDuration);
+            ElementalGauntlet.ApplyDebuffs(target);
         }
-        /// <summary>PvP 版本保持与 NPC 命中完全相同的元素混合II施加逻辑。</summary>
+        /// <summary>PvP 版本保持与 NPC 命中完全相同的版本减益分发逻辑。</summary>
         private static void ApplyElementalGauntletDebuffs(Player target)
         {
-            target.AddBuff(ModContent.BuffType<ElementalMixII>(), ElementalGauntlet.HitDebuffDuration);
+            ElementalGauntlet.ApplyDebuffs(target);
         }
         /// <summary>
         /// 处理晶光头骨在盗贼命中后的全部效果。
@@ -653,9 +676,9 @@ namespace CalamityRebirth.Players
                 return;
             CalamityRebirthPlayer attackerPlayer = attacker.GetModPlayer<CalamityRebirthPlayer>();
             if (attackerPlayer.warriorEmblemEX || attackerPlayer.fireGauntletEX)
-                target.AddBuff(ModContent.BuffType<BurningIII>(), BurningIII.Duration);
+                target.AddBuff(BuffID.OnFire3, WarriorEmblemEX.OnFireDuration);
             if (attackerPlayer.fireGauntletEX)
-                target.AddBuff(ModContent.BuffType<DaybreakII>(), DaybreakII.SpreadDuration);
+                target.AddBuff(BuffID.Daybreak, FireGauntletEX.DaybreakDuration);
             if (attackerPlayer.yharimsInsignia)
                 ApplyYharimsInsigniaHolyFire(target);
             if (attackerPlayer.elementalGauntlet)
@@ -694,7 +717,7 @@ namespace CalamityRebirth.Players
         }
         /// <summary>
         /// PvP 版本的晶光头骨闪电判定。
-        /// 闪电以负 NPC 索引生成，并在命中玩家时由弹幕自身施加触电II。
+        /// 闪电以负 NPC 索引生成，并在命中玩家时由弹幕自身施加原版触电。
         /// </summary>
         public static void TryApplyCrystalSkullLightningOnPvP(Player attacker, Player target
             , DamageClass damageType, int sourceDamage)
@@ -755,21 +778,27 @@ namespace CalamityRebirth.Players
         public override void UpdateBadLifeRegen()
         {
             ApplySilvaDebuffRegenProtection();
-            if (!Player.HasBuff<BurningIII>() && !Player.HasBuff<DaybreakII>()
-                && !Player.HasBuff<ElectrifiedII>() && !Player.HasBuff<ElementalMixII>()
-                && !Player.HasBuff<DemonshadeBurn>())
+            if (!warriorBurning && !warriorDaybreak
+                && !crystalSkullElectrified
+                && !Player.HasBuff<ShadowflameII>() && !Player.HasBuff<DemonshadeBurn>())
                 return;
             if (Player.lifeRegen > 0)
                 Player.lifeRegen = 0;
             Player.lifeRegenTime = 0;
-            if (Player.HasBuff<BurningIII>())
-                Player.lifeRegen -= BurningIII.BurnLifeRegen;
-            if (Player.HasBuff<DaybreakII>())
-                Player.lifeRegen -= DaybreakII.BurnLifeRegen;
-            if (Player.HasBuff<ElectrifiedII>())
-                Player.lifeRegen -= ElectrifiedII.PlayerLifeRegenLoss;
-            if (Player.HasBuff<ElementalMixII>())
-                Player.lifeRegen -= ElementalMixII.PlayerLifeRegenLoss;
+            if (warriorBurning)
+            {
+                Player.lifeRegen -= CalamityRebirthGlobalBuff
+                    .GetSupplementalPlayerBurningLifeRegenLoss();
+            }
+            if (warriorDaybreak)
+                Player.lifeRegen -= CalamityRebirthGlobalBuff.PlayerDaybreakLifeRegenLoss;
+            if (crystalSkullElectrified)
+            {
+                Player.lifeRegen -= CalamityRebirthGlobalBuff
+                    .GetSupplementalPlayerLifeRegenLoss(Player);
+            }
+            if (Player.HasBuff<ShadowflameII>())
+                Player.lifeRegen -= 30;
             if (Player.HasBuff<DemonshadeBurn>())
                 Player.lifeRegen -= DemonshadeBurn.DamagePerSecond * 2;
         }
@@ -1023,20 +1052,22 @@ namespace CalamityRebirth.Players
         /// </summary>
         public override void PostUpdateEquips()
         {
-            if (Player.HasBuff<BurningIII>())
-                Player.statDefense -= (int)BurningIII.DefenseLoss;
-            if (Player.HasBuff<DaybreakII>())
-                Player.statDefense -= (int)DaybreakII.DefenseLoss;
-            if (Player.HasBuff<ElectrifiedII>())
-                Player.statDefense -= ElectrifiedII.PlayerDefenseLoss;
-            if (Player.HasBuff<ElementalMixII>())
-                Player.statDefense -= (int)ElementalMixII.DefenseLoss;
+            if (warriorBurning)
+                Player.statDefense -= CalamityRebirthGlobalBuff.PlayerBurningDefenseLoss;
+            if (warriorDaybreak)
+                Player.statDefense -= CalamityRebirthGlobalBuff.PlayerDaybreakDefenseLoss;
+            if (crystalSkullElectrified)
+                Player.statDefense -= CalamityRebirthGlobalBuff.PlayerDefenseLoss;
             int passiveManaPerSecond = 0;
             // 两个法系饰品可同时装备，因此回蓝速度先相加，再由同一个 60 帧计时器发放。
             if (sorcererEmblemEX)
                 passiveManaPerSecond += SorcererEmblemEX.ManaPerSecond;
             if (celestialEmblemEX)
                 passiveManaPerSecond += CelestialEmblemEX.ManaPerSecond;
+            if (theCommunity)
+                passiveManaPerSecond += TheCommunity.GetManaRegenBonus(TheCommunity.GetProgress());
+            if (shatteredCommunity)
+                passiveManaPerSecond += TheCommunity.MaximumManaRegen;
             if (passiveManaPerSecond > 0 && Player.whoAmI == Main.myPlayer)
             {
                 // 仅在本地玩家身上推进计时，避免多人模式下每个客户端都修改同一份法力。
@@ -1144,6 +1175,7 @@ namespace CalamityRebirth.Players
         /// </summary>
         public override void PostUpdate()
         {
+            UpdateDemonshadeBurnFireDrawer();
             if (crystalSkullLightningCooldown > 0)
                 crystalSkullLightningCooldown--;
             if (mirrorDodgeCooldown > 0)
@@ -1159,19 +1191,44 @@ namespace CalamityRebirth.Players
             if (!nanotechStealthStrike)
                 nanotechHealedThisStrike = false;
         }
+        /// <summary>
+        /// 按玩家身上魔影灼燃的剩余时间维护与 NPC 相同的底部火簇。
+        /// 仅在客户端运行；服务器只负责减益和生命结算同步。
+        /// </summary>
+        private void UpdateDemonshadeBurnFireDrawer()
+        {
+            if (Main.dedServ)
+                return;
+            int buffIndex = Player.FindBuffIndex(ModContent.BuffType<DemonshadeBurn>());
+            if (buffIndex < 0)
+            {
+                demonshadeBurnFireDrawer = null;
+                return;
+            }
+            int buffTime = Math.Max(1, Player.buffTime[buffIndex]);
+            if (demonshadeBurnFireDrawer is null || demonshadeBurnFireDrawer.Finished)
+            {
+                demonshadeBurnFireDrawer = new DemonshadeBurnParticleSet(buffTime
+                    , Player.width * 0.6f, Player.height / 100f);
+            }
+            else
+            {
+                demonshadeBurnFireDrawer.SetLifetime =
+                    demonshadeBurnFireDrawer.LocalTimer + buffTime;
+            }
+            demonshadeBurnFireDrawer.Update();
+        }
         // 仅在正常绘制通道触发，避免残影把同一份粒子重复生成。
         /// <summary>
-        /// 为破晓II生成玩家粒子。
+        /// 为强化破晓和自定义暗影焰生成玩家粒子。
         /// shadow 为 0 可排除残影绘制，防止一次画面更新重复消耗粒子和视觉预算。
         /// </summary>
         public override void DrawEffects(PlayerDrawSet drawInfo, ref float r, ref float g, ref float b, ref float a, ref bool fullBright)
         {
-            if (drawInfo.shadow == 0f && Player.HasBuff<DaybreakII>())
-                DaybreakII.DrawEffects(drawInfo);
-            if (drawInfo.shadow == 0f && Player.HasBuff<ElectrifiedII>())
-                ElectrifiedII.SpawnElectricVisuals(Player);
-            if (drawInfo.shadow == 0f && Player.HasBuff<ElementalMixII>())
-                ElementalMixII.DrawEffects(drawInfo);
+            if (drawInfo.shadow == 0f && warriorDaybreak)
+                CalamityRebirthGlobalBuff.SpawnPlayerDaybreakVisuals(Player);
+            if (drawInfo.shadow == 0f && Player.HasBuff<ShadowflameII>())
+                ShadowflameII.DrawEffects(drawInfo);
             if (drawInfo.shadow == 0f && Player.HasBuff<DemonshadeBurn>())
                 SpawnDemonshadeBurnPlayerVisuals();
             ApplyAuricTeslaVisuals(drawInfo, ref r, ref g, ref b, ref fullBright);
@@ -1180,24 +1237,15 @@ namespace CalamityRebirth.Players
         /// <summary>玩家承受魔影灼燃时持续生成黑芯紫色火花和紫焰火尘。</summary>
         private void SpawnDemonshadeBurnPlayerVisuals()
         {
-            Vector2 spot = Player.position + Main.rand.NextVector2Square(0f, Player.width);
-            spot.Y += Main.rand.NextFloat(Player.height);
-            if (Main.rand.NextBool())
-            {
-                Vector2 velocity = new(0f, Main.rand.NextFloat(-10f, -6f));
-                DemonshadeBurnSparkSystem.Spawn(spot, velocity
-                    , Main.rand.NextBool() ? DemonshadeBurnParticleSet.BrightColor
-                        : Color.Lerp(DemonshadeBurnParticleSet.BrightColor, Color.Magenta, 0.55f)
-                    , Main.rand.Next(18, 27), Main.rand.NextFloat(0.015f, 0.045f));
-            }
-            Dust dust = Dust.NewDustPerfect(spot, Main.rand.NextBool()
-                ? DustID.AncientLight : DustID.Shadowflame);
-            dust.scale = Main.rand.NextFloat(0.4f, 0.62f);
-            dust.velocity = new Vector2(0f, Main.rand.NextFloat(-2.5f, -0.5f))
-                .RotatedByRandom(0.6f);
-            dust.noGravity = true;
-            if (dust.type == DustID.AncientLight)
-                dust.color = DemonshadeBurnParticleSet.BrightColor;
+            DemonshadeBurnParticleSet.SpawnSurfaceVisuals(Player);
+        }
+        /// <summary>供玩家绘制层输出与 NPC 对称的底部紫色火簇。</summary>
+        internal void DrawDemonshadeBurnFire()
+        {
+            if (Main.dedServ || demonshadeBurnFireDrawer is null)
+                return;
+            demonshadeBurnFireDrawer.Draw(Main.spriteBatch
+                , Player.Bottom - Vector2.UnitY * 12f);
         }
         /// <summary>
         /// 魔影套装移动时生成暗影焰尘并压成黑红色高亮外观。
@@ -1257,17 +1305,17 @@ namespace CalamityRebirth.Players
             }
         }
         /// <summary>
-        /// 玩家受到伤害前应用燃烧III、破晓II与元素混合II的易伤倍率，并结算血契暴击惩罚。
+        /// 玩家受到伤害前应用强化狱火、强化破晓等易伤倍率，并结算血契暴击惩罚。
         /// 各减益同时存在时保留独立乘算；血契自身再进行一次 25% 概率判定。
         /// </summary>
         public override void ModifyHurt(ref Player.HurtModifiers modifiers)
         {
-            if (Player.HasBuff<BurningIII>())
-                modifiers.FinalDamage *= BurningIII.DamageTakenMultiplier;
-            if (Player.HasBuff<DaybreakII>())
-                modifiers.FinalDamage *= DaybreakII.DamageTakenMultiplier;
-            if (Player.HasBuff<ElementalMixII>())
-                modifiers.FinalDamage *= ElementalMixII.DamageTakenMultiplier;
+            if (warriorBurning)
+                modifiers.FinalDamage *= CalamityRebirthGlobalBuff
+                    .PlayerBurningDamageTakenMultiplier;
+            if (warriorDaybreak)
+                modifiers.FinalDamage *= CalamityRebirthGlobalBuff
+                    .PlayerDaybreakDamageTakenMultiplier;
             if (enraged)
                 modifiers.FinalDamage *= 1.25f;
             // NextFloat 的上界不包含 1，因此这里与该概率区间一一对应。
@@ -1284,6 +1332,7 @@ namespace CalamityRebirth.Players
             if (revivify)
                 RequestHeal(Player, HealRequestRevivify, info.Damage);
             ApplySpongeChainOnHurt();
+            ApplyShatteredCommunityNativeRageOnHurt(info.SourceDamage);
             if (amalgamatedBrain || theAmalgam)
             {
                 for (int i = 0; i < Main.maxNPCs; i++)
@@ -1569,6 +1618,8 @@ namespace CalamityRebirth.Players
 			ApplyNebulousCoreEffects();
 			ApplyElementalChainEffects();
 			ApplyWingChainEffects();
+            ApplyTheCommunityEffects();
+            ApplyShatteredCommunityEffects();
             ApplyBloodGodAccessoryEffects();
             ApplyDarkSunRingEffects();
             ApplyBrainAccessoryEffects();
@@ -1680,6 +1731,101 @@ namespace CalamityRebirth.Players
         /// 结算灾厄之环、焦热地狱、终结虚空、利维坦龙涎香与融合之脑。
         /// 顶点与组件互斥，因此各分支可分别保留各自的原始数值，不会同时叠加。
         /// </summary>
+        /// <summary>
+        /// 结算归一心元石的成长面板。
+        /// 所有百分比属性共用同一条进度，生命与魔力再生按整 HP/MP 每秒线性插值，
+        /// 现代版任一终局首领或两个经典版的至尊灾厄会额外提供两个召唤栏。
+        /// </summary>
+        private void ApplyTheCommunityEffects()
+        {
+            if (!theCommunity)
+                return;
+            float progress = TheCommunity.GetProgress();
+            float percent = TheCommunity.GetPercentBonus(progress);
+            Player.GetDamage(DamageClass.Generic) += percent;
+            Player.GetCritChance(DamageClass.Generic) += percent * 100f;
+            Player.GetAttackSpeed(DamageClass.Melee) += percent;
+            Player.statLifeMax2 += (int)(Player.statLifeMax2 * percent);
+            Player.endurance += percent;
+            Player.statDefense += TheCommunity.GetDefenseBonus(progress);
+            Player.moveSpeed += percent;
+            Player.GetKnockback(DamageClass.Generic) += percent;
+            if (Player.wingTimeMax > 0)
+                Player.wingTimeMax = (int)(Player.wingTimeMax
+                    * (1f + TheCommunity.GetFlightBonus(progress)));
+            Player.lifeRegen += TheCommunity.GetLifeRegenBonus(progress) * 2;
+            Player.statManaMax2 += (int)(Player.statManaMax2 * percent);
+            Player.manaCost *= 1f - percent;
+            if (TheCommunity.HasMaximumTierMinionBonus())
+                Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
+        }
+        /// <summary>
+        /// 结算幻灭心元石的固定最高档面板。
+        /// 面板固定等于归一心元石满级值；怒气激活时再追加基础 35% 与每级 1% 的通用伤害。
+        /// </summary>
+        private void ApplyShatteredCommunityEffects()
+        {
+            if (!shatteredCommunity)
+                return;
+            const float percent = TheCommunity.MaximumPercentBonus;
+            Player.GetDamage(DamageClass.Generic) += percent;
+            Player.GetCritChance(DamageClass.Generic) += percent * 100f;
+            Player.GetAttackSpeed(DamageClass.Melee) += percent;
+            Player.statLifeMax2 += (int)(Player.statLifeMax2 * percent);
+            Player.endurance += percent;
+            Player.statDefense += TheCommunity.MaximumDefense;
+            Player.moveSpeed += percent;
+            Player.GetKnockback(DamageClass.Generic) += percent;
+            if (Player.wingTimeMax > 0)
+                Player.wingTimeMax = (int)(Player.wingTimeMax
+                    * (1f + TheCommunity.MaximumFlightBonus));
+            Player.lifeRegen += TheCommunity.MaximumLifeRegen * 2;
+            Player.statManaMax2 += (int)(Player.statManaMax2 * percent);
+            Player.manaCost *= 1f - percent;
+            Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
+            if (shatteredRageGainCooldown > 0)
+                shatteredRageGainCooldown--;
+            ShatteredCommunityRageUtil.ApplyModernShatteredState(
+                Player, shatteredCommunityItem?.level ?? 0);
+            if (!ShatteredCommunityRageUtil.ModernLoaded)
+                ShatteredCommunityRageUtil.AddRagePercent(Player, 0.02f / 60f);
+            if (ShatteredCommunityRageUtil.IsRageActive(Player))
+            {
+                Player.GetDamage(DamageClass.Generic) += ShatteredCommunityRageUtil
+                    .GetClassicRageDamageBonus(shatteredCommunityItem?.level ?? 0);
+            }
+        }
+        /// <summary>
+        /// 非现代分支在非复仇世界补充受伤涨怒；复仇模式继续使用该版本原生转换公式。
+        /// </summary>
+        /// <param name="sourceDamage">受击前源伤害。</param>
+        private void ApplyShatteredCommunityNativeRageOnHurt(int sourceDamage)
+        {
+            if (!shatteredCommunity || ShatteredCommunityRageUtil.ModernLoaded
+                || ShatteredCommunityRageUtil.IsRevengeanceEnabled()
+                || shatteredRageGainCooldown > 0 || sourceDamage <= 0 || Player.statLifeMax2 <= 0)
+                return;
+            float ratio = sourceDamage / (float)Player.statLifeMax2;
+            if (ShatteredCommunityRageUtil.IsRageActive(Player))
+                ratio *= 0.5f;
+            float currentRage = ShatteredCommunityRageUtil.GetRagePercent(Player);
+            if (currentRage >= 1f)
+                ratio *= 3f / (3f + currentRage);
+            ShatteredCommunityRageUtil.AddRagePercent(Player, ratio * 0.8f);
+            shatteredRageGainCooldown = 10;
+        }
+        /// <summary>仅在原生怒气模式开启时累计幻灭心元石的实际命中伤害。</summary>
+        private void AccumulateShatteredCommunityLevelDamage(int damageDone, int targetType)
+        {
+            if (!shatteredCommunity || damageDone <= 0 || shatteredCommunityItem is null
+                || targetType == NPCID.TargetDummy
+                || !ShatteredCommunityRageUtil.IsRageActive(Player))
+                return;
+            shatteredCommunityItem.AccumulateRageDamage(Player, damageDone);
+        }
+        /// <summary>供 PvP 命中路径累计等级伤害。</summary>
+        internal void AccumulateShatteredCommunityLevelDamageFromPvP(int damageDone) =>
+            AccumulateShatteredCommunityLevelDamage(damageDone, -1);
         private void ApplyAmalgamChainAccessoryEffects()
         {
             if (calamityRing)
@@ -3531,7 +3677,7 @@ namespace CalamityRebirth.Players
         private void GodSlayerDashStartVisuals()
         {
             Color pulseColor = demonshadeSetBonus ? DemonshadeDashFlameColor : Color.Orchid;
-            GodSlayerDashParticleSystem.SpawnDirectionalPulse(Player.Center, Vector2.Zero, pulseColor
+            GodSlayerDashParticles.SpawnDirectionalPulse(Player.Center, Vector2.Zero, pulseColor
                 , new Vector2(2f), Main.rand.NextFloat(12f, 25f), 0.1f, 12f, 18);
             for (int i = 0; i < 16; i++)
             {
@@ -3556,10 +3702,10 @@ namespace CalamityRebirth.Players
             size -= 0.04f;
             if (time < 20)
             {
-                GodSlayerDashParticleSystem.SpawnJaws(center + velocity * 0.5f, velocity, primaryColor
+                GodSlayerDashParticles.SpawnJaws(center + velocity * 0.5f, velocity, primaryColor
                     , new Vector2(0.8f, 1f), velocity.ToRotation() + MathHelper.PiOver2
                     , size, size, 2);
-                GodSlayerDashParticleSystem.SpawnJaws(center + velocity * 0.45f, velocity, secondaryColor
+                GodSlayerDashParticles.SpawnJaws(center + velocity * 0.45f, velocity, secondaryColor
                     , new Vector2(0.8f, 1f), velocity.ToRotation() + MathHelper.PiOver2
                     , size - 0.3f, size - 0.3f, 2);
             }
@@ -3590,22 +3736,22 @@ namespace CalamityRebirth.Players
             float sparkScale = size * 1.3f;
             Vector2 firstSparkVelocity = velocity.RotatedBy(Player.direction * -4f) * 0.08f
                 - velocity / 2f;
-            GodSlayerDashParticleSystem.SpawnGodSlayerDashSpark(center + velocity.RotatedBy(
+            GodSlayerDashParticles.SpawnGodSlayerDashSpark(center + velocity.RotatedBy(
                 2f * Player.direction) * 1.2f, firstSparkVelocity
                 , Main.rand.NextBool(3) ? secondaryColor : primaryColor
                 , Main.rand.Next(11, 13), sparkScale);
             Vector2 secondSparkVelocity = velocity.RotatedBy(Player.direction * 4f) * 0.08f
                 - velocity / 2f;
-            GodSlayerDashParticleSystem.SpawnGodSlayerDashSpark(center + velocity.RotatedBy(
+            GodSlayerDashParticles.SpawnGodSlayerDashSpark(center + velocity.RotatedBy(
                 -2f * Player.direction) * 1.2f, secondSparkVelocity
                 , Main.rand.NextBool(3) ? secondaryColor : primaryColor
                 , Main.rand.Next(11, 13), sparkScale);
             if (time > 20 && time < 100)
             {
-                GodSlayerDashParticleSystem.SpawnDirectionalPulse(center - velocity * 0.52f
+                GodSlayerDashParticles.SpawnDirectionalPulse(center - velocity * 0.52f
                     , velocity / 1.5f, darkColor, new Vector2(1f, 2f), velocity.ToRotation()
                     , 0.82f, 0.32f, 60);
-                GodSlayerDashParticleSystem.SpawnDirectionalPulse(center - velocity * 0.4f
+                GodSlayerDashParticles.SpawnDirectionalPulse(center - velocity * 0.4f
                     , velocity / 1.5f * 0.9f, secondaryColor, new Vector2(0.8f, 1.5f)
                     , velocity.ToRotation(), 0.58f, 0.28f, 50);
                 time = 111;
@@ -4117,15 +4263,15 @@ namespace CalamityRebirth.Players
         /// <summary>读取守护状态快捷键；骑乘时禁止开启。</summary>
         public override void ProcessTriggers(TriggersSet triggersSet)
         {
-            if (GodslayerKeybinds.DashHotKey?.JustPressed == true)
+            if (CalamityRebirthSystem.GodslayerDashHotKey?.JustPressed == true)
                 RequestGodSlayerDash();
-            if (DemonshadeKeybinds.HotKey?.JustPressed == true && demonshadeSetBonus
+            if (CalamityRebirthSystem.DemonshadeHotKey?.JustPressed == true && demonshadeSetBonus
                 && Player.whoAmI == Main.myPlayer)
                 ActivateDemonshadeEnrage();
-            if (ShieldSlamKeybinds.ElysianHotKey?.JustPressed == true
+            if (CalamityRebirthSystem.ElysianHotKey?.JustPressed == true
                 && elysianAegisPower && !Player.mount.Active)
                 elysianGuard = !elysianGuard;
-            if (TarragonKeybinds.HotKey?.JustPressed == true)
+            if (CalamityRebirthSystem.TarragonHotKey?.JustPressed == true)
             {
                 TryActivateTarragonCloak();
                 TryActivateBloodflareSoulBurst();
@@ -4519,26 +4665,26 @@ namespace CalamityRebirth.Players
             switch (dash)
             {
                 case ShieldSlamDash.AsgardianAegis:
-                    ShieldSlamParticleSystem.SpawnRing(center, new Vector2(2f), 0f, 0.1f, 0.85f, 36);
-                    ShieldSlamParticleSystem.SpawnExplosion(center, Color.Magenta
+                    ShieldSlamParticles.SpawnRing(center, new Vector2(2f), 0f, 0.1f, 0.85f, 36);
+                    ShieldSlamParticles.SpawnExplosion(center, Color.Magenta
                         , Main.rand.NextFloat(-5f, 5f), 0.65f, 26);
                     break;
                 case ShieldSlamDash.Demonshade:
-                    ShieldSlamParticleSystem.SpawnRing(center, new Vector2(2f), 0f
+                    ShieldSlamParticles.SpawnRing(center, new Vector2(2f), 0f
                         , 0.1f, 0.92f, 34, DemonshadeDashFlameColor);
-                    ShieldSlamParticleSystem.SpawnRing(center, new Vector2(1.7f), 0f
+                    ShieldSlamParticles.SpawnRing(center, new Vector2(1.7f), 0f
                         , 0.12f, 0.58f, 24, DemonshadeDashCoreColor);
-                    ShieldSlamParticleSystem.SpawnExplosion(center, DemonshadeDashFlameColor
+                    ShieldSlamParticles.SpawnExplosion(center, DemonshadeDashFlameColor
                         , Main.rand.NextFloat(-5f, 5f), 0.72f, 30);
-                    ShieldSlamParticleSystem.SpawnExplosion(center, DemonshadeDashDarkColor
+                    ShieldSlamParticles.SpawnExplosion(center, DemonshadeDashDarkColor
                         , Main.rand.NextFloat(-5f, 5f), 0.48f, 20);
                     break;
                 case ShieldSlamDash.ElysianAegis:
                 {
                     float scale = Main.rand.NextFloat(0.45f, 0.55f);
-                    ShieldSlamParticleSystem.SpawnExplosion(center, Color.Gray * 0.6f
+                    ShieldSlamParticles.SpawnExplosion(center, Color.Gray * 0.6f
                         , Main.rand.NextFloat(-5f, 5f), scale + 0.07f, 20);
-                    ShieldSlamParticleSystem.SpawnExplosion(center, Color.Orange
+                    ShieldSlamParticles.SpawnExplosion(center, Color.Orange
                         , Main.rand.NextFloat(-5f, 5f), scale, 20);
                     break;
                 }

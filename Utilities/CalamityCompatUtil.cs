@@ -27,6 +27,49 @@ namespace CalamityRebirth.Utilities
         private static readonly Dictionary<(string ModName, string BuffName), int> BuffTypeCache = new();
         /// <summary>缓存外部 ModPlayer 的布尔字段写入绑定。</summary>
         private static readonly Dictionary<string, (MethodInfo Getter, FieldInfo Field)> PlayerBoolBindings = new();
+        /// <summary>缓存外部 ModPlayer 的整数和浮点字段读写绑定。</summary>
+        private static readonly Dictionary<string, (MethodInfo Getter, FieldInfo Field)> PlayerNumberBindings = new();
+        /// <summary>
+        /// Finds an external Calamity item by one or more internal type names.
+        /// Candidate order resolves renamed progression materials without compile-time references.
+        /// </summary>
+        /// <param name="modName">Internal name of the target Calamity variant.</param>
+        /// <param name="item">Resolved item, or null when no candidate exists.</param>
+        /// <param name="names">Candidate internal type names in priority order.</param>
+        /// <returns>True when any candidate exists.</returns>
+        internal static bool TryFindItem(string modName, out ModItem item, params string[] names)
+        {
+            item = null;
+            if (!ModLoader.TryGetMod(modName, out Mod mod))
+                return false;
+            foreach (string name in names)
+            {
+                if (mod.TryFind(name, out item))
+                    return true;
+            }
+            return false;
+        }
+        /// <summary>
+        /// Finds an external Calamity crafting station by one or more internal type names.
+        /// This allows a recipe branch to prefer the modern Cosmic Anvil and fall back to
+        /// Draedon's Forge in classic variants where the modern station is absent.
+        /// </summary>
+        /// <param name="modName">Internal name of the target Calamity variant.</param>
+        /// <param name="tile">Resolved tile, or null when no candidate exists.</param>
+        /// <param name="names">Candidate internal type names in priority order.</param>
+        /// <returns>True when any candidate exists.</returns>
+        internal static bool TryFindTile(string modName, out ModTile tile, params string[] names)
+        {
+            tile = null;
+            if (!ModLoader.TryGetMod(modName, out Mod mod))
+                return false;
+            foreach (string name in names)
+            {
+                if (mod.TryFind(name, out tile))
+                    return true;
+            }
+            return false;
+        }
         /// <summary>
         /// 将一个布尔状态镜像到指定灾厄 ModPlayer 字段。
         /// 用于让外部模组继续消费本工程饰品的等价兼容标记。
@@ -52,6 +95,56 @@ namespace CalamityRebirth.Utilities
             if (modPlayer is null)
                 return false;
             binding.Field.SetValue(modPlayer, value);
+            return true;
+        }
+        /// <summary>读取外部 ModPlayer 的布尔字段；字段缺失或类型不符时返回 false。</summary>
+        internal static bool TryGetPlayerBool(Player player, string modName
+            , string playerTypeName, string fieldName, out bool value)
+        {
+            value = false;
+            if (player is null || !ModLoader.TryGetMod(modName, out Mod mod))
+                return false;
+            string key = modName + "|" + playerTypeName + "|" + fieldName;
+            if (!PlayerBoolBindings.TryGetValue(key
+                , out (MethodInfo Getter, FieldInfo Field) binding))
+            {
+                Type playerType = FindModPlayerType(mod, playerTypeName);
+                MethodInfo getter = playerType is null ? null : CreatePlayerGetter(playerType);
+                FieldInfo field = playerType?.GetField(fieldName
+                    , BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                if (getter is null || field is null || field.FieldType != typeof(bool))
+                    return false;
+                binding = (getter, field);
+                PlayerBoolBindings[key] = binding;
+            }
+            object modPlayer = binding.Getter.Invoke(player, null);
+            if (modPlayer is null)
+                return false;
+            value = binding.Field.GetValue(modPlayer) is true;
+            return true;
+        }
+        /// <summary>读取外部 ModPlayer 的整数或浮点字段，并统一转换为 double。</summary>
+        internal static bool TryGetPlayerNumber(Player player, string modName
+            , string playerTypeName, string fieldName, out double value)
+        {
+            value = 0D;
+            if (!TryGetPlayerNumberField(player, modName, playerTypeName, fieldName
+                , out object modPlayer, out FieldInfo field))
+                return false;
+            value = Convert.ToDouble(field.GetValue(modPlayer));
+            return true;
+        }
+        /// <summary>写入外部 ModPlayer 的整数或浮点字段，并按字段原类型转换。</summary>
+        internal static bool TrySetPlayerNumber(Player player, string modName
+            , string playerTypeName, string fieldName, double value)
+        {
+            if (!TryGetPlayerNumberField(player, modName, playerTypeName, fieldName
+                , out object modPlayer, out FieldInfo field))
+                return false;
+            object converted = field.FieldType == typeof(float)
+                ? (float)value : field.FieldType == typeof(double)
+                    ? value : Convert.ChangeType(value, field.FieldType);
+            field.SetValue(modPlayer, converted);
             return true;
         }
         /// <summary>把炽天使翼靴的金源排斥与危险砖块免疫标记镜像到现代灾厄玩家。</summary>
@@ -111,6 +204,85 @@ namespace CalamityRebirth.Utilities
                 , "CalamityModClassicPreTrailer.CalamityWorldPreTrailer", "defiled")
                 || TryGetStaticBool(CalRDModName, "CalRD.World.CalamityWorld", "defiled");
         }
+        /// <summary>
+        /// 读取当前加载灾厄分支的世界进度布尔值。
+        /// 优先现代灾厄，其次 CalRD，最后经典 1.4.2；字段缺失或未安装对应模组时返回 false。
+        /// </summary>
+        /// <param name="memberNames">世界状态容器中的候选公开静态字段或属性名，按优先级查询。</param>
+        /// <returns>当前分支对应进度是否已完成。</returns>
+        internal static bool TryGetCalamityWorldBool(params string[] memberNames)
+        {
+            string modName;
+            string typeName;
+            if (ModLoader.HasMod(ModernModName))
+            {
+                modName = ModernModName;
+                typeName = "CalamityMod.DownedBossSystem";
+            }
+            else if (ModLoader.HasMod(CalRDModName))
+            {
+                modName = CalRDModName;
+                typeName = "CalRD.World.CalamityWorld";
+            }
+            else if (ModLoader.HasMod(ClassicModName))
+            {
+                modName = ClassicModName;
+                typeName = "CalamityModClassicPreTrailer.CalamityWorldPreTrailer";
+            }
+            else
+            {
+                return false;
+            }
+            foreach (string memberName in memberNames)
+            {
+                if (TryGetStaticBool(modName, typeName, memberName))
+                    return true;
+            }
+            return false;
+        }
+        /// <summary>
+        /// 判断当前分支是否已击败至尊灾厄。
+        /// 现代版使用 downedCalamitas，两个经典版使用 downedSCal；字段不会跨分支混用。
+        /// </summary>
+        internal static bool IsSupremeCalamitasDowned()
+        {
+            if (ModLoader.HasMod(ModernModName))
+                return TryGetStaticBool(ModernModName, "CalamityMod.DownedBossSystem"
+                    , "downedCalamitas");
+            if (ModLoader.HasMod(CalRDModName))
+                return TryGetStaticBool(CalRDModName, "CalRD.World.CalamityWorld", "downedSCal");
+            if (ModLoader.HasMod(ClassicModName))
+                return TryGetStaticBool(ClassicModName
+                    , "CalamityModClassicPreTrailer.CalamityWorldPreTrailer", "downedSCal");
+            return false;
+        }
+        /// <summary>判断现代分支是否已击败星流巨械；经典分支不存在该最终首领，始终返回 false。</summary>
+        internal static bool IsExoMechsDowned()
+        {
+            return ModLoader.HasMod(ModernModName)
+                && TryGetStaticBool(ModernModName, "CalamityMod.DownedBossSystem"
+                    , "downedExoMechs");
+        }
+        /// <summary>
+        /// 在仅加载现代灾厄时把死灵炼注的归一心元石升级目标改为本工程幻灭心元石。
+        /// 通过反射写入公开静态字典，未安装现代灾厄或字典结构变化时安全跳过。
+        /// </summary>
+        /// <param name="communityType">本工程归一心元石物品类型。</param>
+        /// <param name="shatteredType">本工程幻灭心元石物品类型。</param>
+        /// <returns>映射是否成功写入。</returns>
+        internal static bool TryRedirectCommunityUpgrade(int communityType, int shatteredType)
+        {
+            if (!ModLoader.TryGetMod(ModernModName, out Mod modern))
+                return false;
+            Type managerType = modern.Code?.GetType(
+                "CalamityMod.UI.CalamitasEnchants.EnchantmentManager");
+            PropertyInfo relationship = managerType?.GetProperty(
+                "ItemUpgradeRelationship", BindingFlags.Public | BindingFlags.Static);
+            if (relationship?.GetValue(null) is not IDictionary<int, int> upgrades)
+                return false;
+            upgrades[communityType] = shatteredType;
+            return true;
+        }
         /// <summary>尝试给 NPC 施加指定外部模组的 buff，缺失时安全返回 false。</summary>
         internal static bool TryAddBuff(NPC target, string modName, string buffName, int duration)
         {
@@ -141,6 +313,8 @@ namespace CalamityRebirth.Utilities
         internal static void ClearBuffTypeCache() => BuffTypeCache.Clear();
         /// <summary>清空外部 ModPlayer 布尔字段绑定缓存。</summary>
         internal static void ClearPlayerBoolBindings() => PlayerBoolBindings.Clear();
+        /// <summary>清空外部 ModPlayer 数字字段绑定缓存。</summary>
+        internal static void ClearPlayerNumberBindings() => PlayerNumberBindings.Clear();
         /// <summary>清空星辉环境反射绑定，避免热重载后引用失效类型。</summary>
         internal static void ClearAstralBindings() => AstralBindings.Clear();
         /// <summary>在外部模组中按名称查找 ModBuff。</summary>
@@ -149,6 +323,33 @@ namespace CalamityRebirth.Utilities
             buff = null;
             return ModLoader.TryGetMod(modName, out Mod mod)
                 && mod.TryFind(buffName, out buff);
+        }
+        /// <summary>解析并缓存外部 ModPlayer 的整型或浮点字段。</summary>
+        private static bool TryGetPlayerNumberField(Player player, string modName
+            , string playerTypeName, string fieldName, out object modPlayer, out FieldInfo field)
+        {
+            modPlayer = null;
+            field = null;
+            if (player is null || !ModLoader.TryGetMod(modName, out Mod mod))
+                return false;
+            string key = modName + "|" + playerTypeName + "|" + fieldName;
+            if (!PlayerNumberBindings.TryGetValue(key
+                , out (MethodInfo Getter, FieldInfo Field) binding))
+            {
+                Type playerType = FindModPlayerType(mod, playerTypeName);
+                MethodInfo getter = playerType is null ? null : CreatePlayerGetter(playerType);
+                FieldInfo candidate = playerType?.GetField(fieldName
+                    , BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                if (getter is null || candidate is null
+                    || candidate.FieldType != typeof(int) && candidate.FieldType != typeof(float)
+                    && candidate.FieldType != typeof(double))
+                    return false;
+                binding = (getter, candidate);
+                PlayerNumberBindings[key] = binding;
+            }
+            modPlayer = binding.Getter.Invoke(player, null);
+            field = binding.Field;
+            return modPlayer is not null;
         }
         /// <summary>
         /// 从指定外部程序集读取静态 bool 字段或同名属性。

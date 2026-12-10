@@ -47,7 +47,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
             player.GetDamage(DamageClass.Summon) += 1.20f;
             player.maxMinions++;
             ApplyCommonSetBonuses(player, false);
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay);
             if (player.whoAmI != Main.myPlayer)
                 return;
             EnsureAuricCrystal(player);

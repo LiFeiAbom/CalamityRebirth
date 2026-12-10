@@ -42,7 +42,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
             modPlayer.silvaMage = true;
             modPlayer.auricSet = true;
             ApplyCommonSetBonuses(player, false);
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay);
         }
         /// <summary>增加魔法伤害、暴击、最大魔力并降低蓝耗。</summary>
         public override void UpdateEquip(Player player)

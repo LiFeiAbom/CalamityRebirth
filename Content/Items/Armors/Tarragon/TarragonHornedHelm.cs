@@ -34,7 +34,7 @@ namespace CalamityRebirth.Content.Items.Armors.Tarragon
             modPlayer.tarraSet = true;
             modPlayer.tarraSummon = true;
             player.GetDamage(DamageClass.Summon) += 0.50f;
-            player.setBonus = this.GetLocalization("SetBonus").Format(TarragonKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.TarragonKeyDisplay);
         }
         /// <summary>增加仆从栏、召唤伤害、鞭子范围/攻速、减伤与头部元素防护。</summary>
         public override void UpdateEquip(Player player)

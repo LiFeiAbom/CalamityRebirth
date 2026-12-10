@@ -31,7 +31,7 @@ namespace CalamityRebirth.Content.Items.Armors.GodSlayer
             modPlayer.godSlayer = true;
             modPlayer.godSlayerSummon = true;
             player.GetDamage(DamageClass.Summon) += 0.65f;
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay, 100);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay, 100);
         }
         /// <summary>增加 3 个仆从栏以及召唤伤害、鞭子范围和鞭子攻速。</summary>
         public override void UpdateEquip(Player player)

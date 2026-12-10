@@ -28,6 +28,8 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat.Rogue
         public const float LightningDamageMultiplier = 3f;
         /// <summary>连续弹幕触发闪电的最短间隔，避免高频攻击刷屏。</summary>
         public const int LightningCooldown = 30;
+        /// <summary>闪电施加原版触电的基础持续时间，三百帧为五秒。</summary>
+        public const int ElectrifiedDuration = 300;
         /// <summary>电工手套提供的潜行打击护甲穿透。</summary>
         public const float StealthArmorPenetration = 8f;
         /// <summary>电工手套提供的潜行打击伤害倍率。</summary>

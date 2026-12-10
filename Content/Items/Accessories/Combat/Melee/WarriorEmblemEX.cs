@@ -1,4 +1,3 @@
-using CalamityRebirth.Content.ModBuffs.Debuffs;
 using CalamityRebirth.Content.Rarities;
 using CalamityRebirth.Players;
 using Terraria;
@@ -7,7 +6,7 @@ using Terraria.ModLoader;
 namespace CalamityRebirth.Content.Items.Accessories.Combat.Melee
 {
     /// <summary>
-    /// 战士徽章EX：提供高阶近战三围，并通过 ModPlayer 为任意近战命中附加燃烧III。
+    /// 战士徽章EX：提供高阶近战三围，并通过 ModPlayer 为任意近战命中附加原版狱火。
     /// </summary>
     internal class WarriorEmblemEX : ModItem
     {
@@ -17,6 +16,8 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat.Melee
         public const float MeleeCritBonus = 8f;
         /// <summary>近战攻击速度加成比例。</summary>
         public const float MeleeSpeedBonus = 0.12f;
+        /// <summary>近战命中施加原版狱火的基础持续时间。</summary>
+        public const int OnFireDuration = 300;
         /// <summary>设置饰品尺寸、售价和战士系 EX 稀有度。</summary>
         public override void SetDefaults()
         {

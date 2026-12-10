@@ -42,7 +42,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
             modPlayer.silvaRanged = true;
             modPlayer.auricSet = true;
             ApplyCommonSetBonuses(player, false);
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay);
         }
         /// <summary>增加远程伤害、暴击并置位金源静止增伤。</summary>
         public override void UpdateEquip(Player player)

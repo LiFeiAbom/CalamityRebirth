@@ -6,7 +6,7 @@ namespace CalamityRebirth.Common.Graphics
     /// <summary>
     /// 精灵批次作用域：进入时 End 掉当前批次，离开 using 时**按原版实体绘制的标准参数**重新 Begin。
     /// 专供「拦截某只敌怪的绘制、先把它画进渲染目标再画回来」这种必须自己控制 Begin/End 的场合
-    /// （灾厄 MiracleBlight 与我们的破晓II 都是这套做法）。
+    /// 用于需要在独立混合批次中绘制粒子或叠加层的渲染流程。
     /// </summary>
     /// <remarks>
     /// ⚠️ 刻意**不**做「保存调用方那套 Begin 参数再原样还原」：那需要读 SpriteBatch 的

@@ -7,13 +7,19 @@ using CalamityRebirth.Content.Items.Accessories.Combat;
 using CalamityRebirth.Content.Items.Accessories.Combat.Magic;
 using CalamityRebirth.Content.Items.Accessories.Combat.Ranged;
 using CalamityRebirth.Content.Items.Accessories.Movement;
+using CalamityRebirth.Content.Items.Weapons.Magic;
+using CalamityRebirth.Content.Items.Weapons.Melee;
+using CalamityRebirth.Content.Items.Weapons.Ranged;
 using CalamityRebirth.Content.Particles;
 using CalamityRebirth.Players;
 using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Terraria;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
@@ -26,14 +32,12 @@ namespace CalamityRebirth.NPCs
     /// </summary>
     internal class CalamityRebirthGlobalNPC : GlobalNPC
     {
-        /// <summary>当前 NPC 是否处于燃烧III状态。</summary>
-        public bool burningIII;
-        /// <summary>当前 NPC 是否处于破晓II状态。</summary>
-        public bool daybreakII;
-        /// <summary>当前 NPC 是否处于触电II状态。</summary>
-        public bool electrifiedII;
-        /// <summary>当前 NPC 是否处于元素混合II状态。</summary>
-        public bool elementalMixII;
+        /// <summary>当前 NPC 是否处于近战饰品强化后的原版狱火状态。</summary>
+        public bool warriorBurning;
+        /// <summary>当前 NPC 是否处于烈火手套EX强化后的原版破晓状态。</summary>
+        public bool warriorDaybreak;
+        /// <summary>当前 NPC 是否处于晶光头骨强化后的原版触电状态。</summary>
+        public bool crystalSkullElectrified;
         /// <summary>当前 NPC 是否处于始源林海迟滞状态。</summary>
         public bool silvaHysteresis;
         /// <summary>当前 NPC 是否处于魔影灼燃状态。</summary>
@@ -51,10 +55,9 @@ namespace CalamityRebirth.NPCs
         /// </summary>
         public override void ResetEffects(NPC npc)
         {
-            burningIII = false;
-            daybreakII = false;
-            electrifiedII = false;
-            elementalMixII = false;
+            warriorBurning = false;
+            warriorDaybreak = false;
+            crystalSkullElectrified = false;
             silvaHysteresis = false;
             demonshadeBurn = false;
             enraged = false;
@@ -78,37 +81,37 @@ namespace CalamityRebirth.NPCs
         /// </summary>
         public override void UpdateLifeRegen(NPC npc, ref int damage)
         {
-            if (burningIII)
+            if (warriorBurning)
             {
                 if (npc.lifeRegen > 0)
                     npc.lifeRegen = 0;
-                npc.lifeRegen -= BurningIII.BurnLifeRegen;
-                if (damage < BurningIII.BurnLifeRegen / 2)
-                    damage = BurningIII.BurnLifeRegen / 2;
+                npc.lifeRegen -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcBurningLifeRegenLoss;
+                if (damage < Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcBurningDamagePerSecond)
+                    damage = Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                        .NpcBurningDamagePerSecond;
             }
-            if (daybreakII)
+            if (warriorDaybreak)
             {
+                npc.lifeRegen += Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .GetVanillaNpcDaybreakLifeRegenLoss(npc);
                 if (npc.lifeRegen > 0)
                     npc.lifeRegen = 0;
-                npc.lifeRegen -= DaybreakII.BurnLifeRegen;
-                if (damage < DaybreakII.BurnLifeRegen / 2)
-                    damage = DaybreakII.BurnLifeRegen / 2;
+                npc.lifeRegen -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcDaybreakLifeRegenLoss;
+                if (damage < Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcDaybreakDamagePerSecond)
+                    damage = Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                        .NpcDaybreakDamagePerSecond;
             }
-            if (electrifiedII)
+            if (crystalSkullElectrified)
             {
                 if (npc.lifeRegen > 0)
                     npc.lifeRegen = 0;
-                npc.lifeRegen -= ElectrifiedII.NpcLifeRegenLoss;
-                if (damage < ElectrifiedII.NpcLifeRegenLoss / 2)
-                    damage = ElectrifiedII.NpcLifeRegenLoss / 2;
-            }
-            if (elementalMixII)
-            {
-                if (npc.lifeRegen > 0)
-                    npc.lifeRegen = 0;
-                npc.lifeRegen -= ElementalMixII.NpcLifeRegenLoss;
-                if (damage < ElementalMixII.NpcLifeRegenLoss / 2)
-                    damage = ElementalMixII.NpcLifeRegenLoss / 2;
+                npc.lifeRegen -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcLifeRegenLoss;
+                if (damage < Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDamagePerSecond)
+                    damage = Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDamagePerSecond;
             }
             if (silvaHysteresis)
             {
@@ -144,25 +147,24 @@ namespace CalamityRebirth.NPCs
         /// </summary>
         public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers)
         {
-            if (burningIII)
+            if (warriorBurning)
             {
-                modifiers.Defense.Flat -= BurningIII.DefenseLoss;
-                modifiers.FinalDamage *= BurningIII.DamageTakenMultiplier;
+                modifiers.Defense.Flat -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcBurningDefenseLoss;
+                modifiers.FinalDamage *= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcBurningDamageTakenMultiplier;
             }
-            if (daybreakII)
+            if (warriorDaybreak)
             {
-                modifiers.Defense.Flat -= DaybreakII.DefenseLoss;
-                modifiers.FinalDamage *= DaybreakII.DamageTakenMultiplier;
+                modifiers.Defense.Flat -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcDaybreakDefenseLoss;
+                modifiers.FinalDamage *= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .NpcDaybreakDamageTakenMultiplier;
             }
-            if (electrifiedII)
+            if (crystalSkullElectrified)
             {
-                modifiers.Defense.Flat -= ElectrifiedII.NpcDefenseLoss;
-                modifiers.FinalDamage *= ElectrifiedII.NpcDamageTakenMultiplier;
-            }
-            if (elementalMixII)
-            {
-                modifiers.Defense.Flat -= ElementalMixII.DefenseLoss;
-                modifiers.FinalDamage *= ElementalMixII.DamageTakenMultiplier;
+                modifiers.Defense.Flat -= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDefenseLoss;
+                modifiers.FinalDamage *= Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff.NpcDamageTakenMultiplier;
             }
         }
         /// <summary>
@@ -248,61 +250,17 @@ namespace CalamityRebirth.NPCs
             }
         }
         /// <summary>
-        /// NPC 死亡时触发一次破晓II传播；是否允许联网传播由 DaybreakII 内部按服务端规则判断。
-        /// </summary>
-        public override void HitEffect(NPC npc, NPC.HitInfo hit)
-        {
-            if (daybreakII && npc.life <= 0)
-                DaybreakII.DeathEffect(npc);
-        }
-        /// <summary>
         /// 把减益粒子挂到 NPC 的正常绘制流程中，确保粒子与实体位置、屏幕变换保持一致。
         /// </summary>
         public override void DrawEffects(NPC npc, ref Color drawColor)
         {
-            if (burningIII)
-                BurningIII.SpawnBurnVisuals(npc);
-            if (daybreakII)
+            if (crystalSkullElectrified)
             {
-                drawColor = Color.Lerp(drawColor, DaybreakII.GlowColor, 0.18f);
-                DaybreakII.DrawEffects(npc);
+                Content.ModBuffs.Buffs.CalamityRebirthGlobalBuff
+                    .SpawnNpcElectricVisuals(npc);
             }
-            if (electrifiedII)
-                ElectrifiedII.SpawnElectricVisuals(npc);
-            if (elementalMixII)
-                ElementalMixII.DrawEffects(npc);
             if (demonshadeBurn)
-                SpawnDemonshadeBurnVisuals(npc);
-        }
-        /// <summary>在 NPC 表面生成黑芯紫色火花和少量紫焰火尘。</summary>
-        private static void SpawnDemonshadeBurnVisuals(NPC npc)
-        {
-            if (Main.dedServ)
-                return;
-            Vector2 randomSpot = new(npc.position.X + Main.rand.NextFloat(npc.width)
-                , npc.position.Y + Main.rand.NextFloat(npc.height));
-            if (Main.rand.NextBool())
-            {
-                Vector2 velocity = -Vector2.UnitY.RotatedByRandom(MathHelper.Pi / 10f)
-                    * Main.rand.NextFloat(10f, 18f);
-                DemonshadeBurnSparkSystem.Spawn(randomSpot, velocity
-                    , Main.rand.NextBool() ? DemonshadeBurnParticleSet.BrightColor
-                        : Color.Lerp(DemonshadeBurnParticleSet.BrightColor, Color.Magenta, 0.45f)
-                    , Main.rand.Next(18, 27), Main.rand.NextFloat(0.02f, 0.05f));
-            }
-            if (!Main.rand.NextBool(2))
-            {
-                Dust dust = Dust.NewDustPerfect(randomSpot, Main.rand.NextBool()
-                    ? DustID.AncientLight : DustID.Shadowflame);
-                dust.scale = Main.rand.NextFloat(0.5f, 0.75f);
-                dust.velocity = -Vector2.UnitY.RotatedByRandom(MathHelper.PiOver4)
-                    * Main.rand.NextFloat(0.5f, 2.8f);
-                dust.noGravity = true;
-                if (dust.type == DustID.AncientLight)
-                    dust.color = DemonshadeBurnParticleSet.BrightColor;
-            }
-            Color light = DemonshadeBurnParticleSet.BrightColor * 0.18f;
-            Lighting.AddLight(npc.Center, light.R / 255f, light.G / 255f, light.B / 255f);
+                DemonshadeBurnParticleSet.SpawnSurfaceVisuals(npc);
         }
         /// <summary>按魔影灼燃剩余时间维护 NPC 底部的紫色火簇。</summary>
         public override void PostAI(NPC npc)
@@ -359,6 +317,16 @@ namespace CalamityRebirth.NPCs
             {
                 AddPsychoticAmuletDrops(npcLoot);
             }
+            if (npc.type == NPCID.Demon)
+            {
+                npcLoot.Add(ItemDropRule.NormalvsExpert(
+                    ModContent.ItemType<BladecrestOathsword>(), 25, 20));
+            }
+            if (npc.type == NPCID.BoneSerpentHead)
+            {
+                npcLoot.Add(ItemDropRule.NormalvsExpert(
+                    ModContent.ItemType<OldLordOathsword>(), 25, 20));
+            }
             if (npc.type == NPCID.MoonLordCore)
             {
                 LeadingConditionRule expertOnly = new(new Conditions.IsExpert());
@@ -371,6 +339,86 @@ namespace CalamityRebirth.NPCs
             AddSpongeChainDrops(npc, npcLoot);
             AddFrostBarrierDrops(npc, npcLoot);
             AddLeadCoreDrops(npc, npcLoot);
+            ReplaceYharonDragonBreathDrop(npc, npcLoot, "CalamityMod");
+            ReplaceYharonDragonBreathDrop(npc, npcLoot, "CalamityModClassicPreTrailer");
+            ReplaceYharonDragonBreathDrop(npc, npcLoot, "CalRD");
+        }
+        /// <summary>
+        /// 在指定灾厄分支的 Yharon 掉落池中把原生 Dragon's Breath 替换为本工程版本。
+        /// 递归修改候选池中的物品类型，因此保留普通/专家概率和武器池权重。
+        /// </summary>
+        private static void ReplaceYharonDragonBreathDrop(NPC npc, NPCLoot npcLoot, string modName)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModNPC>("Yharon", out ModNPC yharon)
+                || npc.type != yharon.Type
+                || !mod.TryFind<ModItem>("DragonsBreath", out ModItem native))
+                return;
+            int localType = ModContent.ItemType<DragonsBreath>();
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, native.Type, localType, visited);
+        }
+        /// <summary>递归替换掉落规则对象中的整数物品类型，支持数组、列表、条件和链式规则。</summary>
+        private static bool ReplaceDropItemTypes(object value, int nativeItemType
+            , int replacementItemType, HashSet<object> visited)
+        {
+            if (value is null || value is string || value.GetType().IsPrimitive || !visited.Add(value))
+                return false;
+            bool changed = false;
+            for (Type currentType = value.GetType(); currentType is not null
+                && currentType != typeof(object); currentType = currentType.BaseType)
+            {
+                foreach (FieldInfo field in currentType.GetFields(
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
+                    | BindingFlags.DeclaredOnly))
+                {
+                    if (field.IsStatic)
+                        continue;
+                    object child = field.GetValue(value);
+                    if (field.FieldType == typeof(int) && child is int integer
+                        && integer == nativeItemType)
+                    {
+                        field.SetValue(value, replacementItemType);
+                        changed = true;
+                        continue;
+                    }
+                    if (field.FieldType.IsArray
+                        && field.FieldType.GetElementType() == typeof(int)
+                        && child is int[] options)
+                    {
+                        for (int i = 0; i < options.Length; i++)
+                        {
+                            if (options[i] != nativeItemType)
+                                continue;
+                            options[i] = replacementItemType;
+                            changed = true;
+                        }
+                        continue;
+                    }
+                    if (child is IList<int> optionList)
+                    {
+                        for (int i = 0; i < optionList.Count; i++)
+                        {
+                            if (optionList[i] != nativeItemType)
+                                continue;
+                            optionList[i] = replacementItemType;
+                            changed = true;
+                        }
+                        continue;
+                    }
+                    if (child is IEnumerable enumerable)
+                    {
+                        foreach (object entry in enumerable)
+                            changed |= ReplaceDropItemTypes(entry, nativeItemType
+                                , replacementItemType, visited);
+                        continue;
+                    }
+                    changed |= ReplaceDropItemTypes(child, nativeItemType
+                        , replacementItemType, visited);
+                }
+            }
+            return changed;
         }
         /// <summary>
         /// 用本工程疯狂护符替换两款经典灾厄原版的同名规则。
@@ -558,6 +606,8 @@ namespace CalamityRebirth.NPCs
         {
             if (!ModLoader.TryGetMod(modName, out Mod mod))
                 return;
+            RemoveTheCommunityBossDrop(mod, npc, npcLoot);
+            AddShatteredCommunityClassicDrop(mod, npc, npcLoot);
 			AddElementalChainBossDrops(npc, npcLoot, mod);
             if (mod.TryFind("BrimstoneElemental", out ModNPC brimstoneElemental)
                 && npc.type == brimstoneElemental.Type)
@@ -565,6 +615,53 @@ namespace CalamityRebirth.NPCs
             if (mod.TryFind("Providence", out ModNPC providence)
                 && npc.type == providence.Type)
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ElysianAegis>()));
+            AddCalamitasInfernoDrop(mod, npc, npcLoot);
+        }
+        /// <summary>
+        /// 两个经典分支没有灾厄 NPC 形态和死灵炼注，因此改由至尊灾厄本体以百分之二概率掉落幻灭心元石。
+        /// 现代分支由炼注映射获得，不添加本方法对应的直接掉落。
+        /// </summary>
+        /// <param name="mod">当前灾厄分支模组实例。</param>
+        /// <param name="npc">正在生成掉落表的 NPC。</param>
+        /// <param name="npcLoot">NPC 掉落表。</param>
+        private static void AddShatteredCommunityClassicDrop(Mod mod, NPC npc, NPCLoot npcLoot)
+        {
+            if (mod.Name == "CalamityMod"
+                || !mod.TryFind<ModNPC>("SupremeCalamitas", out ModNPC supremeCalamitas)
+                || npc.type != supremeCalamitas.Type)
+                return;
+            npcLoot.Add(ItemDropRule.Common(
+                ModContent.ItemType<ShatteredCommunity>(), 50));
+        }
+        /// <summary>
+        /// 从对应灾厄分支利维坦本体掉落表中移除原生归一心元石。
+        /// 本工程版本只从宝藏袋以百分之二概率产出，因此不能保留本体直接掉落。
+        /// </summary>
+        /// <param name="mod">当前灾厄分支模组实例。</param>
+        /// <param name="npc">正在生成掉落表的 NPC。</param>
+        /// <param name="npcLoot">NPC 掉落表。</param>
+        private static void RemoveTheCommunityBossDrop(Mod mod, NPC npc, NPCLoot npcLoot)
+        {
+            if (!mod.TryFind<ModNPC>("Leviathan", out ModNPC leviathan)
+                || npc.type != leviathan.Type)
+                return;
+            RemoveNativeItemDrop(npcLoot, mod.Name, "TheCommunity");
+        }
+        /// <summary>
+        /// Restores the normal-mode 1/4 weapon roll for the local Lashes of Chaos.
+        /// Both current and renamed Calamitas boss identities are matched.
+        /// Native weapon rules remain untouched.
+        /// </summary>
+        /// <param name="mod">Loaded Calamity variant.</param>
+        /// <param name="npc">NPC currently generating loot.</param>
+        /// <param name="npcLoot">Loot table receiving the local weapon.</param>
+        private static void AddCalamitasInfernoDrop(Mod mod, NPC npc, NPCLoot npcLoot)
+        {
+            if (!NpcMatchesAny(mod, npc, "CalamitasClone", "CalamitasRun3", "Calamitas"))
+                return;
+            LeadingConditionRule normalOnly = new(new Conditions.NotExpert());
+            normalOnly.OnSuccess(new CommonDrop(ModContent.ItemType<CalamitasInferno>(), 4));
+            npcLoot.Add(normalOnly);
         }
 		/// <summary>
 		/// 为指定灾厄分支的塞壬、云元素和五类元素来源 Boss 添加普通模式掉落。

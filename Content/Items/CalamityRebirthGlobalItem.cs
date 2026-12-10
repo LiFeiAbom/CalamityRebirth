@@ -8,10 +8,16 @@ using CalamityRebirth.Content.Items.Accessories.Combat.Magic;
 using CalamityRebirth.Content.Items.Accessories.Combat.Summon;
 using CalamityRebirth.Content.Items.Accessories.HealthandMana;
 using CalamityRebirth.Content.Items.Accessories.Movement;
+using CalamityRebirth.Content.Items.Weapons.Magic;
+using CalamityRebirth.Content.Items.Weapons.Ranged;
 using CalamityRebirth.Systems;
 using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent.ItemDropRules;
@@ -129,6 +135,8 @@ namespace CalamityRebirth.Content.Items
         /// </summary>
         public override void ModifyItemLoot(Item item, ItemLoot itemLoot)
         {
+            ReplaceArcherfishCrateLoot("CalamityMod", item, itemLoot, "HydrothermalCrate");
+            ReplaceArcherfishCrateLoot("CalRD", item, itemLoot, "AbyssalCrate");
             AddBloodGodBagDrops("CalamityMod", item, itemLoot);
             AddBloodGodBagDrops("CalamityModClassicPreTrailer", item, itemLoot);
             AddBloodGodBagDrops("CalRD", item, itemLoot);
@@ -147,9 +155,32 @@ namespace CalamityRebirth.Content.Items
 			AddElementalChainBagDrops("CalamityMod", item, itemLoot);
 			AddElementalChainBagDrops("CalamityModClassicPreTrailer", item, itemLoot);
 			AddElementalChainBagDrops("CalRD", item, itemLoot);
+			AddHeliumChainBagDrop("CalamityMod", item, itemLoot);
+			AddHeliumChainBagDrop("CalamityModClassicPreTrailer", item, itemLoot);
+			AddHeliumChainBagDrop("CalRD", item, itemLoot);
 			AddDrewsWingsBagDrop("CalamityMod", item, itemLoot);
 			AddDrewsWingsBagDrop("CalamityModClassicPreTrailer", item, itemLoot);
 			AddDrewsWingsBagDrop("CalRD", item, itemLoot);
+            SetTheCommunityBagDrop("CalamityMod", item, itemLoot);
+            SetTheCommunityBagDrop("CalamityModClassicPreTrailer", item, itemLoot);
+            SetTheCommunityBagDrop("CalRD", item, itemLoot);
+        }
+        /// <summary>
+        /// 把三个灾厄分支利维坦宝藏袋中的原生归一心元石统一改为本工程版本的百分之二掉落。
+        /// 先移除包含原生物品的整条规则，再加入无模式条件的 CommonDrop，避免旧概率继续叠加。
+        /// </summary>
+        /// <param name="modName">当前灾厄分支的内部模组名。</param>
+        /// <param name="item">正在生成掉落表的宝藏袋物品。</param>
+        /// <param name="itemLoot">宝藏袋掉落表。</param>
+        private static void SetTheCommunityBagDrop(string modName, Item item, ItemLoot itemLoot)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModItem>("LeviathanBag", out ModItem bag)
+                || item.type != bag.Type)
+                return;
+            if (mod.TryFind<ModItem>("TheCommunity", out ModItem nativeItem))
+                RemoveItemDrop(itemLoot, nativeItem.Type);
+            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<TheCommunity>(), 50));
         }
 		/// <summary>把三版本犽戎宝藏袋中的 Drew之翼替换为本工程版本。</summary>
 		private static void AddDrewsWingsBagDrop(string modName, Item item, ItemLoot itemLoot)
@@ -192,6 +223,21 @@ namespace CalamityRebirth.Content.Items
 			RemoveNativeDrop(calamity, itemLoot, "PearlofEnthrallment");
 			itemLoot.Add(ItemDropRule.ByCondition(new Conditions.IsHardmode()
 				, ModContent.ItemType<LureofEnthrallment>(), 3));
+		}
+		/// <summary>
+		/// Adds the local Lashes of Chaos to the corresponding Calamitas treasure bag
+		/// at a one-in-three weapon weight. The native weapon drop is retained.
+		/// </summary>
+		/// <param name="modName">Internal name of the target Calamity variant.</param>
+		/// <param name="item">Item currently generating loot.</param>
+		/// <param name="itemLoot">Treasure bag loot table.</param>
+		private static void AddHeliumChainBagDrop(string modName, Item item, ItemLoot itemLoot)
+		{
+			string bagName = modName == "CalamityMod" ? "CalamitasCloneBag" : "CalamitasBag";
+			if (!CalamityCompatUtil.TryFindItem(modName, out ModItem bag, bagName)
+				|| item.type != bag.Type)
+				return;
+			itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<CalamitasInferno>(), 3));
 		}
 		/// <summary>按指定宝藏袋与原生物品名称替换一条固定概率掉落。</summary>
 		private static void ReplaceBagDrop(Mod mod, Item item, ItemLoot itemLoot, string bagName
@@ -332,6 +378,87 @@ namespace CalamityRebirth.Content.Items
             return false;
         }
         /// <summary>
+        /// 将对应灾厄分支匣子候选池中的原生射水鱼替换为本工程版本。
+        /// 只修改实际命中目标匣子的掉落规则，不会影响同类的其他匣子或额外奖励。
+        /// </summary>
+        private static void ReplaceArcherfishCrateLoot(string modName, Item item
+            , ItemLoot itemLoot, string crateName)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModItem>(crateName, out ModItem crate)
+                || item.type != crate.Type
+                || !mod.TryFind<ModItem>("Archerfish", out ModItem nativeArcherfish))
+                return;
+            int localArcherfish = ModContent.ItemType<Archerfish>();
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in itemLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, nativeArcherfish.Type, localArcherfish, visited);
+        }
+        /// <summary>
+        /// 递归替换掉落规则对象中的物品类型整数。
+        /// 支持顶层单物品规则、整数数组选项和链式规则，并通过访问集合避免重复遍历或循环引用。
+        /// </summary>
+        private static bool ReplaceDropItemTypes(object value, int nativeItemType
+            , int replacementItemType, HashSet<object> visited)
+        {
+            if (value is null || value is string || value.GetType().IsPrimitive || !visited.Add(value))
+                return false;
+            bool changed = false;
+            for (Type currentType = value.GetType(); currentType is not null
+                && currentType != typeof(object); currentType = currentType.BaseType)
+            {
+                foreach (FieldInfo field in currentType.GetFields(
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
+                    | BindingFlags.DeclaredOnly))
+                {
+                    if (field.IsStatic)
+                        continue;
+                    object child = field.GetValue(value);
+                    if (field.FieldType == typeof(int) && child is int integer
+                        && integer == nativeItemType)
+                    {
+                        field.SetValue(value, replacementItemType);
+                        changed = true;
+                        continue;
+                    }
+                    if (field.FieldType.IsArray
+                        && field.FieldType.GetElementType() == typeof(int)
+                        && child is int[] options)
+                    {
+                        for (int i = 0; i < options.Length; i++)
+                        {
+                            if (options[i] != nativeItemType)
+                                continue;
+                            options[i] = replacementItemType;
+                            changed = true;
+                        }
+                        continue;
+                    }
+                    if (child is IList<int> optionList)
+                    {
+                        for (int i = 0; i < optionList.Count; i++)
+                        {
+                            if (optionList[i] != nativeItemType)
+                                continue;
+                            optionList[i] = replacementItemType;
+                            changed = true;
+                        }
+                        continue;
+                    }
+                    if (child is IEnumerable enumerable)
+                    {
+                        foreach (object entry in enumerable)
+                            changed |= ReplaceDropItemTypes(entry, nativeItemType
+                                , replacementItemType, visited);
+                        continue;
+                    }
+                    changed |= ReplaceDropItemTypes(child, nativeItemType
+                        , replacementItemType, visited);
+                }
+            }
+            return changed;
+        }
+        /// <summary>
         /// 从指定灾厄模组定位两个宝藏袋并追加对应饰品。
         /// 任一宝藏袋或饰品缺失时仅跳过该分支，不影响其他模组版本。
         /// </summary>
@@ -359,6 +486,8 @@ namespace CalamityRebirth.Content.Items
         /// </summary>
         public override void OnHitPvp(Item item, Player player, Player target, Player.HurtInfo hurtInfo)
         {
+            player.GetModPlayer<CalamityRebirthPlayer>()
+                .AccumulateShatteredCommunityLevelDamageFromPvP(hurtInfo.Damage);
             CalamityRebirthPlayer.TryApplyMeleeHitDebuffsOnPvP(player, target, item.DamageType);
             CalamityRebirthPlayer.TryApplyPotionHitDebuffsOnPvP(player, target);
             CalamityRebirthPlayer.TryApplyDemonshadeBurnOnPvP(player, target);

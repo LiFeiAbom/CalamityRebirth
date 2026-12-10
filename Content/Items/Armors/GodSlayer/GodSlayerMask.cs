@@ -33,7 +33,7 @@ namespace CalamityRebirth.Content.Items.Armors.GodSlayer
             modPlayer.godSlayerThrowing = true;
             CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.4f, 0f, 0f);
             CRUtil.AddRogueStealthRatio(player, 1f / 7f);
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay, 100);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay, 100);
         }
         /// <summary>增加盗贼伤害、暴击与移动速度。</summary>
         public override void UpdateEquip(Player player)

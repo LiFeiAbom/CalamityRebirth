@@ -30,7 +30,7 @@ namespace CalamityRebirth.Content.Items.Armors.GodSlayer
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.godSlayer = true;
             modPlayer.godSlayerRanged = true;
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay, 100);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay, 100);
         }
         /// <summary>增加远程伤害和暴击。</summary>
         public override void UpdateEquip(Player player)

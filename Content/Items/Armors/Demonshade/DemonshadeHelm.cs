@@ -64,7 +64,7 @@ namespace CalamityRebirth.Content.Items.Armors.Demonshade
                     projectile.damage = redDevilDamage;
             }
             player.setBonus = this.GetLocalization("SetBonus").Format(
-                GodslayerKeybinds.KeyDisplay, DemonshadeKeybinds.KeyDisplay);
+                CalamityRebirthSystem.GodslayerKeyDisplay, CalamityRebirthSystem.DemonshadeKeyDisplay);
         }
         /// <summary>提供通用伤害、暴击、近战攻速、仆从栏与哨兵栏。</summary>
         public override void UpdateEquip(Player player)

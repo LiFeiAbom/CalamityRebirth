@@ -38,7 +38,7 @@ namespace CalamityRebirth.Content.Items.Accessories.Movement
             TooltipLine line = tooltips.FirstOrDefault(line =>
                 line.Mod == "Terraria" && line.Text.Contains("[KEY]"));
             if (line != null)
-                line.Text = line.Text.Replace("[KEY]", ShieldSlamKeybinds.ElysianKeyDisplay);
+                line.Text = line.Text.Replace("[KEY]", CalamityRebirthSystem.ElysianKeyDisplay);
         }
     }
 }

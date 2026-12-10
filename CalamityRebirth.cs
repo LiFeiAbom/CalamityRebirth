@@ -34,6 +34,9 @@ namespace CalamityRebirth
 		public override void PostSetupContent()
 		{
 			VanillaNerfRevertSystem.ApplyWingStatOverrides();
+			CalamityCompatUtil.TryRedirectCommunityUpgrade(
+				ModContent.ItemType<Content.Items.Accessories.Combat.TheCommunity>(),
+				ModContent.ItemType<Content.Items.Accessories.Combat.ShatteredCommunity>());
 		}
 		/// <summary>
 		/// 模组卸载入口，清除模组实例，保证后续热重载安全。
@@ -44,6 +47,7 @@ namespace CalamityRebirth
 			BuffUtil.Unload();
 			CalamityCompatUtil.ClearBuffTypeCache();
 			CalamityCompatUtil.ClearPlayerBoolBindings();
+			CalamityCompatUtil.ClearPlayerNumberBindings();
 			CalamityCompatUtil.ClearAstralBindings();
 			CalamityRebirthPlayer.ResetSilvaStaticCache();
 			CalamityRebirthPlayer.ResetTarragonStaticCache();

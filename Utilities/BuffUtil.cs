@@ -76,11 +76,7 @@ namespace CalamityRebirth.Utilities
                 BuffID.WitheredArmor,
                 BuffID.WitheredWeapon,
                 BuffID.OgreSpit,
-                BuffID.BetsysCurse,
-                ModContent.BuffType<BurningIII>(),
-                ModContent.BuffType<DaybreakII>(),
-                ModContent.BuffType<ElectrifiedII>(),
-                ModContent.BuffType<ElementalMixII>()
+                BuffID.BetsysCurse
             ];
             AddCalamityDebuffs("CalamityMod");
             AddCalamityDebuffs("CalamityModClassicPreTrailer");

@@ -8,7 +8,7 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat.Melee
 {
     /// <summary>
     /// 烈火手套EX：复合战士徽章EX、烈火手套、狂战士手套和天界壳的核心能力，
-    /// 并在近战命中时同时附加燃烧III与破晓II。
+    /// 并在近战命中时同时附加原版狱火与破晓。
     /// </summary>
     internal class FireGauntletEX : ModItem
     {
@@ -18,6 +18,8 @@ namespace CalamityRebirth.Content.Items.Accessories.Combat.Melee
         public const float MeleeCritBonus = 22f;
         /// <summary>直接增加的面板防御。</summary>
         public const int DefenseBonus = 8;
+        /// <summary>近战命中施加原版破晓的基础持续时间。</summary>
+        public const int DaybreakDuration = 300;
         /// <summary>增加的仇恨值，使敌怪更倾向攻击佩戴者。</summary>
         public const int AggroBonus = 400;
         /// <summary>高级 EX 配方固定的日曜碎片数量。</summary>

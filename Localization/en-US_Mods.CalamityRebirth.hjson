@@ -59,26 +59,6 @@ Buffs: {
 		Description: Moving at greatly increased speed after being hit
 	}
 
-	ElementalMixII: {
-		DisplayName: Elemental Mix II
-		Description: The holographic resonance of four elements is tearing at your existence
-	}
-
-	DaybreakII: {
-		DisplayName: Daybreak II
-		Description: Rays of the blazing sun burn without restraint
-	}
-
-	ElectrifiedII: {
-		DisplayName: Electrified II
-		Description: High-voltage arcs tear through body and armor
-	}
-
-	BurningIII: {
-		DisplayName: Burning III
-		Description: Never extinguished; all things turn to ash
-	}
-
 	HotE: {
 		DisplayName: Heart of the Elements
 		Description: All elementals will protect you
@@ -127,6 +107,16 @@ Buffs: {
 	AlcoholPoisoning: {
 		DisplayName: Alcohol Poisoning
 		Description: Too much alcohol is eating away at your life
+	}
+
+	ShadowflameII: {
+		DisplayName: Shadowflame II
+		Description: Shadowfire is consuming your life
+	}
+
+	PolarisBoost: {
+		DisplayName: Polaris Boost
+		Description: The Northern Star empowers Polaris Parrotfish and your defenses
 	}
 
 	AbyssalWish: {
@@ -248,7 +238,7 @@ Buffs: {
 Conditions.ProvidenceDowned: Providence has been defeated
 
 Configs: {
-	VanillaNerfRevertConfig: {
+	CalamityRebirthConfig: {
 		DisplayName: Vanilla Nerf Reverts
 		Headers.Gameplay: Gameplay
 
@@ -267,6 +257,30 @@ Configs: {
 }
 
 Items: {
+	VenusianTrident: {
+		DisplayName: Venusian Trident
+		Tooltip: Casts an infernal trident that erupts into a gigantic explosion of fire and magma shards
+	}
+
+	CalamitasInferno: {
+		DisplayName: Lashes of Chaos
+		Tooltip: Watch the world burn...
+	}
+
+	ForbiddenSun: {
+		DisplayName: Forbidden Sun
+		Tooltip: Casts a fire orb that emits a gigantic explosion on death
+	}
+
+	HeliumFlash: {
+		DisplayName: Helium Flash
+		Tooltip:
+			'''
+			Launches volatile star cores which erupt into colossal fusion blasts
+			'The power of a galaxy, if only for mere moments'
+			'''
+	}
+
 	CelestialOnion: {
 		DisplayName: Celestial Onion
 		Tooltip:
@@ -475,6 +489,68 @@ Items: {
 			'''
 	}
 
+	TheCommunity: {
+		DisplayName: The Community
+		Tooltip:
+			'''
+			[COMMUNITY_STATS]
+			[COMMUNITY_PROGRESS]
+			[COMMUNITY_MAX_BONUS]
+			'The heart of (most of) the Terraria community'
+			Thank you to all of our supporters who made this mod a reality!
+			'''
+		StatsList:
+			'''
+			Increases damage by {0}%, critical strike chance by {1}%, and melee attack speed by {2}%
+			Increases max life by {3}%, damage reduction by {4}%, and defense by {5}
+			Increases movement speed and all-class knockback by {6}% and {7}%
+			Increases flight time by {8}%
+			Increases life and mana regeneration by {9} HP/s and {10} MP/s
+			Increases max mana by {11}% and reduces mana cost by {12}%
+			'''
+		ProgressHeader: Boss progress: {0}/{1} ({2}%). Each completed node strengthens the stone.
+		ProgressPerNode: Per completed node: +{0}% scaling stats, +{1} defense, +{2}% flight time, and +{3} HP/MP per second
+		ProgressCompleted: "[x]"
+		ProgressPending: "[ ]"
+		ProgressNode1: Golem
+		ProgressNode2: The Plaguebringer Goliath
+		ProgressNode3: Ravager
+		ProgressNode4: Duke Fishron
+		ProgressNode5: Empress of Light
+		ProgressNode6: Lunatic Cultist
+		ProgressNode7: Moon Lord
+		ProgressNode8: Profaned Guardians
+		ProgressNode9: Dragonfolly
+		ProgressNode10: Providence, the Profaned Goddess
+		ProgressNode11: Polterghast
+		ProgressNode12: God's Apostles: Storm Weaver / Signus / Ceaseless Void
+		ProgressNode13: The Old Duke
+		ProgressNode14: The Devourer of Gods
+		ProgressNode15: Yharon
+		ProgressNode16: Supreme Witch, Calamitas / Exo Mechs
+		MaximumTierBonusModern: Maximum-tier bonus: +2 minion slots after defeating the Exo Mechs or Supreme Calamitas
+		MaximumTierBonusClassic: Maximum-tier bonus: +2 minion slots after defeating Supreme Calamitas
+		MaximumTierBonusUnlocked: Maximum-tier bonus active: +2 minion slots
+	}
+
+	ShatteredCommunity: {
+		DisplayName: Shattered Community
+		Tooltip:
+			'''
+			'Ruined by unknowable hatred, it still contains the full power of The Community...'
+			Increases damage, critical strike chance, melee attack speed, max life, damage reduction, movement speed, all-class knockback, and max mana by 20%
+			Increases defense by 20 and reduces mana cost by 20%
+			Increases flight time by 35% and grants +2 minion slots
+			Increases life and mana regeneration by 5 HP/s and 5 MP/s
+			[SHATTERED_LEVEL]
+			[SHATTERED_PROGRESS]
+			'''
+		LevelState: Current level: {0}/{1} (+{2}% Rage Mode damage)
+		LevelProgress: Progress to next level: {0}% | Total Rage Mode damage: {1}
+		LevelMaximum: Maximum level reached | Total Rage Mode damage: {0}
+		LevelUpText: The Community cracks...
+	}
+
 	NebulousCore: {
 		DisplayName: Nebulous Core
 		Tooltip:
@@ -510,7 +586,7 @@ Items: {
 			Increases melee knockback and melee weapon size
 			Increased invincibility after taking damage
 			Temporary immunity to lava
-			Melee attacks and melee projectiles inflict Elemental Mix II
+			Melee attacks inflict a wide variety of debuffs
 			'''
 	}
 
@@ -521,7 +597,7 @@ Items: {
 			18% increased melee damage
 			8% increased melee critical strike chance
 			12% increased melee attack speed
-			Melee hits inflict Burning III
+			Melee hits inflict Hellfire
 			'''
 	}
 
@@ -536,8 +612,8 @@ Items: {
 			Increases melee knockback and melee weapon size by 10%
 			Allows autoswing for melee weapons and whips
 			Grants the effects of the Fire Gauntlet and Celestial Shell
-			Melee hits inflict Burning III
-			Melee hits inflict Daybreak II
+			Melee hits inflict Hellfire
+			Melee hits inflict Daybreak
 			'''
 	}
 
@@ -770,11 +846,11 @@ Items: {
 			+10% stealth regeneration speed
 			Stealth strikes consume only 50% of maximum stealth
 			Rogue attacks have a 10% chance to call down lightning
-			Lightning inflicts Electrified II
+			Lightning inflicts Electrified
 			Grants the effects of the Electrician's Glove
 			Stealth strikes summon electric sparks that deal 95 base damage each
-			Electrified II enemies: take 5% more damage, lose 5 defense, and lose 125 life per second
-			Electrified II players: lose 15 defense and 30 life per second
+			Electrified enemies: take 5% more damage, lose 5 defense, and lose 125 life per second
+			Electrified players: lose 15 defense and 30 life per second
 			'''
 	}
 
@@ -1035,6 +1111,192 @@ Items: {
 	Vodka: {
 		DisplayName: Vodka
 		Tooltip: +6% damage, +2 critical strike chance, -5 defense, and reduced life regeneration
+	}
+
+	BiomeBlade: {
+		DisplayName: Biome Blade
+		Tooltip: Fires a projectile that changes color based on your current biome
+	}
+
+	TrueBiomeBlade: {
+		DisplayName: True Biome Blade
+		Tooltip: Fires enhanced biome orbs that home in on nearby enemies
+	}
+
+	OmegaBiomeBlade: {
+		DisplayName: Omega Biome Blade
+		Tooltip:
+			'''
+			Scatters five short-range homing biome orbs
+			Lunar pillar biomes and moon events alter their effects
+			'''
+	}
+
+	FourSeasonsGalaxia: {
+		DisplayName: Four Seasons Galaxia
+		Tooltip:
+			'''
+			Fires a highly homing Galaxia orb
+			Projectiles inflict different debuffs based on your biome
+			Hits grant buffs based on your biome and moon events
+			'''
+	}
+
+	ArkoftheAncients: {
+		DisplayName: Ark of the Ancients
+		Tooltip: Alternates between Eon Beams and Enchanted Beams while calling down hallowed stars
+	}
+
+	TrueArkoftheAncients: {
+		DisplayName: True Ark of the Ancients
+		Tooltip: Calls down empowered Eon Beams, hallowed stars, and homing terra balls
+	}
+
+	ArkoftheElements: {
+		DisplayName: Ark of the Elements
+		Tooltip: Fires an Eon Beam and four homing elemental orbs that inflict multiple elemental debuffs
+	}
+
+	ArkoftheCosmos: {
+		DisplayName: Ark of the Cosmos
+		Tooltip:
+			'''
+			Fires an Eon Beam alongside four full-damage Galaxia orbs
+			Projectiles inflict different debuffs based on your biome
+			Hits grant buffs based on your biome and moon events
+			'''
+	}
+
+	Ataraxia: {
+		DisplayName: Ataraxia
+		Tooltip:
+			'''
+			Fires a main missile and two side missiles when swung
+			The main missile creates a small explosion on hit
+			Side missiles split into six needle projectiles on hit
+			Melee strikes trigger a large explosion and a petal pattern
+			Hits inflict Shadowflame
+			'''
+	}
+
+	CatastropheClaymore: {
+		DisplayName: Catastrophe Claymore
+		Tooltip: Fires sparks that inflict elemental debuffs
+	}
+
+	BladecrestOathsword: {
+		DisplayName: Bladecrest Oathsword
+		Tooltip: Fires a blood scythe that sets enemies on fire
+	}
+
+	OldLordOathsword: {
+		DisplayName: Old Lord Oathsword
+		Tooltip: Fires a homing oath flame
+	}
+
+	ForbiddenOathblade: {
+		DisplayName: Forbidden Oathblade
+		Tooltip:
+			'''
+			Strikes deal 2x bonus damage
+			Hits inflict Shadowflame and On Fire
+			'''
+	}
+
+	ExaltedOathblade: {
+		DisplayName: Exalted Oathblade
+		Tooltip:
+			'''
+			Fires three half-damage oath blades
+			Strikes deal 2x bonus damage
+			Hits inflict Shadowflame and On Fire
+			'''
+	}
+
+	Devastation: {
+		DisplayName: Devastation
+		Tooltip: Fires a galaxy blast and calls down numerous astral projectiles
+	}
+
+	DevilsDevastation: {
+		DisplayName: Devil's Devastation
+		Tooltip:
+			'''
+			Fires three oath blades
+			Calls demon forks from below
+			Strikes deal 4x bonus damage
+			Hits inflict Shadowflame and On Fire
+			'''
+	}
+
+	Megalodon: {
+		DisplayName: Megalodon
+		Tooltip:
+			'''
+			50% chance to not consume ammo
+			Fires streams of water every other shot
+			'''
+	}
+
+	Seadragon: {
+		DisplayName: Seadragon
+		Tooltip: 50% chance to not consume ammo
+	}
+
+	DragonsBreath: {
+		DisplayName: Dragon's Breath
+		Tooltip:
+			'''
+			Left click fires in two-shot bursts
+			The first shot is a spread of 6 normal bullets
+			The second shot is a tight spread of 6 Dragon's Breath rounds
+			Right click fires full auto and mixes the bullets randomly at a faster rate
+			This weapon has no randomness to its left click spread pattern
+			66% chance to not consume ammo
+			'''
+	}
+
+	Megafleet: {
+		DisplayName: Megafleet
+		Tooltip: 95% chance to not consume ammo
+	}
+
+	Archerfish: {
+		DisplayName: Archerfish
+		Tooltip: Converts musket balls into streams of water
+	}
+
+	PolarisParrotfish: {
+		DisplayName: Polaris Parrotfish
+		Tooltip:
+			'''
+			Polar star hits accumulate Northern Star energy
+			At 10 energy, polar stars split into several piercing beams
+			At 20 energy, polar stars home and explode on impact
+			Polaris Boost grants +2 defense and +1% damage reduction
+			Switching held items clears all Northern Star energy
+			'It carries the mark of the Northern Star'
+			'''
+	}
+
+	Minigun: {
+		DisplayName: Minigun
+		Tooltip: 80% chance to not consume ammo
+	}
+
+	P90: {
+		DisplayName: P90
+		Tooltip:
+			'''
+			33% chance to not use ammo
+			Fires two bullets with every shot
+			'It's a bullet hose'
+			'''
+	}
+
+	Fabstaff: {
+		DisplayName: Fabstaff
+		Tooltip: Casts a bouncing beam that creates orbs which fire homing bolts
 	}
 
 	DarkSunRing: {
@@ -2211,9 +2473,48 @@ Rarities: {
 	PureGreenRarity.DisplayName: Pure Green
 	PostMoonLordBlueRarity.DisplayName: Post-Moon Lord Blue
 	DemonshadeRarity.DisplayName: Demonshade
+	HotPinkRarity.DisplayName: Hot Pink
 }
 
 Projectiles: {
+	VenusianBolt.DisplayName: Bolt
+	VenusianExplosion.DisplayName: Explosion
+	VenusianFlame.DisplayName: Venusian Cinder
+	ForbiddenSunProjectile.DisplayName: Sun
+	ForbiddenSunburst.DisplayName: Sunburst
+	BrimstoneHellfireballFriendly.DisplayName: Hellfire
+	HellfireExplosionFriendly.DisplayName: Explosion
+	VolatileStarcore.DisplayName: Volatile Starcore
+	HeliumFlashBlast.DisplayName: Helium Flash
+	BiomeOrb.DisplayName: Biome Orb
+	TrueBiomeOrb.DisplayName: True Biome Orb
+	OmegaBiomeOrb.DisplayName: Omega Biome Orb
+	EonBeam.DisplayName: Eon Beam
+	ElementBall.DisplayName: Element Ball
+	TerraBall.DisplayName: Terra Ball
+	Galaxia.DisplayName: Galaxia Orb
+	AtaraxiaMain.DisplayName: Ataraxia Missile
+	AtaraxiaSide.DisplayName: Ataraxia Blade
+	AtaraxiaSplit.DisplayName: Ataraxia Needle
+	AtaraxiaBoom.DisplayName: Ataraxia Blast
+	CatastropheClaymoreSparkle.DisplayName: Catastrophe Spark
+	BloodScythe.DisplayName: Blood Scythe
+	OathswordFlame.DisplayName: Oathsword Flame
+	ExaltedOathBladeProj.DisplayName: Exalted Oathblade
+	GalaxyBlast.DisplayName: Galaxy Blast
+	Oathblade.DisplayName: Oathblade
+	DemonFork.DisplayName: Demon Fork
+	PolarStar.DisplayName: Polar Star
+	ChargedBlast2.DisplayName: Polar Split
+	ArcherfishShot.DisplayName: Water Round
+	SeaDragonRocket.DisplayName: RPG
+	DragonsBreathRound.DisplayName: Dragon's Breath Round
+	DragonsBreathExplosion.DisplayName: Explosion
+	PlasmaBlast.DisplayName: Plasma Blast
+	PlasmaExplosion.DisplayName: Explosion
+	FabRay.DisplayName: Fab Beam
+	FabOrb.DisplayName: Fab Orb
+	FabBolt.DisplayName: Fab Bolt
 	CrystalSkullLightning.DisplayName: Crystal Skull Lightning
 	CrystalSkullSpark.DisplayName: Crystal Skull Spark
 	AbyssalMirrorProjectile.DisplayName: Abyssal Mirror Projectile

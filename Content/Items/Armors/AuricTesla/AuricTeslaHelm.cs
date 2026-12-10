@@ -43,7 +43,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
             modPlayer.silvaMelee = true;
             modPlayer.auricSet = true;
             ApplyCommonSetBonuses(player, true);
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay);
         }
         /// <summary>增加近战伤害、暴击、攻速并置位金源静止增伤。</summary>
         public override void UpdateEquip(Player player)

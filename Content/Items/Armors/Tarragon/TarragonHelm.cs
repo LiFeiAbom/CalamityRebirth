@@ -33,7 +33,7 @@ namespace CalamityRebirth.Content.Items.Armors.Tarragon
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.tarraSet = true;
             modPlayer.tarraMelee = true;
-            player.setBonus = this.GetLocalization("SetBonus").Format(TarragonKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.TarragonKeyDisplay);
         }
         /// <summary>增加近战伤害、暴击、攻速、减伤与头部元素防护。</summary>
         public override void UpdateEquip(Player player)

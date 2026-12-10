@@ -164,7 +164,7 @@ namespace CalamityRebirth.Systems
         /// <summary>
         /// 当前是否启用了原版削弱回调。
         /// </summary>
-        internal static bool Enabled => VanillaNerfRevertConfig.Instance?.RevertVanillaNerfs == true;
+        internal static bool Enabled => CalamityRebirthConfig.Instance?.RevertVanillaNerfs == true;
         /// <summary>
         /// 是否加载了现代灾厄。
         /// </summary>

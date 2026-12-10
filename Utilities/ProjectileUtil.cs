@@ -11,6 +11,56 @@ namespace CalamityRebirth.Utilities
     internal static partial class CRUtil
     {
         /// <summary>
+        /// Checks whether a circular world-space hitbox intersects a rectangular entity hitbox.
+        /// The center is clamped to the rectangle before distance comparison, preventing large
+        /// targets from being missed by a corner-only approximation.
+        /// </summary>
+        /// <param name="center">World-space center of the circular hitbox.</param>
+        /// <param name="radius">Radius of the circular hitbox in pixels.</param>
+        /// <param name="targetHitbox">Current rectangular hitbox of the target.</param>
+        /// <returns>True when the circle and rectangle overlap.</returns>
+        public static bool CircularHitboxCollision(Vector2 center, float radius, Rectangle targetHitbox)
+        {
+            if (targetHitbox.Contains(center.ToPoint()))
+                return true;
+            float nearestX = MathHelper.Clamp(center.X, targetHitbox.Left, targetHitbox.Right);
+            float nearestY = MathHelper.Clamp(center.Y, targetHitbox.Top, targetHitbox.Bottom);
+            Vector2 nearestPoint = new(nearestX, nearestY);
+            return Vector2.DistanceSquared(center, nearestPoint) <= radius * radius;
+        }
+        /// <summary>
+        /// 沿速度反方向重复绘制纵向光束纹理，形成经典极星弹的短拖尾。
+        /// 绘制次数由 localAI[0] 控制，每次逆速度方向偏移指定间距。
+        /// </summary>
+        /// <param name="projectile">需要绘制的光束弹幕。</param>
+        /// <param name="length">拖尾衰减计算使用的最大长度。</param>
+        /// <param name="spacer">相邻两层光束之间的像素间距。</param>
+        public static void DrawBeam(Projectile projectile, float length, float spacer)
+        {
+            Texture2D texture = TextureAssets.Projectile[projectile.type].Value;
+            float widthOffset = (texture.Width - projectile.width) * 0.5f
+                + projectile.width * 0.5f;
+            Vector2 origin = new(widthOffset, projectile.height * 0.5f);
+            Rectangle screenBounds = new((int)Main.screenPosition.X - 500
+                , (int)Main.screenPosition.Y - 500, Main.screenWidth + 1000
+                , Main.screenHeight + 1000);
+            if (!projectile.Hitbox.Intersects(screenBounds))
+                return;
+            Vector2 drawPosition = projectile.position - Main.screenPosition + origin;
+            drawPosition.Y += projectile.gfxOffY;
+            Vector2 cumulativeOffset = Vector2.Zero;
+            for (int i = 1; i <= (int)projectile.localAI[0]; i++)
+            {
+                cumulativeOffset += Vector2.Normalize(projectile.velocity) * spacer;
+                Color color = projectile.GetAlpha(Color.White);
+                color *= (length - i) / length;
+                color.A = 0;
+                Main.spriteBatch.Draw(texture, drawPosition - cumulativeOffset, null, color
+                    , projectile.rotation + MathHelper.PiOver2, origin, projectile.scale
+                    , SpriteEffects.None, 0f);
+            }
+        }
+        /// <summary>
         /// 按历史位置绘制半透明残影，并在最后绘制当前弹幕本体。
         /// 历史位置数量由 ProjectileID.Sets.TrailCacheLength 控制。
         /// </summary>

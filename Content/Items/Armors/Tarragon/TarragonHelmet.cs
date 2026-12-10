@@ -35,7 +35,7 @@ namespace CalamityRebirth.Content.Items.Armors.Tarragon
             modPlayer.tarraSet = true;
             modPlayer.tarraThrowing = true;
             CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.30f, 0f, 0f);
-            player.setBonus = this.GetLocalization("SetBonus").Format(TarragonKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.TarragonKeyDisplay);
         }
         /// <summary>增加盗贼伤害/暴击、减伤与头部元素防护。</summary>
         public override void UpdateEquip(Player player)

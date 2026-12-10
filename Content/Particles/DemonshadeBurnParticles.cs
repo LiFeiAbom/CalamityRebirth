@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 namespace CalamityRebirth.Content.Particles
 {
@@ -34,6 +35,39 @@ namespace CalamityRebirth.Content.Particles
             SetLifetime = lifetime;
             this.compactness = Math.Max(10f, compactness);
             this.power = MathHelper.Clamp(power, 0.35f, 2.75f);
+        }
+        /// <summary>
+        /// 在 NPC 或玩家表面生成同样的紫焰火花、尘埃与照明。
+        /// 两种实体共用此入口，确保 PvP 与 NPC 的视觉效果完全对称。
+        /// </summary>
+        public static void SpawnSurfaceVisuals(Entity target)
+        {
+            if (Main.dedServ)
+                return;
+            Vector2 randomSpot = new(target.position.X + Main.rand.NextFloat(target.width)
+                , target.position.Y + Main.rand.NextFloat(target.height));
+            if (Main.rand.NextBool())
+            {
+                Vector2 velocity = -Vector2.UnitY.RotatedByRandom(MathHelper.Pi / 10f)
+                    * Main.rand.NextFloat(10f, 18f);
+                DemonshadeBurnSparks.Spawn(randomSpot, velocity
+                    , Main.rand.NextBool() ? BrightColor
+                        : Color.Lerp(BrightColor, Color.Magenta, 0.45f)
+                    , Main.rand.Next(18, 27), Main.rand.NextFloat(0.02f, 0.05f));
+            }
+            if (!Main.rand.NextBool(2))
+            {
+                Dust dust = Dust.NewDustPerfect(randomSpot, Main.rand.NextBool()
+                    ? DustID.AncientLight : DustID.Shadowflame);
+                dust.scale = Main.rand.NextFloat(0.5f, 0.75f);
+                dust.velocity = -Vector2.UnitY.RotatedByRandom(MathHelper.PiOver4)
+                    * Main.rand.NextFloat(0.5f, 2.8f);
+                dust.noGravity = true;
+                if (dust.type == DustID.AncientLight)
+                    dust.color = BrightColor;
+            }
+            Color light = BrightColor * 0.18f;
+            Lighting.AddLight(target.Center, light.R / 255f, light.G / 255f, light.B / 255f);
         }
         /// <summary>生成新火焰、推进全部粒子并移除过期项。</summary>
         public void Update()
@@ -105,8 +139,7 @@ namespace CalamityRebirth.Content.Particles
         }
     }
     /// <summary>魔影灼燃的黑芯紫焰火花，统一在客户端世界层绘制。</summary>
-    [Autoload(Side = ModSide.Client)]
-    internal sealed class DemonshadeBurnSparkSystem : ModSystem
+    internal sealed class DemonshadeBurnSparks
     {
         /// <summary>同时存在的火花上限。</summary>
         private const int SparkLimit = 600;
@@ -117,27 +150,25 @@ namespace CalamityRebirth.Content.Particles
         /// <summary>黑色内芯贴图。</summary>
         private static Texture2D coreTexture;
         /// <summary>加载贴图并挂接世界绘制批次。</summary>
-        public override void Load()
+        internal static void Load()
         {
             sparks = [];
             glowTexture = ModContent.Request<Texture2D>(
                 "CalamityRebirth/Assets/Particles/GlowSpark").Value;
             coreTexture = ModContent.Request<Texture2D>(
                 "CalamityRebirth/Assets/Particles/DemonshadeBurnGlowSpark").Value;
-            On_Main.DrawInfernoRings += DrawSparks;
         }
         /// <summary>卸载绘制钩子与静态资源。</summary>
-        public override void Unload()
+        internal static void Unload()
         {
-            On_Main.DrawInfernoRings -= DrawSparks;
             sparks = null;
             glowTexture = null;
             coreTexture = null;
         }
         /// <summary>切换世界时清除旧火花。</summary>
-        public override void OnWorldUnload() => sparks?.Clear();
+        internal static void Clear() => sparks?.Clear();
         /// <summary>逐帧推进并移除过期火花。</summary>
-        public override void PostUpdateEverything()
+        internal static void Update()
         {
             if (Main.dedServ || sparks == null)
                 return;
@@ -154,9 +185,8 @@ namespace CalamityRebirth.Content.Particles
             sparks.Add(new DemonshadeBurnSpark(position, velocity, color, lifetime, scale));
         }
         /// <summary>在游戏世界绘制全部火花。</summary>
-        private static void DrawSparks(On_Main.orig_DrawInfernoRings orig, Main self)
+        internal static void Draw()
         {
-            orig(self);
             if (Main.dedServ || sparks == null || sparks.Count == 0)
                 return;
             using (Main.spriteBatch.Scope())

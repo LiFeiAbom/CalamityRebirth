@@ -32,7 +32,7 @@ namespace CalamityRebirth.Content.Items.Armors.GodSlayer
             modPlayer.godSlayerMelee = true;
             modPlayer.godSlayerDamage = true;
             player.thorns += 2.5f;
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay, 100);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay, 100);
         }
         /// <summary>增加近战伤害、暴击和攻击速度。</summary>
         public override void UpdateEquip(Player player)

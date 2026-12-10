@@ -44,7 +44,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
             modPlayer.auricSet = true;
             CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.6f, 0f, 0f);
             ApplyCommonSetBonuses(player, false);
-            player.setBonus = this.GetLocalization("SetBonus").Format(GodslayerKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay);
         }
         /// <summary>增加盗贼伤害、暴击和移动速度。</summary>
         public override void UpdateEquip(Player player)

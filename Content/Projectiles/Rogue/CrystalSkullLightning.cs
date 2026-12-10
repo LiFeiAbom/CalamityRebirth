@@ -1,4 +1,4 @@
-using CalamityRebirth.Content.ModBuffs.Debuffs;
+using CalamityRebirth.Content.Items.Accessories.Combat.Rogue;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -7,7 +7,7 @@ namespace CalamityRebirth.Content.Projectiles.Rogue
 {
     /// <summary>
     /// 晶光头骨召唤的隐形闪电。
-    /// 命中后施加触电II，并以原版电弧尘绘制从天而降的折线闪电。
+    /// 命中后施加原版触电，并以原版电弧尘绘制从天而降的折线闪电。
     /// </summary>
     internal sealed class CrystalSkullLightning : ModProjectile
     {
@@ -59,15 +59,15 @@ namespace CalamityRebirth.Content.Projectiles.Rogue
             }
             Lighting.AddLight(Projectile.Center, 0.35f, 0.75f, 1f);
         }
-        /// <summary>闪电命中 NPC 时施加触电II。</summary>
+        /// <summary>闪电命中 NPC 时施加原版触电，强化效果由全局 Buff 回调接入。</summary>
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            target.AddBuff(ModContent.BuffType<ElectrifiedII>(), ElectrifiedII.Duration);
+            target.AddBuff(BuffID.Electrified, CrystalSkull.ElectrifiedDuration);
         }
-        /// <summary>PvP 命中时对玩家施加同样的触电II。</summary>
+        /// <summary>PvP 命中时同样施加原版触电，保留原版玩家图标与电弧。</summary>
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<ElectrifiedII>(), ElectrifiedII.Duration);
+            target.AddBuff(BuffID.Electrified, CrystalSkull.ElectrifiedDuration);
         }
         /// <summary>消失时在落点生成短暂的紫色电弧尘爆发。</summary>
         public override void OnKill(int timeLeft)

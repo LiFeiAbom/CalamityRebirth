@@ -1,12 +1,14 @@
 # CalamityRebirth — 工程记忆（新会话先读）
-> 最后整理：2026-11-30
-> 当前目标是按用户点名的非武器内容，从 `CalamityExpansion` 与 `CalamityDemutation` 分步移植；
-> 任何武器、武器专属弹幕、贴图和音效均不在移植范围内，也不是一次性全量复制。
-> 当前版本：`0.1.2.7`
-> 当前代码规模：326 个手写 C# 文件，空行数 0
-> 最近审计（2026-11-30）：编译 0 警告、0 错误；中英文 Hjson 均为 682 条结构路径，
-> 缺失、多余与类型差异均为 0；全部武器及专属内容已移除。魔影盔甲、紫色魔影灼燃与
-> 龙魂秘药已完成，待进游戏回归项见第 30、31 节。
+> 最后整理：2026-12-07
+> 当前目标是按用户点名内容，从 `CalamityExpansion`、`CalamityDemutation` 与指定灾厄版本分步移植；
+> 目前只恢复用户指定的鸿蒙方舟完整近战链、破灭魔王剑完整链、禅心剑、北辰鹦哥鱼、
+> 绝学法杖、速射机枪与 P90，
+> 不进行其他武器的全量或随机移植。
+> 当前版本：`0.1.3.0`
+> 当前代码规模：381 个手写 C# 文件，空行数 0
+> 最近审计（2026-12-07）：编译 0 警告、0 错误；隐式同名贴图全部命中；
+> 鸿蒙方舟完整链、禅心剑、北辰鹦哥鱼、绝学法杖与速射机枪已按点名范围恢复。魔影盔甲、
+> 紫色魔影灼燃、龙魂秘药与氦闪 1.3 下位链已完成，各内容待进游戏回归项见对应章节。
 > 最近目录整理（2026-11-19）：饰品已按主用途分类，现有 `Combat 44`、`Movement 1`、
 > `HealthandMana 4`、`Construction 1`；`Information/Immunity/Fishing/Miscellaneous` 已建为空门类。
 ## 1. 工程身份与硬口径
@@ -18,10 +20,27 @@
   不代表、不隶属于且未获得其开发团队官方背书；对外文档不得把项目描述为灾厄附属模组。
 - 授权口径：灾厄原生模组内容仍由各自作者和贡献者持有版权，仅通过其开源许可证授权使用；
   开源不等于版权转移或放弃。本工程原创内容归作者所有，不改变任何上游许可证、署名或再分发条件。
-- 武器范围：不引入武器仅由用户确定的内容范围决定，不作为授权或版权状态判断；
-  不得在 Markdown 文档中把项目描述成灾厄附属模组，也不得把移除武器解释为版权处理。
-- 武器硬口径：不得新增、恢复或引进任何武器，也不得加入武器专属贴图、弹幕、音效和本地化。
-  饰品与盔甲自身提供的战斗效果不属于武器本体，继续保留；当前全部武器内容已于 2026-11-26 移除。
+- 武器范围：仅包含用户点名并确认资产可用的鸿蒙方舟完整近战链、破灭魔王剑完整链、
+  禅心剑、北辰鹦哥鱼、绝学法杖、速射机枪、P90 与氦闪 1.3 下位链；
+  不得扩展到其他武器，
+  也不得进行全量武器移植。饰品与盔甲自身提供的战斗效果不属于武器本体。
+- 氦闪下位链固定包含氦闪、维纳斯三叉戟、混沌之鞭（内部类名 `CalamitasInferno`）
+  与禁忌之阳；战斗机制采用 1.3，只有稀有度采用各自现代档位。
+- 鸿蒙方舟链固定包含环境之刃、真·环境之刃、欧米茄环境之刃、银河、远古方舟、
+  真·远古方舟、元素方舟与鸿蒙方舟；禅心剑独立成链，不与方舟链共享前置。
+- 北辰鹦哥鱼采用 1.3 的十层分裂、二十层追踪爆炸与极星强化防护；
+  物品贴图、尺寸、稀有度、价格、专家武器标记和专用音效采用现代 2.2.2 口径。
+- 破灭魔王剑链的战斗、配方与掉落结构采用 `CalamityDemutation`；
+  七件物品的稀有度与售价按现代灾厄经济口径修正，不采用现代投剑重做机制。
+- 武器专属弹幕、贴图、音效、减益、粒子与本地化只在上述点名武器链确实需要时恢复；
+  `CalamityRebirthSystem` 统一承载全部全局 Hook；`GodSlayerDashParticles` 继续只服务弑神者冲刺，
+  不恢复旧武器专用粒子框架。
+- 武器代码移植原则：尽可能完整搬运目标版本的源码行为、数值、绘制层、动画帧、音效、
+  贴图、粒子与本地化；只有在 tModLoader API、依赖类型或本工程命名空间无法直接兼容时才做
+  最小必要改写，不得先以简化粒子或近似流程替代完整实现。
+- 每项内容移植开始前必须由用户明确指定目标版本；不得沿用上一项内容的版本或自行选择版本。
+- 每项移植与适配必须同时覆盖 `CalamityMod`、`CalamityModClassicPreTrailer` 与 `CalRD` 三个已支持分支；
+  配方、获取、制作站与外部材料查找不得只为单一版本注册。
 - 饰品按主用途分类，根目录固定为：
   `Combat`、`Movement`、`Information`、`Immunity`、`Construction`、`HealthandMana`、`Fishing`、`Miscellaneous`。
   战斗职业饰品放 `Combat/<职业>`，综合战斗核心直接放 `Combat`；物品有多个效果时必须按主要用途归类。
@@ -53,11 +72,10 @@
 ## 2. 参考源码
 - 主要移植来源：`D:\Game\Terraria\PrivateMod\CalamityExpansion`
 - 历史实现参考：`D:\Game\Terraria\PrivateMod\CalamityDemutation`
-- 三版灾厄参考根目录：`D:\Game\Terraria\ReferenceMod`。后续核对原版配方、稀有度和基础属性时直接从该根目录检索，用户无需重复提供完整路径。
-- 三版灾厄源码：
-  - `D:\Game\Terraria\ReferenceMod\CalamityModPublic-1.4.4-release\CalamityModPublic-1.4.4-release`（实际版本 2.2.2）
-  - `D:\Game\Terraria\ReferenceMod\CalamityModClassic-cal-1.4.2.101\CalamityModClassic-cal-1.4.2.101`
-  - `D:\Game\Terraria\ReferenceMod\Calamity-Mod-Classic-1.4.5.7-main\Calamity-Mod-Classic-1.4.5.7-main`
+- 全部灾厄原生模组参考根目录：`D:\Game\Terraria\ModelMod`。后续核对原版配方、稀有度、基础属性与行为时直接从该根目录检索，用户无需重复提供完整路径。
+- 参考根目录当前包含：
+  - `CalamityModClassic-cal-1.0`、`CalamityModClassic-cal-1.1`、`CalamityModClassic-cal-1.2`、`CalamityModClassic-cal-1.4.2.101`
+  - `CalamityModPublic-1.3-release`、`CalamityModPublic-2.0`、`CalamityModPublic-2.0.3.9`、`CalamityModPublic-2.0.4`、`CalamityModPublic-2.0.7.2-archipelago`、`CalamityModPublic-2.1`
 - 内部模组名：
   - 现代灾厄：`CalamityMod`
   - 经典 1.4.2.101：`CalamityModClassicPreTrailer`
@@ -125,24 +143,26 @@
   - 近战攻速 +12%
   - 稀有度：`WarriorEXRarity`
   - 售价 3 金
-  - 近战命中附加燃烧III
+  - 近战命中施加原版狱火；装备者触发时由 GlobalBuff 强化
 - `烈火手套EX / Fire Gauntlet EX`
   - 近战伤害、暴击、攻速各 +22%
   - 防御 +8、仇恨 +400、生命再生 +1 HP/s、召唤击退 +1
   - 复合烈火手套与天界壳功能
-  - 近战命中附加燃烧III与破晓II
-  - 完整移植了破晓II的橙红星屑、NPC 橙红染色、死亡爆尘与传染
-- 燃烧III：
+  - 近战命中施加原版狱火与破晓
+  - 破晓使用原版 NPC 火焰、死亡爆尘与传染；PvP 玩家使用克隆自原版 NPC 的火焰尘
+- 战士徽章EX／烈火手套EX强化狱火：
   - 300 帧
   - 100 HP/s
   - 防御 -10
   - 受到伤害 +5%
-- 破晓II：
+  - 使用原版 `BuffID.OnFire3` 的图标、粒子与 NPC 视觉效果
+- 烈火手套EX强化破晓：
   - 300 帧
   - 250 HP/s
   - 防御 -25
   - 受到伤害 +10%
   - 死亡时向 100 像素内敌怪传染
+  - 使用原版 `BuffID.Daybreak` 的图标及 NPC 视觉效果
 ### 3.3 远程饰品
 - `游侠徽章EX / Ranger Emblem EX`
   - 远程伤害 +18%
@@ -267,10 +287,11 @@
   - 最大潜行 +120（内部值 `1.20f`，灾厄 `1f = 100`）、盗贼伤害 +22%、暴击 +22%、攻速 +22%
   - 静止与移动潜行恢复各 +10%，潜行攻击只消耗 50% 最大潜行
   - 盗贼攻击 10% 概率召唤闪电，持续弹幕使用 30 帧防刷屏冷却
-  - 闪电造成攻击基础伤害的 300%，并施加 `ElectrifiedII`
+  - 闪电造成攻击基础伤害的 300%，并施加原版 `BuffID.Electrified`
   - 继承电工手套：潜行打击 +8 穿甲、+8% 伤害、首次命中回复 10 HP
   - 单次潜行打击最多触发 3 轮、每轮 3 枚电火花；每枚基础伤害 95 后再经盗贼总伤害结算
-  - 触电II持续 300 帧；NPC 易伤 +5%、防御 -5、125 HP/s，玩家防御 -15、30 HP/s
+  - 原版触电持续 300 帧；晶光头骨装备者触发时，GlobalBuff 将其强化为
+    NPC 易伤 +5%、防御 -5、125 HP/s，玩家防御 -15、30 HP/s
   - 使用原版触电电弧尘；闪电与火花均为无贴图自定义弹幕
   - 三版本配方底座：盗贼徽章EX + 宏伟蓝图（ID 3619）+ 电线×1000 + 纳米机器人×1000 + 骨头×1000 + 机械头骨
   - 同时采用其他高级 EX 通用材料：日曜碎片×20、夜明锭×10、宇宙锭×5
@@ -296,14 +317,32 @@
   - 盗贼弹幕每 30 帧留下纳米刀刃；潜行弹幕 +20 穿甲且命中获得 5% 最终增伤。
   - 潜行打击每次提供一次服务器验证的 1 HP 治疗，并在前三次命中召唤 NanoFlare。
   - 不移植“概率秒杀普通敌怪”。
-### 3.7 武器内容移除状态
-- 2026-11-26 已按用户要求彻底移除全部武器，不保留武器本体、配方、贴图、专属弹幕或专属音效。
-- 原弑神者冲刺仍在使用的粒子表现已独立为 `GodSlayerDashParticleSystem`，只保留冲刺所需路径；
-  原武器专用火花、火焰脉冲、贴图和相关名称已删除。
-- 共享的 `ElementalMixII`、`BurnishedAuricRarity` 等非武器专属资源继续供饰品、
-  盔甲或全局结算使用，不得因为武器移除而误删。
+### 3.7 点名近战武器恢复状态
+- 2026-12-01 按用户点名恢复鸿蒙方舟与禅心剑，并同步恢复鸿蒙方舟完整本地前置链。
+- 鸿蒙方舟链共 8 件：环境之刃、真·环境之刃、欧米茄环境之刃、银河、远古方舟、
+  真·远古方舟、元素方舟与鸿蒙方舟。
+- 禅心剑链包含主弹、两侧侧弹、六向针叶弹、近战与主弹爆炸、专属粒子、暗影焰和首次命中音效。
+- 方舟链共享环境球、银河弹、永恒光束、元素球与大地弹；全部继续只造成近战伤害。
+- 原弑神者冲刺粒子由 `CalamityRebirthSystem` 管理的 `GodSlayerDashParticles` 承载；
+  `AtaraxiaParticles` 只承载禅心剑粒子，不得重新合并成旧通用框架。
+- 北辰鹦哥鱼使用独立 `PolarisParrotfishPlayer`、`PolarisBoost`、`PolarStar` 与
+  `ChargedBlast2`；现代灾厄原生同名渔获会替换为本工程版本，空结果保留 1.3 的 3% 兜底。
+- 射水鱼按 Public 1.3 口径移植：23 伤害、10 帧、无省弹、无水环，普通火枪弹转为水流弹，
+  特殊弹药保留原弹幕；经济项按现代版对齐为橙色稀有度与 5 金售价。
+- 巨齿鲨按 Public 1.3 口径移植：34 伤害、6 帧、50% 省弹，在子弹与射水鱼水柱之间交替；
+  经济项按现代版对齐为青柠色与 45 金售价，不包含后续水环、弹匣或追踪火箭。
+- 海龙按 Classic 1.4.2.101 口径移植：110 伤害、5 帧、50% 省弹，普通子弹每发独立判定
+  10% 概率追加双倍伤害追踪火箭；经济项按现代版对齐为 `TurquoiseRarity` 与 1 铂金 50 金。
+- 龙息按 Public 1.3 口径移植，用户指定伤害为 260，取消点射后延迟与右键 20% 伤害削弱；
+  保留六弹丸双发点射、右键混合全自动、66% 省弹和 1.3 五帧龙焰爆炸；
+  经济项按现代版对齐为 `BurnishedAuricRarity` 与 2 铂金 40 金，武器贴图使用用户提供的 1.4.2.105 版本。
+- 巨舰星炮按 Classic 1.2 口径移植，用户指定基础伤害为 1000；消耗坠落之星并发射当前星弹，
+  装备后约有 95% 概率不消耗弹药。配方固定为海龙枪 + 龙息 + 原生魔影锭×5 @ 嘉登熔炉；
+  经济项按现代版对齐为 `HotPinkRarity` 与 2 铂金 80 金，贴图使用用户提供的 1.1.5.08 原尺寸，
+  不进行额外缩放，持握位置向左偏移十像素，弹速为 35。
+- `BurnishedAuricRarity` 等共享资源继续供武器、饰品、盔甲或全局结算使用。
 ### 3.8 灾厄原版削弱回调
-- 配置项：`VanillaNerfRevertConfig.RevertVanillaNerfs`，默认关闭，`ServerSide`，修改后重载。
+- 配置项：`CalamityRebirthConfig.RevertVanillaNerfs`，默认关闭，`ServerSide`，修改后重载。
 - 同时处理现代 `CalamityMod 2.2.2`、`CalamityModClassicPreTrailer 1.4.2.101` 与 `CalRD 1.4.5.7`；
   仅恢复各版本实际存在的原版内容削弱，不处理灾厄自身内容。
 - 现代 2.2.2：恢复原版武器、弹药、工具、护甲和物品价值字段，包括伤害、使用时间、弹速、防御、
@@ -394,13 +433,17 @@
   - 基础面板沿用 `CalamityDemutation`：近战伤害、近战暴击、近战攻速各 +20%；自动挥舞、武器放大、
     烈火手套击退、长无敌、岩浆免疫额外 240 帧。
   - 22×38、2 铂金、`CosmicPurpleRarity`，与血神核心一致；贴图来自 `CalamityDemutation` 原件。
-  - 元素之握自身的每次近战物品或近战弹幕命中只施加本工程强化减益 `ElementalMixII`，持续 120 帧；
-    不再施加原版六种减益、三版本灾厄元素减益或随机 `GlacialState`。
-  - 本工程 `ElementalMixII / 元素混合II`：
-    NPC 每秒流失 700 HP、防御 -50、受到伤害 +15%；玩家每秒流失 50 HP、防御 -50、受到伤害 +15%。
-  - `ElementalMixII` 的视觉完全沿用现代 `ElementalMix`：四色全息方条、六种帧语言、
-    原版三通道色差、原版尺寸/寿命/生成频率与 Dust 66/247，不追加额外核心或回落晶屑。
-  - NPC、PvP 玩家、物品直击和近战弹幕共用同一条施加逻辑。
+  - 每次近战物品或近战弹幕命中按实际加载分支施加对应原生减益：
+    现代固定 `ElementalMix` 360 帧，并追加灵液、贝琪的诅咒、Nightwither、Voidfrost、
+    HadopelagicPressure、Plague、SulphuricPoisoning、AstralInfectionDebuff、
+    HolyFlames 与 GodSlayerInferno 各 360 帧。
+  - 经典 1.4.2.101 复制 AbyssalFlames、HolyLight、Plague、BrimstoneFlames、
+    GodSlayerInferno、Poisoned、OnFire、CursedInferno、Frostburn、Ichor、Venom 各 120 帧，
+    `GlacialState` 20% 概率 120 帧。
+  - CalRD 复制 CursedInferno 45 帧、Frostburn/Ichor/Venom/GodSlayerInferno/
+    AbyssalFlames/HolyFlames/Plague/BrimstoneFlames 各 90 帧，
+    `GlacialState` 20% 概率 90 帧。
+  - NPC、PvP 玩家、物品直击和近战弹幕共用同一版本分发逻辑。
   - 现代 2.2.2：原版烈火手套 + 化神魂精×4 @ 星宇砧。
   - 经典 1.4.2.101：原版烈火手套 + 魔君之证章 + 幻影质×20 + 梦魇燃料×20 + 吸热能量×20 @ 嘉登熔炉。
   - CalRD 1.4.5.7：原版烈火手套 + 魔君之证章 + 化神魂精×4 @ 嘉登熔炉。
@@ -427,7 +470,7 @@
   - 现代配方：王冠宝石 + `AureusCell`×10 + `StarblightSoot`×25 @ 秘银砧。
   - 经典 1.4.2.101 与 `CalRD`：王冠宝石 + `AstralJelly`×10 + `Stardust`×25 @ 秘银砧。
 - `无暇粹魂晶 / Purity`
-  - 18×44、防御 +12、`CosmicPurpleRarity`、1 铂金 50 金。
+  - 18×44、防御 +12、`BurnishedAuricRarity`、保留 1 铂金 50 金显式价格。
   - 最大生命 +100、免疫击退；继承甘露安瓿（古）的常驻蜂蜜再生、站桩再生与目标战斗减益时长减半。
   - 按已损失生命从 3 HP/s 线性提高到 7 HP/s。
   - 有目标战斗减益时抵消最多 12 HP/s 的减益掉血；首个减益提供 20 防御，
@@ -437,8 +480,8 @@
   - 现代配方：甘露安瓿（古）+ 感染宝石 + 圣金源锭×5 + 化神魂精×4 @ 星宇砧。
   - 经典 1.4.2.101 使用 `CRUtil` 等价材料；1.4.2.101 与 CalRD 均使用嘉登熔炉，
     且两版都消耗本工程甘露安瓿（古），不再回引灾厄同名基础件。
-- 原月后 15 级紫色档已按用户要求映射为现代 God Slayer 使用的 `CosmicPurpleRarity`；
-  旧 `PostMoonLordPurpleRarity` 类型已删除，Purity 继续保留 1 铂金 50 金的显式价格。
+- 原月后 15 级紫色档默认映射为现代 `CosmicPurpleRarity`；无暇粹魂晶按用户后续指定改用
+  `BurnishedAuricRarity`，并继续保留 1 铂金 50 金的显式价格。
 - `BuffUtil` 固定包含参照工程 2.0.3.9 的原版减益清单、本工程四种战斗减益，
   并按已加载灾厄版本弱依赖查找同名灾厄减益；酒精、药水病等长期状态不触发宝石强化。
 - 三件宝石按 `无暇粹魂晶 > 感染宝石 > 王冠宝石` 的 `else-if` 优先级结算；
@@ -666,6 +709,64 @@
   - 瓶装沙元素来自沙元素普通/专家 1/7、1/5；稀有版本仅专家 1/20。
   - 五个可叠加元素召唤饰品和元灵之心双向互斥，避免重复仆从。
   - 十件物品、九张仆从/攻击弹幕贴图和六张增益图标均与 Demutation 原件 SHA-256 一致。
+### 3.23 速射机枪
+- `速射机枪 / Minigun`
+  - 按用户指定移植 `CalamityModPublic-1.3-release` 的直接射击版，不使用继承版 Holdout。
+  - 基础伤害为 550；使用时间、动画、击退、弹速与 1.3 一致，分别为 3 帧、3 帧、
+    2.5、22；每发两个轴各自随机偏移 `±0.75`，并有 80% 概率不消耗弹药。
+  - 贴图、判定尺寸采用 `CalamityModPublic-2.0` 的 92×44 版本，贴图 SHA-256
+    `3B913EFAF49BB20D1A1BAB03491B052DA023AC34A02DAF588CCAD03148CFBE29`。
+  - 按用户指定使用 `BurnishedAuricRarity`，并保留 1 铂金 50 金显式价格。
+  - 三版本配方统一改为链式机枪 + 本工程 `P90` + 金源锭×5；现代使用星宇砧，
+    两个经典版本使用 `CRUtil` 等价材料或原生金源锭，并在嘉登熔炉制作。
+- `P90`
+  - 移植自遗产普通模式：6 伤害、2 帧使用时间、20 穿甲、1.5 击退、18 弹速、
+    33% 省弹；每次在同一散布方向生成两发当前弹药子弹，天顶世界特殊分支已删除。
+  - 使用遗产 60×28 贴图，SHA-256 `AFBAB5BB9E5B38CB8A8FF85FB1EDE68619B7B39B861A5FB8975233081B8BB0BC`。
+  - 原版 Lime 稀有度、48 金价格，铁锭或铅锭×10 加 `CoreofEleum`×7 @ 秘银砧。
+  - 现代 2.2.2 删除 `CoreofEleum` 后，按一枚核心等于一份寒元精华加一份灵气展开为
+    `EssenceofEleum`×7 + 灵气×7；两个经典版本继续使用原生 `CoreofEleum`×7。
+### 3.24 氦闪 1.3 下位链
+- 用户点名恢复 1.3 氦闪及其下位链，战斗机制、数值、配方和旧粒子流程保持 1.3；
+  稀有度按各武器现代版本分别对齐，不导入 2.1 之后的 88 帧蓄力 Holdout。
+- `氦闪 / HeliumFlash`
+  - 2727 魔法伤害、26 魔力、40 帧使用时间、9.5 击退、15 弹速、112×112。
+  - 直接发射 `VolatileStarcore`；星核命中或消失后按 12.5% 当前伤害生成
+    `HeliumFlashBlast`。
+  - 爆炸半径 210、持续 40 帧、每目标本地免疫 8 帧并施加 300 帧破晓。
+  - 稀有度为现代 `BurnishedAuricRarity`，价格保留 2 铂金 40 金。
+  - 配方：维纳斯三叉戟 + 混沌之鞭 + 禁忌之阳 + 日耀碎片×20 + 星云碎片×5
+    + 金源锭×5；现代使用星宇砧，CalRD 使用嘉登熔炉，
+    1.4.2.101 展开为金源矿×25 + 龙魂碎片×5 @ 嘉登熔炉。
+- `维纳斯三叉戟 / VenusianTrident`
+  - 108 魔法伤害、20 魔力、25 帧使用时间、9 击退、19 弹速、70×68。
+  - 星核弹命中或消失后生成持续 120 帧的 250×250 火焰场，
+    并向四周生成 7～9 枚继承 75% 伤害的弹跳余烬。
+  - 稀有度为现代 `PureGreenRarity`，价格保留 1 铂金 40 金。
+  - 配方：狱火叉 + `RuinousSoul`×2 + `TwistingNether` @ 远古操纵机。
+- `混沌之鞭 / CalamitasInferno`
+  - 保留 1.3 内部类名，显示名仍为 `Lashes of Chaos`。
+  - 65 魔法伤害、20 魔力、25 帧使用时间、7.5 击退、9 弹速、28×30。
+  - 狱火球穿透 2、局部命中冷却 10 帧，消失后生成持续 180 帧的硫磺火爆炸。
+  - 稀有度为现代 Lime，价格保留 60 金。
+  - 无配方；普通灾厄本体 1/4、对应专家宝藏袋 1/3 掉落，现代原生武器掉落保留。
+- `禁忌之阳 / ForbiddenSun`
+  - 80 魔法伤害、33 魔力、30 帧使用时间、7 击退、9 弹速、28×30。
+  - 火球持续 600 帧，遇水消失，死亡后生成持续 150 帧的 220×220 日爆。
+  - 稀有度为现代 Yellow，价格保留 80 金。
+  - 配方：法术书 + `ScoriaBar/CruptixBar`×6 @ 书架。
+- 弹幕链共 9 类：`VenusianBolt`、`VenusianExplosion`、`VenusianFlame`、
+  `ForbiddenSunProjectile`、`ForbiddenSunburst`、`BrimstoneHellfireballFriendly`、
+  `HellfireExplosionFriendly`、`VolatileStarcore`、`HeliumFlashBlast`。
+- 九张二进制资源均与 1.3 原件的 SHA-256 一致；外部灾厄材料与制作站通过
+  `CalamityCompatUtil.TryFindItem/TryFindTile` 弱依赖查找。
+- 当前验证：`dotnet build` 为 0 警告、0 错误；C# 374 个、空行 0。
+- 仍需进游戏回归：
+  - 四条配方在三灾厄分支下的材料解析与制作站。
+  - 氦闪星核 240 帧寿命、210 半径、8 帧重复命中与破晓/辐照。
+  - 三叉戟火焰场、7～9 枚余烬及弹跳重力。
+  - 混沌之鞭普通本体与专家宝藏袋掉落不会挤压现代原生武器。
+  - 禁日火球遇水、日爆 8 帧接触免疫覆盖、多人归属与 PvP 表现。
 ## 4. 三版本盗贼软依赖
 实现入口：`Utilities/RogueUtil.cs`，内部类型为分部类 `CRUtil`
 ### 4.1 现代 2.2.2
@@ -764,13 +865,7 @@
 - `Content/Items/Accessories/Combat/Melee/YharimsInsignia.cs`
   - 元素之握证章支流中间件、修正面板、低生命增伤、生存属性与三版本配方。
 - `Content/Items/Accessories/Combat/Melee/ElementalGauntlet.cs`
-  - 元素之握本体、三版本配方与近战面板状态入口。
-- `Content/ModBuffs/Debuffs/ElementalMixII.cs`
-  - 强化元素谐鸣减益本体、NPC/玩家数值口径与四色全息视觉生成入口。
-- `Content/Particles/TechyHoloysquareParticle.cs`
-  - 沿用现代原始类名，承载六帧全息方条、双层色差残影与白色能量核心粒子。
-- `Content/Particles/CalamityRebirthParticleSystem.cs`
-  - 通用客户端粒子池、加法混合绘制与世界卸载清理。
+  - 元素之握本体、三版本配方、近战面板状态与三版本命中减益分发。
 - `Utilities/CalamityCompatUtil.cs`
   - 三版本亵渎天神进度与外部静态成员反射查询。
 - `Utilities/RarityUtil.cs`
@@ -793,17 +888,19 @@
 - `Content/Projectiles/CalamityRebirthGlobalProjectile.cs`
   - 弹幕 PvP 命中入口。
 - `NPCs/CalamityRebirthGlobalNPC.cs`
-  - 燃烧III、破晓II、触电II 的 NPC 掉血、减防易伤、死亡处理和粒子入口。
+  - 近战饰品强化狱火、强化破晓与晶光头骨强化触电的 NPC 掉血、减防易伤和粒子入口。
   - 专家/大师月亮领主核心的天界洋葱掉落。
 - `Utilities/MaterialUtil.cs`
   - 现代材料到经典 1.4.2 材料的等价换算。
 - `Utilities/RogueUtil.cs`
   - 2.2.2 / 1.4.2.101 / 1.4.5.7 盗贼软依赖桥。
-- `Systems/VanillaNerfRevertConfig.cs`
+- `Systems/CalamityRebirthConfig.cs`
   - 灾厄原版削弱回调开关；服务器端配置，修改后重载生效。
+- `Systems/CalamityRebirthSystem.cs`
+  - 全模组唯一的 `ModSystem`；统一注册快捷键、管理客户端粒子更新与绘制、处理射水鱼世界获取。
 - `Systems/VanillaNerfRevertSystem.cs`
   - 现代 2.2.2、1.4.2.101 与 `CalRD` 的精确原版数值、护甲、饰品、翅膀、增益、弹幕与跑速回调数据。
-- `Content/Particles/GodSlayerDashParticleSystem.cs`
+- `Content/Particles/GodSlayerDashParticles.cs`
   - 弑神者冲刺火花、龙颚光片与定向脉冲环；不再包含任何武器专用分支。
 - `Content/Particles/GodSlayerDashParticle.cs`
   - 弑神者冲刺粒子的位置、寿命、淡出、缩放和绘制实现。
@@ -816,12 +913,12 @@
 - `Content/Items/Potions/PermanentPowerUps/CelestialOnion.cs`
   - 天界洋葱消耗品与永久额外饰品槽。
   - `CelestialOnion.png` 已于 2026-11-12 替换为用户提供的 42×52 新贴图。
-- `Content/ModBuffs/Debuffs/ElectrifiedII.cs`
-  - 强化触电减益与电弧粒子。
+- `Content/ModBuffs/Buffs/CalamityRebirthGlobalBuff.cs`
+  - 原版增益削弱回调，以及晶光头骨对 `BuffID.Electrified` 的强化伤害与 NPC 电弧视觉映射。
 - `Content/Projectiles/Rogue/CrystalSkullSpark.cs`
   - 电工手套潜行火花，基础伤害 95。
 - `Content/Projectiles/Rogue/CrystalSkullLightning.cs`
-  - 10% 盗贼命中闪电与 PvP 触电II入口。
+  - 10% 盗贼命中闪电与原版触电施加入口。
 - `Utilities/ProjectileUtil.cs`
   - 原生残影模式、追踪和通用落点生成工具；仅供现有非武器弹幕调用。
 - `Utilities/CalamityCompatUtil.cs`
@@ -852,7 +949,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 当前 C# 文件为 176 个，空行数为 0。
 - 两套本地化均通过 tModLoader 自带 Hjson 库严格解析；中英文均为 374 条路径，类型差异为 0。
 - 中英文本地化 `DisplayName` 均为 139 条，花括号均为 119/119，三引号均为 126/126。
-- 2026-11-18 元素之握改为只施加 `ElementalMixII` 后，旧多减益逻辑与“元素谐鸣II”旧名称均无残留。
+- 元素之握改为按现代、经典 1.4.2.101 与 CalRD 分别施加原生减益；
+  旧本地减益、专用粒子系统与贴图均无残留。
   构建会生成 `.vs`、`bin`、`obj` 缓存；2026-11-19 审计发现的 231 字节根目录 `$null`
   错误输出文件已删除。构建缓存不属于发布内容，不应作为工程记忆或交付文件保留。
 ## 8. 已知限制
@@ -874,18 +972,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - 1.4.2.101 没有离散潜行打击消耗字段，75% 消耗仅适用于自带该字段的现代版与 `CalRD`。
 - 2026-11-09 已删除无消费方的 `WarpShader`、`NeutronWarp`、`NeutronRingShader`、`HellfireIV`、
   `DRK_HeavenfallStar` 和根目录 `1.png`；除非新增对应功能，不要恢复。
-- 破晓II火花已按灾厄 2.2.2 的 `MiracleBlight + GlowSparkParticle` 完整还原，仅把四色彩虹换成
-  燃烧橙红色阶。当前实现为 `DaybreakSparkParticle` + `DaybreakParticleSystem` + `GlowSpark.png`。
+- 破晓II 专用 Buff、贴图与 `DaybreakSparkParticle` / `DaybreakParticleSystem` 已删除；
+  NPC 使用原版 `BuffID.Daybreak` 视觉，PvP 玩家使用同一 `OrangeTorch` 火焰分支。
   `DRKLoader`、`BaseParticle`、`DRK_Spark` 已全部删除，不要恢复；`StarProj.png` 只允许由
-  `GodSlayerDashParticleSystem` 使用。
+  `GodSlayerDashParticles` 与 `AtaraxiaParticles` 使用。
 - 2026-11-10 删除破晓II的全屏渲染目标、`On_Main.DrawNPC` 着色 Hook、`EffectLoader`、
   `DaybreakII.fx/.fxc` 与 `Neurons.png`；该路径会造成命中后背景黑屏和严重卡顿，不要恢复。
-  破晓II现使用 NPC 绘制颜色橙红染色与安全火花粒子。
-- 2026-11-26 已彻底移除全部武器、武器专属配方、贴图、弹幕、音效和本地化，并完成非武器依赖拆分；
-  该清理是不可逆口径，后续不得重新移植或变相恢复。
+  当前强化破晓使用原版 `BuffID.Daybreak` 与 NPC 原生火焰视觉。
+- 2026-11-26 的武器清理只代表当时内容范围；2026-12-01 已按用户明确点名恢复鸿蒙方舟链与禅心剑。
+  该恢复不改变“仅做点名内容、不进行其他武器移植”的范围口径。
 - 2026-11-10 修复灼辉金源中文 tooltip 黑屏：名称效果改为在当前 UI 批次直接绘制，
   不再创建全屏渲染目标或结束/重启 `SpriteBatch`。
-- 晶光头骨仍需实测三版本属性、50% 潜行消耗、电工手套火花、闪电触发与触电II的 PvP/NPC 分支。
+- 晶光头骨仍需实测三版本属性、50% 潜行消耗、电工手套火花、闪电触发与原版触电强化的 PvP/NPC 分支。
 - 天界洋葱服务器验证、每玩家掉落与多人同步已实现，仍建议在主机/客机、多人同时击杀和重连场景实测。
 - 完整打包可能因当前环境无权写入
   `C:\Users\28155\Documents\My Games\Terraria\tModLoader\Mods\CalamityRebirth.tmod`
@@ -924,10 +1022,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
   `GetContent<ModPlayer>()` 定位实际 CalamityPlayer，并在初始化缺失时自动重试；
   同时在 `PostUpdateEquips` 与 `PostUpdateMiscEffects` 写入同一消耗档，避免字段写入失败。
   Mod.Call 设置盗贼潜行模式后还会通过反射兜底写入 `wearingRogueArmor`。
-- 2026-11-18 元素之握已改为只施加 `ElementalMixII`，其视觉恢复为现代原始元素混合效果，
-  饰品稀有度改为与血神核心一致的 `CosmicPurpleRarity`；仍需进游戏回归三版配方、
-  NPC 700 HP/s/-50 防御/+15% 易伤、
-  玩家 50 HP/s/-50 防御/+15% 易伤与 PvP 路径。
+- 元素之握已改为按三版本分别施加各自原生减益，饰品稀有度仍为 `CosmicPurpleRarity`；
+  仍需进游戏回归三版配方、版本切换后的减益清单与时长、PvP 路径，
+  以及现代追加减益在专家模式下的时长延长。
 - 2026-11-13 新增的王冠宝石、感染宝石与无暇粹魂晶已完成编译/贴图/本地化验证，
   仍需进游戏回归史莱姆王掉落、三版本配方、减益清单、治疗节拍、动态防御回落与多人同步。
 - 判断 C# 文件是否“无消费方”时，不能只做普通字符串引用搜索：`ModItem`、`ModBuff`、
@@ -1266,7 +1363,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
     18/12/6，远古操纵机。
 - 运行依赖：
   - 新增 `TarraLifeRegen` 正面 Buff 与 `TarraEnergy` 隐形生命能量弹幕。
-  - 新增 `TarragonKeybinds`，默认 `Y` 启动近战生命护罩。
+  - 新增龙蒿生命护罩快捷键，默认 `Y`；现统一由 `CalamityRebirthSystem` 注册。
   - `CalamityRebirthPlayer.Tarragon.cs` 负责通用、五职业、套装计数器与跨帧冷却。
   - `CalamityRebirthGlobalItem.Shoot` 处理法师第 5 次暴击后的叶暴风。
   - `CalamityRebirthGlobalProjectile.OnKill` 处理远程弹幕消失分裂生命能量。
@@ -1434,8 +1531,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 - `RarityUtil` 补齐 14 档深蓝的标准购买价 2 铂金；所有新防具仍按源物品显式价格覆盖，
   不因档位价格改变 75/60/45 金或 1 铂金 44/8 金等具体售价。
 - 常规物品与 Demutation 稀有度差异逐项复核后，保留 AGENTS 已记录的明确用户定制：
-  代达罗斯纹章原版紫色、元素之箭袋/元素之握等 CosmicPurple、无暇粹魂晶 CosmicPurple、
-  灼辉金源之翼，以及血神核心系列指定档位。
+  代达罗斯纹章原版紫色、元素之箭袋/元素之握等 CosmicPurple、无暇粹魂晶与速射机枪
+  `BurnishedAuricRarity`、灼辉金源之翼，以及血神核心系列指定档位。
 - 英文旧名与现代后继只用于定位候选；必须同时核对获取时期、配方和物品强度。
   例如 `Purity → Radiance`、`ElysianTracers → Void Striders` 已有不同阶段或明确用户定制，
   不得仅凭 `[LegacyName]` 直接套用现代 rarity。
@@ -1509,8 +1606,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
   并对同一 NPC 使用 10 帧本地命中冷却。
 - `DemonshadeBurn / 魔影灼燃` 不再使用多档随机时长。所有魔影套直接攻击和友方弹幕命中统一施加
   300 帧，NPC 与 PvP 玩家均为 2500 HP/s。
-- 魔影灼燃的视觉效果按现代 `VulnerabilityHex` 结构实现：NPC 底部持续紫色火簇、向上漂移的
-  黑芯紫色火花与少量紫焰尘；玩家和 NPC 共用同一紫色色带，不再使用原橙红火焰。
+- 魔影灼燃的视觉效果按现代 `VulnerabilityHex` 结构实现：NPC 与 PvP 玩家底部均持续紫色火簇，
+  并共用向上漂移的黑芯紫色火花、少量紫焰尘与照明；PvP 火簇通过独立玩家绘制层输出。
 - 魔影套可使用弑神者冲刺，颜色改为黑红，拥有独立 `DemonshadeDashCooldown` 15 秒冷却；
   冷却图标直接使用根目录 `1.png` 的副本。
 - 魔影盾牌冲刺属于短促强化宇宙冲撞档：起手 31、过程上限 16.5、命中与爆炸均为 1400；
@@ -1552,3 +1649,100 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
   三版本配方、与灾厄原生龙魂秘药同时存在时的独立叠加，以及外部古圣金源套装不会获得回满强化。
 - Tooltip 已明确说明基础效果独立叠加、复活强化仅对本模组古圣金源套装生效。
 - 本次不修改版本号，仍为 `0.1.2.7`。
+## 32. 2026-11-30 0.1.2.8 版本与说明同步
+- 构建版本号提升为 `0.1.2.8`。
+- `README.md`、`description.txt` 与 `description_workshop.txt` 的当前版本同步为 `0.1.2.8`。
+- 创意工坊说明在药水概览中明确包含龙魂秘药；README 增加龙魂秘药、龙之涌动与
+  本地龙魂冷却的独立叠加说明。
+- 本次仅更新版本号和说明文件，不修改 C#、贴图、本地化条目或游戏内容。
+## 33. 2026-12-01 鸿蒙方舟与禅心剑回归
+- 武器实机回归尚在进行，构建版本号保持 `0.1.2.8`；全部回归完成后再统一决定是否升版。
+- 恢复鸿蒙方舟完整近战链 8 件、禅心剑及两类武器的全部专属源码和二进制资产。
+- 恢复 `ShadowflameII`、`AtaraxiaParticles`、禅心剑首次命中音效与玩家侧掉血/粒子结算。
+- 继续保留 `GodSlayerDashParticles` 的独立实现，避免冲刺表现重新依赖武器粒子系统。
+- 当前验证：`dotnet build` 为 0 警告、0 错误；手写 C# 349 个、空行 0；
+  中英文 Hjson 均为 792 条结构路径且差异为 0；`git diff --check` 未发现空白错误。
+- 仍需进游戏回归：
+  - 三版本下两条链的全部配方、材料数量与制作站。
+  - 鸿蒙方舟光束颜色、四枚满伤害群星、环境/四柱/星陨减益与月亮事件增益。
+  - 禅心剑主弹、双侧弹、六向针叶弹、两级爆炸、暗影焰、花瓣粒子与首次命中音效。
+  - 单机、多人与 PvP 下的弹幕归属、伤害递减、粒子上限和音效触发次数。
+## 34. 2026-12-01 北辰鹦哥鱼混合口径移植
+- 战斗机制采用 1.3：50 远程伤害、21 帧使用时间、15 弹速、2.25 击退；
+  极星弹命中为有效敌人累计一层，10 层分裂、20 层追踪爆炸。
+- 极星强化持续刷新 180 帧，持有武器时提供 +2 防御与 +1% 伤害减免；
+  切换手持物品或增益结束时清空全部层数。
+- 非战斗要素采用现代 2.2.2：36×34 现代贴图、粉色稀有度、20 金价格、
+  `IsRangedSpecialistWeapon`、现代 `PolarisShot` 专用音效和单次研究解锁。
+- 极星弹与分裂弹使用 1.3 的 6×10 激光纹理；极星强化图标使用 1.3 图标。
+- 星辉水域继续只从现代传奇渔获中替换原生同名物品；没有原生同名结果时保留 1.3 的 3% 兜底。
+- 当前验证：`dotnet build` 为 0 警告、0 错误；手写 C# 355 个、空行 0；
+  中英文 Hjson 均为 800 条结构路径且差异为 0；4 张/份二进制资源与指定来源逐字节一致。
+- 仍需进游戏回归：
+  - 普通、10 层分裂、20 层追踪爆炸三种射击档位与 1.25 倍分裂弹伤害。
+  - 极星强化 180 帧刷新、+2 防御、+1% 减伤，以及切武器和增益过期的清层。
+  - 现代、1.4.2.101、CalRD 下星辉水域渔获替换与 3% 兜底。
+  - 多人下的增益同步、分裂弹归属、追踪爆炸范围和音效次数。
+## 35. 2026-12-01 绝学法杖经典链移植
+- `Fabstaff / 绝学法杖` 采用经典 1.4.2.101 的战斗链，用户指定基础伤害为 999；
+  保留 50 魔力、20 帧使用时间、5 击退、6 弹速、红色稀有度、五铂金售价和 Item60 音效。
+- 名称颜色使用经典绝学法杖的彩虹紫色动态覆盖；法杖贴图为经典 84×84 原件。
+- `FabRay` 使用 8×8 判定、20 穿透、100 次额外更新和 600 帧寿命；
+  每九次更新生成一个速度为母弹 35% 的 `FabOrb`，并持续生成 Bone Torch 粉色尘埃。
+- `FabOrb` 使用 14×14 隐形判定和 300 帧寿命；速度以二为上限缓慢收敛，
+  在三百像素内扫描至多二十个有视线敌人，并每约二十五帧向随机目标发射完整伤害追踪弹。
+- `FabBolt` 使用 4×4 判定、100 次额外更新和 90 帧寿命，以 Bone Torch 尘埃形成轨迹。
+- 配方仅注册到 `CalamityModClassicPreTrailer` 与 `CalRD`：
+  彩虹魔杖 + 幻影质×100 + 幻影锭×50 @ 嘉登熔炉；现代 2.2.2 的重做版 Sylvestaff 不混入本实现。
+- 持握偏移为 `(-5, 0)`，让法杖相对默认位置向左移动五像素。
+- 当前验证：`dotnet build` 为 0 警告、0 错误；手写 C# 361 个、空行 0；
+  中英文 Hjson 可严格解析且结构差异为 0；经典法杖贴图与指定原件 SHA-256 一致。
+- 仍需进游戏回归：
+  - 999 面板下主射线、法球和追踪弹的伤害继承。
+  - 100 次额外更新在低性能与多人环境中的粒子和命中负载。
+  - 主射线二十次穿透反弹，以及法球的视线筛选和随机目标选择。
+  - 两个经典分支的彩虹魔杖前置、材料数量、嘉登熔炉制作条件与持握偏移。
+- 三版本配方审计：
+  - CalRD 直接弱依赖物品 29/29、工作站 1/1 均存在；CalRD 配方分支共覆盖 89 个物品类。
+  - 经典 1.4.2.101 直接弱依赖物品 28/28、工作站 1/1 均存在。
+  - 现代 2.2.2 直接弱依赖物品 23/23、工作站 2/2 均存在。
+  - 已修正欧米茄环境之刃两个经典分支的灾厄核心数量：由错误的 3 个改回原配方 1 个；
+    生命锭、银河奇点各 3 与夜明锭 5 保持不变。
+## 36. 2026-12-01 0.1.3.0 版本与说明同步
+- 构建版本号提升为 `0.1.3.0`。
+- `README.md`、`description.txt`、`description_workshop.txt` 与工程记忆的当前版本同步为 `0.1.3.0`。
+- 当前点名武器范围固定为：鸿蒙方舟完整近战链、禅心剑、北辰鹦哥鱼、绝学法杖、速射机枪与 P90。
+- 中英文说明同步加入绝学法杖，并明确其采用经典反弹光束、减速法球、追踪弹链与 999 基础伤害。
+- 已从公开说明、代码、本地化、音效与资源中完全移除以太流光炮和纳米净化者，不再将其列入当前内容。
+- 本次仅进行版本号和说明同步，不改变武器、饰品、药水、配方或本地化游戏数据。
+## 37. 2026-12-07 破灭魔王剑完整链
+- 按用户指定，完整移植破灭魔王剑链的 `CalamityDemutation` 战斗、配方与掉落结构：
+  灾变阔剑、刃冠誓约剑、旧主誓约剑、禁忌誓言之刃、崇高誓言之刃、灾厄之刃与破灭魔王剑。
+- 七件物品均恢复原贴图；专属弹幕包括灾变火花、鲜血镰刀、誓约火焰、崇高誓约飞刃、
+  银河爆弹、誓约镰刀与恶魔叉。
+- 伤害修正为刃冠誓约剑 36、旧主誓约剑 144、禁忌誓言之刃 110、崇高誓言之刃 150、
+  破灭魔王剑 520；破灭魔王剑保留 14 帧挥砍、三把±8°誓约镰刀，以及下方三组、
+  每组三把的恶魔叉阵。直接近战命中追加 4 倍裸面板伤害。
+  禁忌誓言之刃与崇高誓言之刃各追加 2 倍武器伤害。
+- 灾厄之刃每次挥砍发射一枚银河爆弹，并从上方召唤四组、每组三枚半伤害星界弹幕。
+- 经济数据按现代灾厄口径修正：
+  - 灾变阔剑：淡紫、35 金；刃冠誓约剑与旧主誓约剑：橙色、5 金。
+  - 禁忌誓言之刃：粉色、20 金；崇高誓言之刃：黄色、60 金。
+  - 灾厄之刃：紫色、1 铂金 20 金；破灭魔王剑：`CosmicPurpleRarity`、2 铂金。
+- 刃冠誓约剑恢复恶魔普通 1/25、专家/大师 1/20 掉落；
+  旧主誓约剑恢复骨蛇头普通 1/25、专家/大师 1/20 掉落。
+- 链路配方继续使用本工程七件物品，并分别保留灾厄之刃与破灭魔王剑的现代、
+  经典 1.4.2.101 和 CalRD 弱依赖分支。
+- 多人/PvP 修正：
+  - 追加伤害合并进主命中的 `FlatBonusDamage` / `SourceDamage.Flat`，
+    不再二次调用 `StrikeNPC`，也不再清零 PvP 目标的无敌计时。
+  - 所有弹幕改为以实际发射玩家的 `whoAmI` 作为归属，避免多人下被记到房主。
+  - 银河爆弹明确为近战伤害类型；PvP 暗影焰统一使用本工程可结算的 `ShadowflameII`。
+  - 灾变火花、诅咒火焰、鲜血镰刀、誓约镰刀与恶魔叉均补齐 PvP 减益路径。
+- 当前验证：`dotnet build` 为 0 警告、0 错误；新增 14 个手写 C# 文件且空行数 0；
+  两版 Hjson 均可解析且结构路径完全一致；七张物品贴图与五张弹幕贴图均命中。
+- 仍需进游戏回归：
+  - 单机、服务器与客户端下三把誓约镰刀和九把恶魔叉的归属、数量与伤害。
+  - PvP 下 2 倍/4 倍追加伤害只结算一次，且不会破坏目标原有无敌帧。
+  - 银河爆弹高次数额外更新下的四帧爆炸、追踪切换与三轮颜色分支。
+  - 恶魔与骨蛇头的本地武器掉落，以及三版本破灭魔王剑配方和工作站。

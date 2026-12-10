@@ -31,7 +31,7 @@ namespace CalamityRebirth.Content.Items.Armors.Bloodflare
             modPlayer.bloodflareSet = true;
             modPlayer.bloodflareRanged = true;
             player.crimsonRegen = true;
-            player.setBonus = this.GetLocalization("SetBonus").Format(TarragonKeybinds.KeyDisplay);
+            player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.TarragonKeyDisplay);
         }
         /// <summary>增加远程伤害、暴击与头部生存效果。</summary>
         public override void UpdateEquip(Player player)
