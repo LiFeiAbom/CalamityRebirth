@@ -5,6 +5,7 @@ using CalamityRebirth.Content.Items.Accessories.Combat.Rogue;
 using CalamityRebirth.Content.Items.Accessories.Combat.Summon;
 using CalamityRebirth.Content.Items.Accessories.Combat;
 using CalamityRebirth.Content.Items.Accessories.HealthandMana;
+using CalamityRebirth.Content.Items.Armors.OmegaBlue;
 using CalamityRebirth.Content.Items.Potions.FoodandDrinkPotions;
 using CalamityRebirth.Content.ModBuffs.Buffs;
 using CalamityRebirth.Content.ModBuffs.Debuffs;
@@ -12,9 +13,11 @@ using CalamityRebirth.Content.Particles;
 using CalamityRebirth.Content.Projectiles.Healing;
 using CalamityRebirth.Content.Projectiles.Magic;
 using CalamityRebirth.Content.Projectiles.Melee;
+using CalamityRebirth.Content.Projectiles.Ranged;
 using CalamityRebirth.Content.Projectiles.Rogue;
 using CalamityRebirth.Content.Projectiles.Summon;
 using CalamityRebirth.Content.Projectiles.Typeless;
+using CalamityRebirth.Content.Projectiles.Xeroc;
 using CalamityRebirth.Enums;
 using CalamityRebirth.Systems;
 using CalamityRebirth.Utilities;
@@ -350,6 +353,9 @@ namespace CalamityRebirth.Players
 			ResetNebulousCoreEffects();
 			ResetElementalChainEffects();
 			ResetWingChainEffects();
+            ResetReaverEffects();
+            ResetXerocEffects();
+            ResetOmegaBlueEffects();
         }
         /// <summary>物品直接攻击 NPC 时应用召唤物无视防御。</summary>
         /// <summary>
@@ -365,6 +371,8 @@ namespace CalamityRebirth.Players
             ResetBloodflareStateOnDeath();
             ResetSilvaStateOnDeath();
             ResetGodSlayerStateOnDeath();
+            ResetReaverStateOnDeath();
+            ResetOmegaBlueStateOnDeath();
         }
         public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers)
         {
@@ -411,7 +419,7 @@ namespace CalamityRebirth.Players
         /// </summary>
         private void ApplyRogueMirrorHitModifiers(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
-            if (!CRUtil.IsRogueDamageType(projectile.DamageType) || !CRUtil.IsStealthStrike(Player))
+            if (!DamageUtil.IsRogueDamageType(projectile.DamageType) || !DamageUtil.IsStealthStrike(Player))
                 return;
             if (darkMatterSheath || eclipseMirror)
                 modifiers.SetCrit();
@@ -440,6 +448,7 @@ namespace CalamityRebirth.Players
             ApplyMeleeHitDebuffs(target, hit.DamageType);
             ApplyPotionHitDebuffs(target);
             ApplyDemonshadeBurn(target);
+            ApplyOmegaBlueHitDebuffs(target);
             if (item.CountsAsClass(DamageClass.Melee) || item.CountsAsClass(DamageClass.MeleeNoSpeed))
                 ApplyBloodflareMeleeHit(target);
             ApplyGodSlayerItemHit(item, hit);
@@ -452,18 +461,21 @@ namespace CalamityRebirth.Players
             ApplySummonAccessoryHitDebuffs(proj, target);
             ApplyPotionHitDebuffs(target);
             ApplyDemonshadeBurn(target);
+            ApplyOmegaBlueHitDebuffs(target);
             ApplyNanotechOnHit(proj, hit);
             TrySpawnAbaddonCrit(proj, target, hit);
             ApplyTarragonProjectileHit(proj, target, hit);
             ApplyBloodflareProjectileHit(proj, target, hit);
             ApplySilvaProjectileHit(proj, target, hit, damageDone);
             ApplyGodSlayerProjectileHit(proj, target, hit);
+            ApplyReaverProjectileHit(proj, target);
+            ApplyXerocProjectileHit(proj, target);
         }
         /// <summary>纳米技术的盗贼潜行打击在每次潜行攻击中提供一次 1 HP 治疗。</summary>
         private void ApplyNanotechOnHit(Projectile projectile, NPC.HitInfo hit)
         {
-            if (!nanotech || nanotechHealedThisStrike || !CRUtil.IsRogueDamageType(hit.DamageType)
-                || !CRUtil.IsStealthStrike(Player) || Player.whoAmI != Main.myPlayer)
+            if (!nanotech || nanotechHealedThisStrike || !DamageUtil.IsRogueDamageType(hit.DamageType)
+                || !DamageUtil.IsStealthStrike(Player) || Player.whoAmI != Main.myPlayer)
                 return;
             nanotechHealedThisStrike = true;
             RequestHeal(Player, HealRequestNanotech);
@@ -623,6 +635,7 @@ namespace CalamityRebirth.Players
         public override void UpdateBadLifeRegen()
         {
             ApplySilvaDebuffRegenProtection();
+            OmegaBlueNoLifeRegen();
             if (!Player.HasBuff<ShadowflameII>() && !Player.HasBuff<DemonshadeBurn>())
                 return;
             if (Player.lifeRegen > 0)
@@ -687,6 +700,7 @@ namespace CalamityRebirth.Players
                 ApplyDemonshadeRegen();
             if (tarraLifeRegen)
                 Player.lifeRegen += 10;
+            OmegaBlueNoLifeRegen();
             if (Player.HasBuff(BuffID.Tipsy))
                 alcoholPoisonLevel++;
             if (alcoholPoisonLevel <= 3)
@@ -923,11 +937,11 @@ namespace CalamityRebirth.Players
                 standstillRegen += 0.20f;
             }
             if (stealthBonus > 0f || standstillRegen > 0f || movingRegen > 0f)
-                CRUtil.ApplyRogueStats(Player, 0f, 0, 0f, stealthBonus, standstillRegen, movingRegen);
+                DamageUtil.ApplyRogueStats(Player, 0f, 0, 0f, stealthBonus, standstillRegen, movingRegen);
             if (darkMatterSheath || eclipseMirror)
             {
-                CRUtil.SetStealthStrikeAlwaysCrits(Player);
-                CRUtil.SetStealthAcceleration(Player, eclipseMirror);
+                DamageUtil.SetStealthStrikeAlwaysCrits(Player);
+                DamageUtil.SetStealthAcceleration(Player, eclipseMirror);
             }
         }
         /// <summary>
@@ -938,11 +952,11 @@ namespace CalamityRebirth.Players
         {
             float costFraction = 1f;
             if (coinofDeceit)
-                costFraction = CRUtil.StealthStrikeCost75;
+                costFraction = DamageUtil.StealthStrikeCost75;
             if (ruinMedallion || darkMatterSheath || eclipseMirror)
-                costFraction = CRUtil.StealthStrikeCost50;
+                costFraction = DamageUtil.StealthStrikeCost50;
             if (costFraction < 1f)
-                CRUtil.SetStealthStrikeCost(Player, costFraction);
+                DamageUtil.SetStealthStrikeCost(Player, costFraction);
         }
         /// <summary>
         /// 维护盗贼镜子、纳米技术与魔影灼燃的逐帧冷却。
@@ -954,7 +968,7 @@ namespace CalamityRebirth.Players
                 mirrorDodgeCooldown--;
             if (nanotechFlareCooldown > 0)
                 nanotechFlareCooldown--;
-            bool nanotechStealthStrike = nanotech && CRUtil.IsStealthStrike(Player);
+            bool nanotechStealthStrike = nanotech && DamageUtil.IsStealthStrike(Player);
             if (!nanotechStealthStrike)
                 nanotechHealedThisStrike = false;
         }
@@ -1039,6 +1053,12 @@ namespace CalamityRebirth.Players
         /// <summary>近战挥砍期间有三分之一概率生成黑红暗影焰尘。</summary>
         public override void MeleeEffects(Item item, Rectangle hitbox)
         {
+            if (reaverMeleeSet && Main.rand.NextBool(3))
+            {
+                Dust.NewDust(new Vector2(hitbox.X, hitbox.Y), hitbox.Width, hitbox.Height
+                    , DustID.GreenFairy, Player.velocity.X * 0.2f + Player.direction * 3f
+                    , Player.velocity.Y * 0.2f, 100, default, 0.75f);
+            }
             if (!demonshadeSetBonus || !Main.rand.NextBool(3))
                 return;
             Vector2 position = new(hitbox.X + Main.rand.NextFloat(hitbox.Width)
@@ -1088,6 +1108,13 @@ namespace CalamityRebirth.Players
         {
             ApplyFrostBarrierOnHurt(info);
             ApplyTarragonMeleeOnHurt();
+            if (reaverMeleeSet)
+                Player.AddBuff(ModContent.BuffType<ReaverMeleeRage>(), 180);
+            if (xerocSet)
+            {
+                Player.AddBuff(ModContent.BuffType<XerocRage>(), 240);
+                Player.AddBuff(ModContent.BuffType<XerocWrath>(), 240);
+            }
             if (revivify)
                 RequestHeal(Player, HealRequestRevivify, info.Damage);
             ApplySpongeChainOnHurt();
@@ -1189,11 +1216,11 @@ namespace CalamityRebirth.Players
             Player.noKnockback = true;
             if (eclipseMirror)
             {
-                CRUtil.RestoreRogueStealth(Player, 1f);
+                DamageUtil.RestoreRogueStealth(Player, 1f);
                 SoundEngine.PlaySound(SoundID.Item68, Player.Center);
                 if (Player.whoAmI == Main.myPlayer)
                 {
-                    int damage = CRUtil.GetRogueDamage(Player, 2750);
+                    int damage = DamageUtil.GetRogueDamage(Player, 2750);
                     int burst = Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center
                         , Vector2.Zero, ModContent.ProjectileType<EclipseMirrorBurst>(), damage, 0f, Player.whoAmI);
                     if (Main.projectile.IndexInRange(burst))
@@ -1202,11 +1229,11 @@ namespace CalamityRebirth.Players
             }
             else
             {
-                CRUtil.RestoreRogueStealth(Player, 0.5f);
+                DamageUtil.RestoreRogueStealth(Player, 0.5f);
                 SoundEngine.PlaySound(SoundID.Item29, Player.Center);
                 if (Player.whoAmI == Main.myPlayer)
                 {
-                    int damage = CRUtil.GetRogueDamage(Player, 55);
+                    int damage = DamageUtil.GetRogueDamage(Player, 55);
                     for (int i = 0; i < 10; i++)
                     {
                         int fluid = Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center
@@ -1287,6 +1314,9 @@ namespace CalamityRebirth.Players
                 return false;
             if (elementalQuiver && weapon.CountsAsClass(DamageClass.Ranged)
                 && Main.rand.NextFloat() < ElementalQuiver.AmmoSaveChance)
+                return false;
+            if (omegaBlueChestplate && weapon.CountsAsClass(DamageClass.Ranged)
+                && Main.rand.NextFloat() < OmegaBlueChestplate.AmmoSaveChance)
                 return false;
             return true;
         }
@@ -1398,6 +1428,9 @@ namespace CalamityRebirth.Players
             ApplySilvaEffects();
             ApplyGodSlayerEffects();
             ApplyAuricTeslaSetEffects();
+            ApplyReaverEffects();
+            ApplyXerocEffects();
+            ApplyOmegaBlueEffects();
         }
         /// <summary>
         /// 结算蚀日尊戒的旧版复合面板。通用伤害、暴击、近战攻速、召唤击退、仆从栏与挖掘速度常驻；
@@ -1517,13 +1550,13 @@ namespace CalamityRebirth.Players
             Player.maxMinions += TheCommunity.MaximumTierMinionBonus;
             if (shatteredRageGainCooldown > 0)
                 shatteredRageGainCooldown--;
-            ShatteredCommunityRageUtil.ApplyModernShatteredState(
+            SystemUtil.ApplyModernShatteredState(
                 Player, shatteredCommunityItem?.level ?? 0);
-            if (!ShatteredCommunityRageUtil.ModernLoaded)
-                ShatteredCommunityRageUtil.AddRagePercent(Player, 0.02f / 60f);
-            if (ShatteredCommunityRageUtil.IsRageActive(Player))
+            if (!SystemUtil.ModernLoaded)
+                SystemUtil.AddRagePercent(Player, 0.02f / 60f);
+            if (SystemUtil.IsRageActive(Player))
             {
-                Player.GetDamage(DamageClass.Generic) += ShatteredCommunityRageUtil
+                Player.GetDamage(DamageClass.Generic) += SystemUtil
                     .GetClassicRageDamageBonus(shatteredCommunityItem?.level ?? 0);
             }
         }
@@ -1533,17 +1566,17 @@ namespace CalamityRebirth.Players
         /// <param name="sourceDamage">受击前源伤害。</param>
         private void ApplyShatteredCommunityNativeRageOnHurt(int sourceDamage)
         {
-            if (!shatteredCommunity || ShatteredCommunityRageUtil.ModernLoaded
-                || ShatteredCommunityRageUtil.IsRevengeanceEnabled()
+            if (!shatteredCommunity || SystemUtil.ModernLoaded
+                || SystemUtil.IsRevengeanceEnabled()
                 || shatteredRageGainCooldown > 0 || sourceDamage <= 0 || Player.statLifeMax2 <= 0)
                 return;
             float ratio = sourceDamage / (float)Player.statLifeMax2;
-            if (ShatteredCommunityRageUtil.IsRageActive(Player))
+            if (SystemUtil.IsRageActive(Player))
                 ratio *= 0.5f;
-            float currentRage = ShatteredCommunityRageUtil.GetRagePercent(Player);
+            float currentRage = SystemUtil.GetRagePercent(Player);
             if (currentRage >= 1f)
                 ratio *= 3f / (3f + currentRage);
-            ShatteredCommunityRageUtil.AddRagePercent(Player, ratio * 0.8f);
+            SystemUtil.AddRagePercent(Player, ratio * 0.8f);
             shatteredRageGainCooldown = 10;
         }
         /// <summary>仅在原生怒气模式开启时累计幻灭心元石的实际命中伤害。</summary>
@@ -1551,7 +1584,7 @@ namespace CalamityRebirth.Players
         {
             if (!shatteredCommunity || damageDone <= 0 || shatteredCommunityItem is null
                 || targetType == NPCID.TargetDummy
-                || !ShatteredCommunityRageUtil.IsRageActive(Player))
+                || !SystemUtil.IsRageActive(Player))
                 return;
             shatteredCommunityItem.AccumulateRageDamage(Player, damageDone);
         }
@@ -1755,8 +1788,8 @@ namespace CalamityRebirth.Players
             {
                 damageBonus += 0.20f;
                 critBonus += 20;
-                CRUtil.AddRogueVelocity(Player, 0.15f);
-                if (CRUtil.IsRogueDamageType(Player.HeldItem.DamageType))
+                DamageUtil.AddRogueVelocity(Player, 0.15f);
+                if (DamageUtil.IsRogueDamageType(Player.HeldItem.DamageType))
                 {
                     Player.statDefense += 30;
                     Player.endurance += 0.10f;
@@ -1764,7 +1797,7 @@ namespace CalamityRebirth.Players
             }
             if (damageBonus <= 0f && critBonus == 0)
                 return;
-            DamageClass rogue = CRUtil.GetRogueDamageClass();
+            DamageClass rogue = DamageUtil.GetRogueDamageClass();
             Player.GetDamage(rogue) += damageBonus;
             Player.GetCritChance(rogue) += critBonus;
         }
@@ -1781,7 +1814,7 @@ namespace CalamityRebirth.Players
                 Player.maxMinions += 4;
                 Player.whipRangeMultiplier += 0.2f;
                 Player.GetAttackSpeed(DamageClass.SummonMeleeSpeed) += 0.2f;
-                CRUtil.ApplyRogueStats(Player, 0.2f, 20, 0f, 0f, 0f, 0f);
+                DamageUtil.ApplyRogueStats(Player, 0.2f, 20, 0f, 0f, 0f, 0f);
                 return;
             }
             if (statisCurse)
@@ -2456,12 +2489,12 @@ namespace CalamityRebirth.Players
                 return;
             if (Player.statLife > (int)(Player.statLifeMax2 * 0.8f))
             {
-                CRUtil.ApplyRogueStats(Player, 0f, 5, 0f, 0f, 0f, 0f);
+                DamageUtil.ApplyRogueStats(Player, 0f, 5, 0f, 0f, 0f, 0f);
                 Player.statDefense += 30;
             }
             else
             {
-                CRUtil.ApplyRogueStats(Player, 0.10f, 0, 0f, 0f, 0f, 0f);
+                DamageUtil.ApplyRogueStats(Player, 0.10f, 0, 0f, 0f, 0f, 0f);
             }
         }
         /// <summary>召唤生命阈值加成，并每 15 秒生成三枚环绕地雷。</summary>
@@ -2559,7 +2592,7 @@ namespace CalamityRebirth.Players
                 return;
             if (bloodflareMelee && projectile.CountsAsClass(DamageClass.MeleeNoSpeed))
                 ApplyBloodflareMeleeHit(target);
-            if (bloodflareThrowing && hit.Crit && CRUtil.IsRogueDamageType(projectile.DamageType)
+            if (bloodflareThrowing && hit.Crit && DamageUtil.IsRogueDamageType(projectile.DamageType)
                 && target.canGhostHeal && Player.whoAmI == Main.myPlayer && Player.lifeSteal > 0f
                 && Main.rand.NextBool(2))
                 RequestHeal(Player, HealRequestBloodflareRogue);
@@ -2977,8 +3010,8 @@ namespace CalamityRebirth.Players
             godSlayerPhantomBudget = Math.Max(0f, godSlayerPhantomBudget - 2.5f);
             if (godSlayerThrowing && Player.statLife >= Player.statLifeMax2)
             {
-                CRUtil.ApplyRogueStats(Player, 0.10f, 10, 0f, 0f, 0f, 0f);
-                CRUtil.AddRogueVelocity(Player, 0.10f);
+                DamageUtil.ApplyRogueStats(Player, 0.10f, 10, 0f, 0f, 0f, 0f);
+                DamageUtil.AddRogueVelocity(Player, 0.10f);
             }
             if (godSlayerSummon)
                 UpdateGodSlayerMechworm();
@@ -4007,6 +4040,28 @@ namespace CalamityRebirth.Players
                 TryActivateTarragonCloak();
                 TryActivateBloodflareSoulBurst();
             }
+            if (CalamityRebirthSystem.OmegaBlueHotKey?.JustPressed == true
+                && omegaBlueSet && omegaBlueCooldown <= 0)
+                ActivateOmegaBlueMadness();
+        }
+        /// <summary>
+        /// 启动深渊疯狂：写入完整冷却、播放僵尸音效并爆发一圈高速净化粉。
+        /// 冷却只在完整穿着套装时递减，前 300 帧由头盔置位疯狂标记。
+        /// </summary>
+        private void ActivateOmegaBlueMadness()
+        {
+            omegaBlueCooldown = OmegaBlueHelmet.MadnessCooldownFrames;
+            SoundEngine.PlaySound(SoundID.Zombie104, Player.position);
+            for (int i = 0; i < 66; i++)
+            {
+                int dustIndex = Dust.NewDust(Player.position, Player.width, Player.height
+                    , DustID.PurificationPowder, 0f, 0f, 100, Color.Transparent, 2.6f);
+                Dust dust = Main.dust[dustIndex];
+                dust.noGravity = true;
+                dust.noLight = true;
+                dust.fadeIn = 1f;
+                dust.velocity *= 6.6f;
+            }
         }
         /// <summary>播放狂怒爆发表现，给玩家自身挂十秒狂怒并请求服务器同步附近敌怪。</summary>
         private void ActivateDemonshadeEnrage()
@@ -4643,7 +4698,7 @@ namespace CalamityRebirth.Players
                 Player.GetAttackSpeed(DamageClass.Ranged) += 0.10f;
             if (silvaThrowing)
             {
-                DamageClass rogue = CRUtil.GetRogueDamageClass();
+                DamageClass rogue = DamageUtil.GetRogueDamageClass();
                 if (silvaCountdown > 0 && hasSilvaEffect)
                     Player.GetDamage(rogue) += 0.40f;
                 if (Player.statLife > Player.statLifeMax2 * 0.5f
@@ -4745,13 +4800,13 @@ namespace CalamityRebirth.Players
                 TrySpawnSilvaHealingOrbs(projectile);
             if (auricSet && silvaThrowing && hit.Crit
                 && Player.statLife > Player.statLifeMax2 * 0.5f
-                && CRUtil.IsRogueDamageType(projectile.DamageType))
+                && DamageUtil.IsRogueDamageType(projectile.DamageType))
             {
                 int bonusDamage = (int)(damageDone * 0.25f);
                 if (bonusDamage > 0)
                 {
                     Player.ApplyDamageToNPC(target, bonusDamage, 0f, 0, false
-                        , CRUtil.GetRogueDamageClass());
+                        , DamageUtil.GetRogueDamageClass());
                 }
             }
         }
@@ -5393,7 +5448,7 @@ namespace CalamityRebirth.Players
                     int buffType = Player.buffType[i];
                     if (buffType > 0 && Player.buffTime[i] > 0 && Main.debuff[buffType]
                         && !IsTarragonPseudoDebuff(buffType))
-                        CRUtil.ApplyRogueStats(Player, 0.10f, 0, 0f, 0f, 0f, 0f);
+                        DamageUtil.ApplyRogueStats(Player, 0.10f, 0, 0f, 0f, 0f, 0f);
                 }
             }
         }
@@ -5479,7 +5534,7 @@ namespace CalamityRebirth.Players
                 }
             }
             if (tarraThrowing && hit.Crit && tarraThrowingCritTimer <= 0
-                && tarraThrowingCrits < 25 && CRUtil.IsRogueDamageType(projectile.DamageType))
+                && tarraThrowingCrits < 25 && DamageUtil.IsRogueDamageType(projectile.DamageType))
                 tarraThrowingCrits++;
         }
         /// <summary>判断 buff 是否为肾上腺素、怒气或其他战斗伪减益。</summary>
@@ -5531,5 +5586,468 @@ namespace CalamityRebirth.Players
 			if (seraphTracers && Player.whoAmI == Main.myPlayer && info.Damage > 200)
 				Player.immuneTime += 30;
 		}
+        /// <summary>本帧是否穿着完整克希洛克 1.2 套装。</summary>
+        public bool xerocSet;
+        /// <summary>清空克希洛克套装的逐帧穿戴标记。</summary>
+        private void ResetXerocEffects()
+        {
+            xerocSet = false;
+        }
+        /// <summary>
+        /// 结算 1.2 克希洛克的四段低血成长。
+        /// 每个生命区间只执行最高档分支，低血 Wrath/Rage 与受伤怒气分别独立结算。
+        /// </summary>
+        private void ApplyXerocEffects()
+        {
+            if (!xerocSet || Player.statLifeMax2 <= 0)
+                return;
+            float lifeRatio = Player.statLife / (float)Player.statLifeMax2;
+            if (lifeRatio <= 0.80f && lifeRatio > 0.60f)
+                ApplyXerocOffenseTier(0.05f, 5, 0.05f, 0.05f, 0.95f);
+            else if (lifeRatio <= 0.60f && lifeRatio > 0.40f)
+                ApplyXerocOffenseTier(0.10f, 10, 0.10f, 0.10f, 0.90f);
+            else if (lifeRatio <= 0.40f && lifeRatio > 0.20f)
+                ApplyXerocOffenseTier(0.20f, 20, 0.20f, 0.20f, 0.80f);
+            else if (lifeRatio <= 0.20f)
+            {
+                ApplyXerocOffenseTier(-0.05f, -5, -0.05f, 0.25f, 0.60f);
+                Player.endurance += 0.30f;
+            }
+            if (lifeRatio <= 0.50f)
+            {
+                Player.AddBuff(Terraria.ID.BuffID.Wrath, 2);
+                Player.AddBuff(Terraria.ID.BuffID.Rage, 2);
+            }
+        }
+        /// <summary>按指定档位提高四职业伤害/暴击、召唤伤害、近战攻速并修改耗魔。</summary>
+        private void ApplyXerocOffenseTier(float damage, int crit, float summonDamage
+            , float meleeSpeed, float manaMultiplier)
+        {
+            Player.manaCost *= manaMultiplier;
+            Player.GetDamage(DamageClass.Melee) += damage;
+            Player.GetCritChance(DamageClass.Melee) += crit;
+            Player.GetDamage(DamageClass.Ranged) += damage;
+            Player.GetCritChance(DamageClass.Ranged) += crit;
+            Player.GetDamage(DamageClass.Magic) += damage;
+            Player.GetCritChance(DamageClass.Magic) += crit;
+            Player.GetDamage(DamageClass.Summon) += summonDamage;
+            DamageUtil.ApplyRogueOffense(Player, damage, crit, 0f);
+            Player.GetAttackSpeed(DamageClass.Melee) += meleeSpeed;
+        }
+        /// <summary>
+        /// 克希洛克 1.2 的五职业弹幕命中链：
+        /// 魔法生成追踪法球与治疗球，近战和远程生成固定 60 伤害特效，
+        /// 盗贼生成同伤害星光，召唤生成半伤害宇宙泡。
+        /// </summary>
+        private void ApplyXerocProjectileHit(Projectile projectile, NPC target)
+        {
+            if (!xerocSet || projectile.owner != Player.whoAmI
+                || Player.whoAmI != Main.myPlayer || !projectile.friendly
+                || projectile.hostile || projectile.damage <= 0)
+                return;
+            if (projectile.CountsAsClass(DamageClass.Magic))
+            {
+                int targetIndex = FindXerocTarget(projectile, 800f);
+                if (targetIndex < 0)
+                    return;
+                int orbDamage = projectile.damage / 2;
+                SpawnXerocHomingProjectile(projectile, ModContent.ProjectileType<XerocOrb>()
+                    , orbDamage, targetIndex, 30f);
+                if (!target.canGhostHeal)
+                    return;
+                float healMultiplier = 0.02f - projectile.numHits * 0.01f;
+                int heal = (int)(projectile.damage * healMultiplier);
+                if (healMultiplier <= 0f || heal <= 0 || Player.lifeSteal <= 0f)
+                    return;
+                Player.lifeSteal -= heal;
+                int healTarget = FindMostHurtFriendlyPlayer(projectile.Center, 1200f);
+                if (healTarget < 0)
+                    healTarget = projectile.owner;
+                Projectile.NewProjectile(projectile.GetSource_FromThis(), projectile.Center
+                    , Vector2.Zero, ModContent.ProjectileType<XerocHealOrb>(), 0, 0f
+                    , projectile.owner, healTarget, heal);
+                return;
+            }
+            if (projectile.CountsAsClass(DamageClass.Melee))
+            {
+                Projectile.NewProjectile(projectile.GetSource_FromThis(), projectile.Center
+                    , Vector2.Zero, ModContent.ProjectileType<XerocBlast>(), 60, 0f
+                    , projectile.owner);
+                return;
+            }
+            if (projectile.CountsAsClass(DamageClass.Ranged))
+            {
+                Projectile.NewProjectile(projectile.GetSource_FromThis(), projectile.Center
+                    , Vector2.Zero, ModContent.ProjectileType<XerocFire>(), 60, 0f
+                    , projectile.owner);
+                return;
+            }
+            if (DamageUtil.IsRogueDamageType(projectile.DamageType))
+            {
+                int targetIndex = FindXerocTarget(projectile, 800f);
+                if (targetIndex < 0)
+                    return;
+                SpawnXerocHomingProjectile(projectile, ModContent.ProjectileType<XerocStar>()
+                    , projectile.damage, targetIndex, Main.rand.NextFloat(15f, 30f));
+                return;
+            }
+            if (!projectile.minion && !projectile.sentry
+                && !projectile.CountsAsClass(DamageClass.Summon))
+                return;
+            int bubbleTarget = FindXerocTarget(projectile, 800f);
+            if (bubbleTarget < 0)
+                return;
+            SpawnXerocHomingProjectile(projectile, ModContent.ProjectileType<XerocBubble>()
+                , projectile.damage / 2, bubbleTarget, 15f);
+        }
+        /// <summary>以随机方向生成克希洛克追踪弹幕，并把目标索引写入 ai[0]。</summary>
+        private static void SpawnXerocHomingProjectile(Projectile sourceProjectile, int type
+            , int damage, int targetIndex, float speed)
+        {
+            Vector2 direction = Main.rand.NextVector2Circular(100f, 100f);
+            if (direction == Vector2.Zero)
+                direction = Vector2.UnitX;
+            direction = direction.SafeNormalize(Vector2.UnitX) * speed;
+            Projectile.NewProjectile(sourceProjectile.GetSource_FromThis()
+                , sourceProjectile.Center, direction, type, damage, 0f
+                , sourceProjectile.owner, targetIndex, 0f);
+        }
+        /// <summary>按 1.2 规则优先选择五十像素外且有视线的敌人，否则接受较近敌人。</summary>
+        private static int FindXerocTarget(Projectile projectile, float range)
+        {
+            int visibleTarget = -1;
+            int closeTarget = -1;
+            float visibleDistance = range;
+            float closeDistance = range;
+            foreach (NPC npc in Main.ActiveNPCs)
+            {
+                if (!npc.CanBeChasedBy(projectile))
+                    continue;
+                float distance = Vector2.Distance(projectile.Center, npc.Center);
+                if (distance >= range)
+                    continue;
+                bool visible = Collision.CanHit(projectile.position, 1, 1
+                    , npc.position, npc.width, npc.height);
+                if (visible && distance > 50f && distance < visibleDistance)
+                {
+                    visibleDistance = distance;
+                    visibleTarget = npc.whoAmI;
+                }
+                else if (!visible && closeTarget < 0 && distance < closeDistance)
+                {
+                    closeDistance = distance;
+                    closeTarget = npc.whoAmI;
+                }
+            }
+            return visibleTarget >= 0 ? visibleTarget : closeTarget;
+        }
+        /// <summary>寻找一千二百像素内生命缺口最大的活跃队友。</summary>
+        private static int FindMostHurtFriendlyPlayer(Vector2 center, float range)
+        {
+            int bestIndex = -1;
+            int bestMissingLife = 0;
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player player = Main.player[i];
+                if (!player.active || player.dead || Vector2.Distance(center, player.Center) >= range)
+                    continue;
+                int missingLife = player.statLifeMax2 - player.statLife;
+                if (missingLife <= bestMissingLife)
+                    continue;
+                bestMissingLife = missingLife;
+                bestIndex = i;
+            }
+            return bestIndex;
+        }
+        /// <summary>本帧是否穿着掠夺者遗产战士套。</summary>
+        public bool reaverMeleeSet;
+        /// <summary>本帧是否穿着掠夺者遗产法师套。</summary>
+        public bool reaverMageSet;
+        /// <summary>本帧是否穿着掠夺者遗产射手套。</summary>
+        public bool reaverRangedSet;
+        /// <summary>本帧是否穿着掠夺者遗产召唤套。</summary>
+        public bool reaverSummonSet;
+        /// <summary>本帧是否穿着掠夺者遗产盗贼套。</summary>
+        public bool reaverRogueSet;
+        /// <summary>下一次远程射击是否已经蓄满三枚追踪火箭。</summary>
+        public bool reaverRocketReady;
+        /// <summary>近战弹幕爆炸剩余冷却帧数。</summary>
+        private int reaverMeleeBlastCooldown;
+        /// <summary>法师孢子爆发剩余冷却帧数。</summary>
+        private int reaverMageBurstCooldown;
+        /// <summary>清空五套遗产套装的本帧穿戴标记，保留跨帧冷却与火箭蓄能。</summary>
+        private void ResetReaverEffects()
+        {
+            reaverMeleeSet = false;
+            reaverMageSet = false;
+            reaverRangedSet = false;
+            reaverSummonSet = false;
+            reaverRogueSet = false;
+        }
+        /// <summary>死亡时清空火箭蓄能和两套套装攻击冷却。</summary>
+        private void ResetReaverStateOnDeath()
+        {
+            reaverRocketReady = false;
+            reaverMeleeBlastCooldown = 0;
+            reaverMageBurstCooldown = 0;
+        }
+        /// <summary>
+        /// 结算遗产套装的常驻面板、盗贼潜行上限、鞭子强化、火箭蓄能与召唤宝珠。
+        /// 宝珠生成和增益刷新只由本地拥有者执行，其他客户端通过弹幕同步观察。
+        /// </summary>
+        private void ApplyReaverEffects()
+        {
+            if (reaverMeleeBlastCooldown > 0)
+                reaverMeleeBlastCooldown--;
+            if (reaverMageBurstCooldown > 0)
+                reaverMageBurstCooldown--;
+            if (reaverMeleeSet)
+            {
+                Player.GetDamage(DamageClass.Melee) += 0.05f;
+                Player.GetCritChance(DamageClass.Melee) += 5f;
+                Player.GetAttackSpeed(DamageClass.Melee) += 0.30f;
+                Player.moveSpeed += 0.20f;
+                Player.thorns += 0.33f;
+            }
+            if (reaverMageSet)
+            {
+                Player.GetDamage(DamageClass.Magic) += 0.10f;
+                Player.GetCritChance(DamageClass.Magic) += 10f;
+            }
+            if (reaverRangedSet)
+            {
+                if (Player.miscCounter % 150 == 0)
+                    reaverRocketReady = true;
+            }
+            else
+                reaverRocketReady = false;
+            if (reaverRogueSet)
+                DamageUtil.ApplyRogueStats(Player, 0f, 0, 0f, 1.15f, 0f, 0f);
+            if (!reaverSummonSet)
+                return;
+            Player.GetAttackSpeed(DamageClass.SummonMeleeSpeed) += 0.60f;
+            Player.whipRangeMultiplier += 0.50f;
+            if (Player.whoAmI != Main.myPlayer)
+                return;
+            if (!Player.HasBuff(ModContent.BuffType<ReaverSummonSetBuff>()))
+                Player.AddBuff(ModContent.BuffType<ReaverSummonSetBuff>(), 3600, true);
+            int orbType = ModContent.ProjectileType<ReaverOrb>();
+            if (Player.ownedProjectileCounts[orbType] >= 1)
+                return;
+            int damage = (int)Player.GetTotalDamage(DamageClass.Summon).ApplyTo(80f);
+            Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero
+                , orbType, damage, 2f, Player.whoAmI);
+        }
+        /// <summary>
+        /// 遗产套装的弹幕命中分支：战士生成 40% 上限三十的近战爆炸，
+        /// 法师刷新三秒法术增益并以 90 帧冷却释放十六枚孢子。
+        /// </summary>
+        private void ApplyReaverProjectileHit(Projectile projectile, NPC target)
+        {
+            if (projectile.owner != Player.whoAmI || Player.whoAmI != Main.myPlayer
+                || !projectile.friendly || projectile.hostile || projectile.damage <= 0)
+                return;
+            if (reaverMeleeSet && reaverMeleeBlastCooldown <= 0
+                && projectile.CountsAsClass(DamageClass.Melee))
+            {
+                int blastDamage = Math.Min((int)(projectile.damage * 0.40f), 30);
+                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode, projectile.Center);
+                Projectile.NewProjectile(projectile.GetSource_FromThis(), projectile.Center
+                    , Vector2.Zero, ModContent.ProjectileType<ReaverBlast>(), blastDamage
+                    , 0.15f, Player.whoAmI);
+                reaverMeleeBlastCooldown = 10;
+            }
+            if (!reaverMageSet || !projectile.CountsAsClass(DamageClass.Magic))
+                return;
+            Player.AddBuff(ModContent.BuffType<ReaverMagePower>(), 180);
+            if (reaverMageBurstCooldown > 0)
+                return;
+            int[] sporeTypes =
+            [
+                ModContent.ProjectileType<ReaverMageSpore>(),
+                ModContent.ProjectileType<ReaverMageSpore2>(),
+                ModContent.ProjectileType<ReaverMageSpore3>()
+            ];
+            int sporeDamage = CalculateReaverSoftCap(15f + projectile.damage * 0.15f, 30);
+            float angleStep = MathHelper.TwoPi / 16f;
+            float angleOffset = Main.rand.NextFloat(-MathHelper.Pi / 8f, MathHelper.Pi / 8f);
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * angleStep + angleOffset;
+                Vector2 velocity = angle.ToRotationVector2() * Main.rand.NextFloat(2f, 4f);
+                int type = sporeTypes[Main.rand.Next(sporeTypes.Length)];
+                Projectile.NewProjectile(Player.GetSource_FromThis(), target.Center, velocity
+                    , type, sporeDamage, projectile.knockBack, Player.whoAmI);
+            }
+            target.AddBuff(Terraria.ID.BuffID.Poisoned, 120);
+            reaverMageBurstCooldown = 90;
+        }
+        /// <summary>
+        /// PvP 使用与 NPC 相同的掠夺者爆炸和孢子爆发入口。
+        /// 所有生成仍在弹幕所属玩家的本地客户端执行，避免服务端重复生成。
+        /// </summary>
+        internal void ApplyReaverPvPProjectileHit(Projectile projectile, Player target)
+        {
+            if (projectile.owner != Player.whoAmI || Player.whoAmI != Main.myPlayer
+                || !projectile.friendly || projectile.damage <= 0)
+                return;
+            if (reaverMeleeSet && reaverMeleeBlastCooldown <= 0
+                && projectile.CountsAsClass(DamageClass.Melee))
+            {
+                int blastDamage = Math.Min((int)(projectile.damage * 0.40f), 30);
+                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode, projectile.Center);
+                Projectile.NewProjectile(projectile.GetSource_FromThis(), projectile.Center
+                    , Vector2.Zero, ModContent.ProjectileType<ReaverBlast>(), blastDamage
+                    , 0.15f, Player.whoAmI);
+                reaverMeleeBlastCooldown = 10;
+            }
+            if (!reaverMageSet || !projectile.CountsAsClass(DamageClass.Magic))
+                return;
+            Player.AddBuff(ModContent.BuffType<ReaverMagePower>(), 180);
+            if (reaverMageBurstCooldown > 0)
+                return;
+            int[] sporeTypes =
+            [
+                ModContent.ProjectileType<ReaverMageSpore>(),
+                ModContent.ProjectileType<ReaverMageSpore2>(),
+                ModContent.ProjectileType<ReaverMageSpore3>()
+            ];
+            int sporeDamage = CalculateReaverSoftCap(15f + projectile.damage * 0.15f, 30);
+            float angleStep = MathHelper.TwoPi / 16f;
+            float angleOffset = Main.rand.NextFloat(-MathHelper.Pi / 8f, MathHelper.Pi / 8f);
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * angleStep + angleOffset;
+                Vector2 velocity = angle.ToRotationVector2() * Main.rand.NextFloat(2f, 4f);
+                int type = sporeTypes[Main.rand.Next(sporeTypes.Length)];
+                Projectile.NewProjectile(Player.GetSource_FromThis(), target.Center, velocity
+                    , type, sporeDamage, projectile.knockBack, Player.whoAmI);
+            }
+            target.AddBuff(Terraria.ID.BuffID.Poisoned, 120);
+            reaverMageBurstCooldown = 90;
+        }
+        /// <summary>
+        /// 灾厄式软上限：低于阈值时原样返回，高于阈值时按平方根压缩超出倍率。
+        /// </summary>
+        private static int CalculateReaverSoftCap(float input, int cap)
+        {
+            if (input < cap)
+                return (int)input;
+            double cappedRatio = Math.Pow(input / cap, 0.5D) / 1.25D + 0.2D;
+            return (int)(cap * cappedRatio);
+        }
+        /// <summary>蓝色欧米茄套装维持的触手数量上限。</summary>
+        private const int OmegaBlueTentacleCount = 6;
+        /// <summary>本帧是否穿着完整蓝色欧米茄套装。</summary>
+        public bool omegaBlueSet;
+        /// <summary>本帧是否装备蓝色欧米茄胸甲。</summary>
+        public bool omegaBlueChestplate;
+        /// <summary>本帧是否处于深渊疯狂窗口。</summary>
+        public bool omegaBlueMadness;
+        /// <summary>深渊疯狂剩余冷却帧数；只在完整穿着套装期间递减。</summary>
+        public int omegaBlueCooldown;
+        /// <summary>清空蓝色欧米茄套装的逐帧穿戴标记，保留跨帧冷却计数。</summary>
+        private void ResetOmegaBlueEffects()
+        {
+            omegaBlueSet = false;
+            omegaBlueChestplate = false;
+            omegaBlueMadness = false;
+        }
+        /// <summary>死亡时清空深渊疯狂冷却，避免复活后继续沿用上一轮技能计时。</summary>
+        private void ResetOmegaBlueStateOnDeath()
+        {
+            omegaBlueCooldown = 0;
+            omegaBlueMadness = false;
+        }
+        /// <summary>
+        /// 维持六条环绕触手并结算套装增伤。
+        /// 触手只在主人客户端补生成，避免其他端为同一玩家重复创建；
+        /// 10% 通用伤害与 10 点通用暴击在深渊疯狂期间翻倍。
+        /// </summary>
+        private void ApplyOmegaBlueEffects()
+        {
+            if (!omegaBlueSet)
+                return;
+            SpawnMissingOmegaBlueTentacles();
+            float damageBonus = 0.10f;
+            int critBonus = 10;
+            if (omegaBlueMadness)
+            {
+                damageBonus *= 2f;
+                critBonus *= 2;
+            }
+            Player.GetDamage(DamageClass.Generic) += damageBonus;
+            Player.GetCritChance(DamageClass.Generic) += critBonus;
+        }
+        /// <summary>
+        /// 按触手序号补生成缺失的个体。
+        /// 基础伤害为通用伤害加成后的 1500，击退 8，序号写入 ai[1] 用于决定环绕角度。
+        /// </summary>
+        private void SpawnMissingOmegaBlueTentacles()
+        {
+            int tentacleType = ModContent.ProjectileType<OmegaBlueTentacle>();
+            if (Player.whoAmI != Main.myPlayer
+                || Player.ownedProjectileCounts[tentacleType] >= OmegaBlueTentacleCount)
+                return;
+            bool[] present = new bool[OmegaBlueTentacleCount];
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile projectile = Main.projectile[i];
+                if (!projectile.active || projectile.type != tentacleType
+                    || projectile.owner != Main.myPlayer || projectile.ai[1] < 0f
+                    || projectile.ai[1] >= OmegaBlueTentacleCount)
+                    continue;
+                present[(int)projectile.ai[1]] = true;
+            }
+            int damage = (int)Player.GetDamage(DamageClass.Generic).ApplyTo(1500);
+            for (int i = 0; i < OmegaBlueTentacleCount; i++)
+            {
+                if (present[i])
+                    continue;
+                Vector2 velocity = new(Main.rand.Next(-13, 14), Main.rand.Next(-13, 14));
+                velocity *= 0.25f;
+                Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, velocity
+                    , tentacleType, damage, 8f, Main.myPlayer, Main.rand.Next(120), i);
+            }
+        }
+        /// <summary>
+        /// 蓝色欧米茄胸甲的禁再生：把正的再生值、再生计时与再生累计全部归零。
+        /// 同时挂在正常再生与负面再生两个钩子，确保无论走哪条结算路径都不产生正面回复。
+        /// </summary>
+        private void OmegaBlueNoLifeRegen()
+        {
+            if (!omegaBlueChestplate)
+                return;
+            if (Player.lifeRegen > 0)
+                Player.lifeRegen = 0;
+            Player.lifeRegenTime = 0;
+            if (Player.lifeRegenCount > 0)
+                Player.lifeRegenCount = 0;
+        }
+        /// <summary>蓝色欧米茄胸甲让任意直接攻击与友方弹幕施加 240 帧深海重压。</summary>
+        private void ApplyOmegaBlueHitDebuffs(NPC target)
+        {
+            if (!omegaBlueChestplate)
+                return;
+            CalamityCompatUtil.TryAddBuff(target, "CalamityMod", "HadopelagicPressure"
+                , OmegaBlueChestplate.CrushDuration);
+            CalamityCompatUtil.TryAddBuff(target, "CalamityModClassicPreTrailer", "CrushDepth"
+                , OmegaBlueChestplate.CrushDuration);
+            CalamityCompatUtil.TryAddBuff(target, "CalRD", "CrushDepth"
+                , OmegaBlueChestplate.CrushDuration);
+        }
+        /// <summary>PvP 路径按攻击者实际穿着的胸甲施加同一组按版本分发的减益。</summary>
+        public static void TryApplyOmegaBlueHitDebuffsOnPvP(Player attacker, Player target)
+        {
+            if (attacker is null || target is null || !attacker.active || !target.active
+                || !attacker.GetModPlayer<CalamityRebirthPlayer>().omegaBlueChestplate)
+                return;
+            CalamityCompatUtil.TryAddBuff(target, "CalamityMod", "HadopelagicPressure"
+                , OmegaBlueChestplate.CrushDuration);
+            CalamityCompatUtil.TryAddBuff(target, "CalamityModClassicPreTrailer", "CrushDepth"
+                , OmegaBlueChestplate.CrushDuration);
+            CalamityCompatUtil.TryAddBuff(target, "CalRD", "CrushDepth"
+                , OmegaBlueChestplate.CrushDuration);
+        }
     }
 }

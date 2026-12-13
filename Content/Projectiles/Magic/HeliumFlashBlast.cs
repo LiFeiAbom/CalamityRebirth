@@ -82,7 +82,7 @@ namespace CalamityRebirth.Content.Projectiles.Magic
         /// <summary>Uses the shared circular-versus-rectangle collision helper.</summary>
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            return CRUtil.CircularHitboxCollision(Projectile.Center, ExplosionRadius, targetHitbox);
+            return ProjUtil.CircularHitboxCollision(Projectile.Center, ExplosionRadius, targetHitbox);
         }
     }
 }

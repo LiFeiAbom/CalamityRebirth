@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
@@ -24,7 +25,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			Projectile.penetrate = NPC.downedMoonlord ? -1 : 3;
 			Projectile.timeLeft = 1200;
 			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = ElementalMinionUtil.GetHitCooldown();
+			Projectile.localNPCHitCooldown = ProjUtil.GetMinionHitCooldown();
 		}
 		/// <summary>扩展为竖直长碰撞体，在前三十帧保留伤害，随后进入淡出尾段。</summary>
 		public override void AI()

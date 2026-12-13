@@ -51,7 +51,7 @@ namespace CalamityRebirth
 			CalamityCompatUtil.ClearAstralBindings();
 			CalamityRebirthPlayer.ResetSilvaStaticCache();
 			CalamityRebirthPlayer.ResetTarragonStaticCache();
-			CRUtil.UnloadRogueBindings();
+			DamageUtil.Unload();
 		}
 		/// <summary>
 		/// 处理天界洋葱永久解锁状态的多人同步。

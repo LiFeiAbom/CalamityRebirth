@@ -1,6 +1,7 @@
 using CalamityRebirth.Players;
 using CalamityRebirth.Content.Rarities;
 using CalamityRebirth.Content.Projectiles.Magic;
+using CalamityRebirth.Content.Projectiles.Ranged;
 using CalamityRebirth.Content.Projectiles.Typeless;
 using CalamityRebirth.Content.Items.Accessories.Combat;
 using CalamityRebirth.Content.Items.Accessories.Combat.Melee;
@@ -108,6 +109,15 @@ namespace CalamityRebirth.Content.Items
                     , ModContent.ProjectileType<GhostlyBolt>()
                     , (int)(damage * (modPlayer.auricSet ? 4.2f : 2.6f))
                     , 1f, player.whoAmI);
+            if (modPlayer.reaverRangedSet && modPlayer.reaverRocketReady
+                && item.CountsAsClass(DamageClass.Ranged) && !item.channel
+                && player.whoAmI == Main.myPlayer)
+            {
+                modPlayer.reaverRocketReady = false;
+                Projectile.NewProjectile(source, position, velocity * 0.001f
+                    , ModContent.ProjectileType<ReaverRocketLauncher>(), damage, 2f
+                    , player.whoAmI);
+            }
             return true;
         }
         /// <summary>
@@ -491,6 +501,7 @@ namespace CalamityRebirth.Content.Items
             CalamityRebirthPlayer.TryApplyMeleeHitDebuffsOnPvP(player, target, item.DamageType);
             CalamityRebirthPlayer.TryApplyPotionHitDebuffsOnPvP(player, target);
             CalamityRebirthPlayer.TryApplyDemonshadeBurnOnPvP(player, target);
+            CalamityRebirthPlayer.TryApplyOmegaBlueHitDebuffsOnPvP(player, target);
         }
         /// <summary>PvP 真近战命中复用始源林海近战 25% 五倍伤害判定。</summary>
         public override void ModifyHitPvp(Item item, Player player, Player target

@@ -3,6 +3,7 @@ using CalamityRebirth.Content.Items.Accessories.Combat.Melee;
 using CalamityRebirth.Content.Items.Accessories.Combat.Ranged;
 using CalamityRebirth.Content.Items.Accessories.Combat.Rogue;
 using CalamityRebirth.Content.Projectiles.Rogue;
+using CalamityRebirth.Content.Projectiles.Ranged;
 using CalamityRebirth.Content.Projectiles.Typeless;
 using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
@@ -31,6 +32,7 @@ namespace CalamityRebirth.Content.Projectiles
         {
             TryElementalQuiverSplit(projectile);
             TryNanotechBlade(projectile);
+            TryReaverRogueShard(projectile);
         }
         /// <summary>远程弹幕消失时，龙蒿射手套有 12% 概率分裂出 2～3 枚生命能量。</summary>
         public override void OnKill(Projectile projectile, int timeLeft)
@@ -87,14 +89,14 @@ namespace CalamityRebirth.Content.Projectiles
             if (projectile.owner < 0 || projectile.owner >= Main.maxPlayers
                 || projectile.owner != Main.myPlayer || !projectile.friendly || projectile.hostile
                 || projectile.npcProj || projectile.trap || projectile.damage <= 0
-                || !CRUtil.IsRogueDamageType(projectile.DamageType)
+                || !DamageUtil.IsRogueDamageType(projectile.DamageType)
                 || projectile.type == ModContent.ProjectileType<NanotechBlade>())
                 return;
             Player owner = Main.player[projectile.owner];
             CalamityRebirthPlayer modPlayer = owner.GetModPlayer<CalamityRebirthPlayer>();
             if (!modPlayer.nanotech)
                 return;
-            if (!nanotechArmorPenApplied && CRUtil.IsStealthStrike(owner))
+            if (!nanotechArmorPenApplied && DamageUtil.IsStealthStrike(owner))
             {
                 nanotechArmorPenApplied = true;
                 projectile.ArmorPenetration += 20;
@@ -105,7 +107,31 @@ namespace CalamityRebirth.Content.Projectiles
                 , Vector2.Zero, ModContent.ProjectileType<NanotechBlade>()
                 , (int)(projectile.damage * 0.15f), 0f, projectile.owner);
             if (Main.projectile.IndexInRange(blade))
-                Main.projectile[blade].DamageType = CRUtil.GetRogueDamageClass();
+                Main.projectile[blade].DamageType = DamageUtil.GetRogueDamageClass();
+        }
+        /// <summary>
+        /// 掠夺者盗贼套让每枚盗贼弹幕每 60 帧生成一枚追踪裂片。
+        /// 裂片以当前版本盗贼总伤害结算 60 基础值，再改为通用伤害避免二次职业乘算。
+        /// </summary>
+        private void TryReaverRogueShard(Projectile projectile)
+        {
+            if (projectile.owner < 0 || projectile.owner >= Main.maxPlayers
+                || projectile.owner != Main.myPlayer || !projectile.friendly || projectile.hostile
+                || projectile.npcProj || projectile.trap || projectile.damage <= 0
+                || projectile.numUpdates != 0
+                || projectile.type == ModContent.ProjectileType<ReaverLifeShard>()
+                || !DamageUtil.IsRogueDamageType(projectile.DamageType))
+                return;
+            Player owner = Main.player[projectile.owner];
+            CalamityRebirthPlayer modPlayer = owner.GetModPlayer<CalamityRebirthPlayer>();
+            if (!modPlayer.reaverRogueSet || owner.miscCounter % 60 != 0)
+                return;
+            int damage = DamageUtil.GetRogueDamage(owner, ReaverLifeShard.BaseDamage);
+            int shard = Projectile.NewProjectile(projectile.GetSource_FromThis()
+                , projectile.Center, Vector2.Zero, ModContent.ProjectileType<ReaverLifeShard>()
+                , damage, 0f, projectile.owner);
+            if (Main.projectile.IndexInRange(shard))
+                Main.projectile[shard].DamageType = DamageClass.Generic;
         }
         /// <summary>为刚生成的分裂子箭设置寿命、掉落限制与防递归标记。</summary>
         private static void MarkQuiverSplit(int projectileIndex)
@@ -149,9 +175,12 @@ namespace CalamityRebirth.Content.Projectiles
             if (projectile.hostile || projectile.owner < 0 || projectile.owner >= Main.maxPlayers)
                 return;
             Player attacker = Main.player[projectile.owner];
+            attacker.GetModPlayer<CalamityRebirthPlayer>()
+                .ApplyReaverPvPProjectileHit(projectile, target);
             CalamityRebirthPlayer.TryApplyMeleeHitDebuffsOnPvP(attacker, target, projectile.DamageType);
             CalamityRebirthPlayer.TryApplyPotionHitDebuffsOnPvP(attacker, target);
             CalamityRebirthPlayer.TryApplyDemonshadeBurnOnPvP(attacker, target);
+            CalamityRebirthPlayer.TryApplyOmegaBlueHitDebuffsOnPvP(attacker, target);
         }
         /// <summary>
         /// 烦恼项链使任意友方弹幕命中 NPC 时附加毒液，覆盖射手、法师、召唤和盗贼弹幕。
@@ -174,8 +203,8 @@ namespace CalamityRebirth.Content.Projectiles
             CalamityRebirthPlayer modPlayer = attacker.GetModPlayer<CalamityRebirthPlayer>();
             if (!modPlayer.nanotech || modPlayer.nanotechFlareCooldown > 0
                 || projectile.owner != Main.myPlayer || projectile.numHits >= 3
-                || !CRUtil.IsRogueDamageType(projectile.DamageType)
-                || !CRUtil.IsStealthStrike(attacker)
+                || !DamageUtil.IsRogueDamageType(projectile.DamageType)
+                || !DamageUtil.IsStealthStrike(attacker)
                 || !ModContent.TryFind<ModProjectile>("CalamityMod", "NanoFlare", out ModProjectile nanoFlare))
                 return;
             for (int i = 0; i < 6; i++)

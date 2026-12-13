@@ -90,7 +90,7 @@ namespace CalamityRebirth.Content.Projectiles.Magic
         /// <summary>Draws the cached trail and current projectile through the shared projectile helper.</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
             return false;
         }
     }

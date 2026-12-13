@@ -51,7 +51,7 @@ namespace CalamityRebirth.Content.Items.Weapons.Melee
             int projectileType = ModContent.ProjectileType<GalaxyBlast>();
             for (int i = 0; i < 4; i++)
             {
-                Vector2 spawn = CRUtil.GetFallingProjectileSpawn(player, i);
+                Vector2 spawn = ProjUtil.GetFallingProjectileSpawn(player, i);
                 Vector2 direction = Main.MouseWorld - spawn;
                 if (direction.Y < 0f)
                     direction.Y *= -1f;

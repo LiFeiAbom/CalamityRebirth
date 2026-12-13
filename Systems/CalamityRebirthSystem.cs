@@ -1,3 +1,4 @@
+using CalamityRebirth.Content.Items.Weapons.Melee;
 using CalamityRebirth.Content.Items.Weapons.Ranged;
 using CalamityRebirth.Content.Particles;
 using System.Collections.Generic;
@@ -5,6 +6,7 @@ using Terraria;
 using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 namespace CalamityRebirth.Systems
 {
     /// <summary>
@@ -21,6 +23,10 @@ namespace CalamityRebirth.Systems
         private const string ElysianDefaultKey = "N";
         /// <summary>龙蒿生命护罩默认快捷键。</summary>
         private const string TarragonDefaultKey = "Y";
+        /// <summary>蓝色欧米茄深渊疯狂默认快捷键。</summary>
+        private const string OmegaBlueDefaultKey = "Y";
+        /// <summary>当前世界是否已经处理过原生村正宝箱追加。</summary>
+        private bool murasamaChestInjected;
         /// <summary>魔影套装狂暴技能快捷键。</summary>
         public static ModKeybind DemonshadeHotKey { get; private set; }
         /// <summary>弑神者冲刺快捷键。</summary>
@@ -29,6 +35,8 @@ namespace CalamityRebirth.Systems
         public static ModKeybind ElysianHotKey { get; private set; }
         /// <summary>龙蒿生命护罩快捷键。</summary>
         public static ModKeybind TarragonHotKey { get; private set; }
+        /// <summary>蓝色欧米茄深渊疯狂快捷键。</summary>
+        public static ModKeybind OmegaBlueHotKey { get; private set; }
         /// <summary>魔影套装狂暴快捷键的显示文本。</summary>
         public static string DemonshadeKeyDisplay => GetKeyDisplay(DemonshadeHotKey, DemonshadeDefaultKey);
         /// <summary>弑神者冲刺快捷键的显示文本。</summary>
@@ -37,6 +45,8 @@ namespace CalamityRebirth.Systems
         public static string ElysianKeyDisplay => GetKeyDisplay(ElysianHotKey, ElysianDefaultKey);
         /// <summary>龙蒿生命护罩快捷键的显示文本。</summary>
         public static string TarragonKeyDisplay => GetKeyDisplay(TarragonHotKey, TarragonDefaultKey);
+        /// <summary>蓝色欧米茄深渊疯狂快捷键的显示文本。</summary>
+        public static string OmegaBlueKeyDisplay => GetKeyDisplay(OmegaBlueHotKey, OmegaBlueDefaultKey);
         /// <summary>
         /// 注册全部快捷键，并在客户端初始化四套粒子管理器。
         /// 四套粒子只共用一个世界绘制事件和一个逐帧更新入口。
@@ -47,12 +57,14 @@ namespace CalamityRebirth.Systems
             GodslayerDashHotKey = KeybindLoader.RegisterKeybind(Mod, "GodslayerDash", GodslayerDefaultKey);
             ElysianHotKey = KeybindLoader.RegisterKeybind(Mod, "Elysian", ElysianDefaultKey);
             TarragonHotKey = KeybindLoader.RegisterKeybind(Mod, "Tarragon", TarragonDefaultKey);
+            OmegaBlueHotKey = KeybindLoader.RegisterKeybind(Mod, "OmegaBlue", OmegaBlueDefaultKey);
             if (Main.dedServ)
                 return;
             ShieldSlamParticles.Load();
             GodSlayerDashParticles.Load();
             AtaraxiaParticles.Load();
             DemonshadeBurnSparks.Load();
+            MurasamaParticles.Load();
             On_Main.DrawInfernoRings += DrawParticles;
         }
         /// <summary>释放快捷键、粒子贴图和唯一的世界绘制订阅。</summary>
@@ -62,30 +74,51 @@ namespace CalamityRebirth.Systems
             GodslayerDashHotKey = null;
             ElysianHotKey = null;
             TarragonHotKey = null;
+            OmegaBlueHotKey = null;
             if (!Main.dedServ)
                 On_Main.DrawInfernoRings -= DrawParticles;
             ShieldSlamParticles.Unload();
             GodSlayerDashParticles.Unload();
             AtaraxiaParticles.Unload();
             DemonshadeBurnSparks.Unload();
+            MurasamaParticles.Unload();
         }
         /// <summary>世界卸载时清空四套粒子列表，避免跨世界残留坐标和实体引用。</summary>
         public override void OnWorldUnload()
         {
+            murasamaChestInjected = false;
             if (Main.dedServ)
                 return;
             ShieldSlamParticles.Clear();
             GodSlayerDashParticles.Clear();
             AtaraxiaParticles.Clear();
             DemonshadeBurnSparks.Clear();
+            MurasamaParticles.Clear();
         }
-        /// <summary>所有模组世界生成结束后扫描一次，覆盖新生成深渊宝箱。</summary>
-        public override void PostWorldGen() => ReplaceChestArcherfish();
+        /// <summary>保存原生村正宝箱的一次性追加状态，防止玩家取走追加物品后重载重复生成。</summary>
+        public override void SaveWorldData(TagCompound tag)
+        {
+            tag["murasamaChestInjected"] = murasamaChestInjected;
+        }
+        /// <summary>读取原生村正宝箱追加状态。</summary>
+        public override void LoadWorldData(TagCompound tag)
+        {
+            murasamaChestInjected = tag.GetBool("murasamaChestInjected");
+        }
+        /// <summary>所有模组世界生成结束后处理新世界宝箱。</summary>
+        public override void PostWorldGen()
+        {
+            ReplaceChestArcherfish();
+            InjectMurasamaIntoChest();
+        }
         /// <summary>旧世界由服务器或单机加载时扫描；多人客户端等待服务器同步宝箱内容。</summary>
         public override void OnWorldLoad()
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
                 ReplaceChestArcherfish();
+                InjectMurasamaIntoChest();
+            }
         }
         /// <summary>使用单次 PostUpdateEverything Hook 推进所有客户端粒子管理器。</summary>
         public override void PostUpdateEverything()
@@ -96,6 +129,7 @@ namespace CalamityRebirth.Systems
             GodSlayerDashParticles.Update();
             AtaraxiaParticles.Update();
             DemonshadeBurnSparks.Update();
+            MurasamaParticles.Update();
         }
         /// <summary>检查物品类型是否为任一已加载灾厄分支的原生射水鱼。</summary>
         internal static bool IsNativeArcherfish(int itemType)
@@ -130,6 +164,71 @@ namespace CalamityRebirth.Systems
                 && mod.TryFind<ModItem>("Archerfish", out ModItem native)
                 && native.Type == itemType;
         }
+        /// <summary>
+        /// 在含有原生鬼妖村正的宝箱空槽追加一把本工程版本，并保持原生村正不变。
+        /// 只处理一次；没有目标时也记录完成，避免玩家移动原生村正后在新箱子重复生成。
+        /// </summary>
+        private void InjectMurasamaIntoChest()
+        {
+            if (murasamaChestInjected || Main.netMode == NetmodeID.MultiplayerClient)
+                return;
+            int nativeType = FindNativeMurasamaType();
+            if (nativeType <= 0)
+                return;
+            int localType = ModContent.ItemType<MurasamaNewEffect>();
+            foreach (Chest chest in Main.chest)
+            {
+                if (chest is null)
+                    continue;
+                bool containsNative = false;
+                bool containsLocal = false;
+                int emptySlot = -1;
+                for (int i = 0; i < chest.item.Length; i++)
+                {
+                    Item item = chest.item[i];
+                    if (item is null || item.IsAir)
+                    {
+                        if (emptySlot < 0)
+                            emptySlot = i;
+                        continue;
+                    }
+                    containsNative |= item.type == nativeType;
+                    containsLocal |= item.type == localType;
+                }
+                if (!containsNative)
+                    continue;
+                if (containsLocal)
+                {
+                    murasamaChestInjected = true;
+                    return;
+                }
+                if (emptySlot < 0)
+                    continue;
+                Item result = chest.item[emptySlot];
+                result.SetDefaults(localType);
+                result.stack = 1;
+                result.Prefix(-1);
+                murasamaChestInjected = true;
+                return;
+            }
+            murasamaChestInjected = true;
+        }
+        /// <summary>按加载分支弱依赖查找原生鬼妖村正。</summary>
+        private static int FindNativeMurasamaType()
+        {
+            return FindNativeMurasamaType("CalamityMod")
+                ?? FindNativeMurasamaType("CalamityModClassicPreTrailer")
+                ?? FindNativeMurasamaType("CalRD")
+                ?? 0;
+        }
+        /// <summary>在指定模组内查找 Murasama，未加载或不存在时返回空。</summary>
+        private static int? FindNativeMurasamaType(string modName)
+        {
+            return ModLoader.TryGetMod(modName, out Mod mod)
+                && mod.TryFind<ModItem>("Murasama", out ModItem native)
+                ? native.Type
+                : null;
+        }
         /// <summary>读取键盘模式下的已绑定按键；没有绑定时返回该功能的默认键。</summary>
         private static string GetKeyDisplay(ModKeybind keybind, string defaultKey)
         {
@@ -146,6 +245,7 @@ namespace CalamityRebirth.Systems
             GodSlayerDashParticles.Draw();
             AtaraxiaParticles.Draw();
             DemonshadeBurnSparks.Draw();
+            MurasamaParticles.Draw();
         }
     }
 }

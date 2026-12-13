@@ -6,7 +6,7 @@ namespace CalamityRebirth.Utilities
     /// 幻灭心元石的跨版本怒气适配器。
     /// 现代版使用原生 shatteredCommunity/RageDamageBoost；CalRD 与 Classic 1.4.2 使用各自的原生怒气字段和界面。
     /// </summary>
-    internal static class ShatteredCommunityRageUtil
+    internal static class SystemUtil
     {
         /// <summary>现代灾厄内部名。</summary>
         private const string ModernModName = "CalamityMod";

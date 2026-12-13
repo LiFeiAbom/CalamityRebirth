@@ -1,5 +1,6 @@
 using CalamityRebirth.Content.Projectiles.Healing;
 using CalamityRebirth.Players;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using System;
 using Terraria;
@@ -33,7 +34,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			Projectile.tileCollide = false;
 			Projectile.timeLeft = 18000;
 			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = ElementalMinionUtil.GetHitCooldown();
+			Projectile.localNPCHitCooldown = ProjUtil.GetMinionHitCooldown();
 		}
 		/// <summary>靠近玩家悬停，并在延迟与冷却结束后生成治疗珠。</summary>
 		public override void AI()
@@ -60,12 +61,12 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 					Main.dust[dustIndex].scale *= 1.15f;
 				}
 			}
-			ElementalMinionUtil.Animate(Projectile, 5, 16);
+			ProjUtil.AnimateProjectile(Projectile, 5, 16);
 			if (Math.Abs(Projectile.velocity.X) > 0.2f)
 				Projectile.spriteDirection = -Projectile.direction;
 			float pulse = Main.rand.Next(90, 111) * 0.01f * Main.essScale;
 			Lighting.AddLight(Projectile.Center, 0.7f * pulse, 0.6f * pulse, 0f);
-			ElementalMinionUtil.Hover(Projectile, player
+			ProjUtil.HoverMinion(Projectile, player
 				, player.Center + new Vector2(-250f, -60f), 7f, 400f);
 			if (Projectile.ai[1] > 0f)
 				Projectile.ai[1] += Main.rand.Next(1, 4);

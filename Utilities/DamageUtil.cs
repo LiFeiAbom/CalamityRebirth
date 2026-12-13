@@ -7,11 +7,11 @@ using Terraria.ModLoader;
 namespace CalamityRebirth.Utilities
 {
     /// <summary>
-    /// 三版本盗贼兼容分部。
+    /// 三版本伤害与盗贼适配工具。
     /// 通过软依赖、Mod.Call 与反射避免在编译期引用任何一个灾厄版本的玩家类型，
     /// 使同一构建可在现代 2.2.2、经典 1.4.2.101 和 CalRD 1.4.5.7 下安全运行。
     /// </summary>
-    internal static partial class CRUtil
+    internal static class DamageUtil
     {
         /// <summary>保证版本探测与反射缓存只建立一次。</summary>
         private static bool initialized;
@@ -149,6 +149,38 @@ namespace CalamityRebirth.Utilities
             {
                 object modPlayer = classic142PlayerGetter.Invoke(player, null);
                 AddFloat(classic142StealthField, modPlayer, stealthBonus);
+            }
+        }
+        /// <summary>
+        /// 只应用盗贼伤害、暴击和弹速，不启用盗贼护甲标记或潜行系统。
+        /// 该入口供套装单件使用，避免只戴头盔时误开启完整盗贼护甲状态。
+        /// </summary>
+        public static void ApplyRogueOffense(Player player, float damageBonus, int critBonus
+            , float velocityBonus)
+        {
+            Initialize();
+            if (modernRogueClass != null)
+            {
+                player.GetDamage(modernRogueClass) += damageBonus;
+                player.GetCritChance(modernRogueClass) += critBonus;
+                AddFloat(modernRogueVelocityField, InvokePlayerGetter(modernPlayerGetter, player)
+                    , velocityBonus);
+                return;
+            }
+            if (classic1457PlayerGetter != null)
+            {
+                object modPlayer = classic1457PlayerGetter.Invoke(player, null);
+                AddFloat(classic1457DamageField, modPlayer, damageBonus);
+                AddInt(classic1457CritField, modPlayer, critBonus);
+                AddFloat(classic1457VelocityField, modPlayer, velocityBonus);
+                return;
+            }
+            if (classic142ThrowingGetter != null)
+            {
+                object throwingPlayer = classic142ThrowingGetter.Invoke(player, null);
+                AddFloat(classic142DamageField, throwingPlayer, damageBonus);
+                AddInt(classic142CritField, throwingPlayer, critBonus);
+                AddFloat(classic142VelocityField, throwingPlayer, velocityBonus);
             }
         }
         /// <summary>
@@ -400,12 +432,12 @@ namespace CalamityRebirth.Utilities
         }
         /// <summary>
         /// 热重载或卸载时清空外部模组引用与反射成员，避免下次加载继续使用失效类型。
-        /// 仅清空可写静态引用字段，不触碰其他分部中的值类型缓存。
+        /// 仅清空本工具的可写静态引用字段，不触碰其他工具类缓存。
         /// </summary>
-        internal static void UnloadRogueBindings()
+        internal static void Unload()
         {
             initialized = false;
-            foreach (FieldInfo field in typeof(CRUtil).GetFields(
+            foreach (FieldInfo field in typeof(DamageUtil).GetFields(
                 BindingFlags.Static | BindingFlags.NonPublic))
             {
                 if (field.IsInitOnly || field.IsLiteral)

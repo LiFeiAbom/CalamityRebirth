@@ -1,4 +1,5 @@
 using CalamityRebirth.Players;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using System;
 using Terraria;
@@ -31,7 +32,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			Projectile.tileCollide = false;
 			Projectile.timeLeft = 18000;
 			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = ElementalMinionUtil.GetHitCooldown();
+			Projectile.localNPCHitCooldown = ProjUtil.GetMinionHitCooldown();
 		}
 		/// <summary>维持沙元素悬停、双段动画、目标追踪和沙之箭攻击。</summary>
 		public override void AI()
@@ -62,7 +63,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 				Projectile.spriteDirection = -Projectile.direction;
 			float pulse = Main.rand.Next(90, 111) * 0.01f * Main.essScale;
 			Lighting.AddLight(Projectile.Center, 0.7f * pulse, 0.6f * pulse, 0f);
-			bool foundTarget = ElementalMinionUtil.TryFindTarget(Projectile, player, 700f, true
+			bool foundTarget = ProjUtil.TryFindMinionTarget(Projectile, player, 700f, true
 				, out Vector2 target, out _);
 			if (foundTarget)
 			{
@@ -92,9 +93,9 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			}
 			else
 			{
-				ElementalMinionUtil.Hover(Projectile, player
+				ProjUtil.HoverMinion(Projectile, player
 					, player.Center + new Vector2(250f, -60f), 6f, 800f);
-				ElementalMinionUtil.Animate(Projectile, 6, 16);
+				ProjUtil.AnimateProjectile(Projectile, 6, 16);
 			}
 			if (Projectile.ai[1] > 0f)
 				Projectile.ai[1] += Main.rand.Next(1, 4);

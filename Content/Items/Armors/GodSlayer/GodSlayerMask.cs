@@ -31,14 +31,14 @@ namespace CalamityRebirth.Content.Items.Armors.GodSlayer
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.godSlayer = true;
             modPlayer.godSlayerThrowing = true;
-            CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.4f, 0f, 0f);
-            CRUtil.AddRogueStealthRatio(player, 1f / 7f);
+            DamageUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.4f, 0f, 0f);
+            DamageUtil.AddRogueStealthRatio(player, 1f / 7f);
             player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay, 100);
         }
         /// <summary>增加盗贼伤害、暴击与移动速度。</summary>
         public override void UpdateEquip(Player player)
         {
-            CRUtil.ApplyRogueStats(player, 0.14f, 14, 0f, 0f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0.14f, 14, 0f, 0f, 0f, 0f);
             player.moveSpeed += 0.18f;
         }
         /// <summary>注册三版本头部配方。</summary>

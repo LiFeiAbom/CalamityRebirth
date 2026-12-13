@@ -1,14 +1,16 @@
+using CalamityRebirth.Players;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.ModLoader;
 namespace CalamityRebirth.Utilities
 {
     /// <summary>
     /// 通用弹幕辅助方法，供环境之刃及后续方舟链弹幕共用。
     /// </summary>
-    internal static partial class CRUtil
+    internal static class ProjUtil
     {
         /// <summary>
         /// Checks whether a circular world-space hitbox intersects a rectangular entity hitbox.
@@ -183,6 +185,150 @@ namespace CalamityRebirth.Utilities
                 spawn.X += Main.rand.Next(-200, 201);
             spawn.Y -= 100f * index;
             return spawn;
+        }
+        /// <summary>
+        /// 按月亮领主、神明吞噬者和犽戎进度缩短元素仆从的本地命中冷却。
+        /// 基础冷却为二十帧，最多可缩短十七帧。
+        /// </summary>
+        public static int GetMinionHitCooldown()
+        {
+            return 20 - (NPC.downedGolemBoss ? 5 : 0) - (NPC.downedMoonlord ? 5 : 0)
+                - (CalamityCompatUtil.IsDevourerOfGodsDowned() ? 4 : 0)
+                - (CalamityCompatUtil.IsYharonDowned() ? 3 : 0);
+        }
+        /// <summary>
+        /// 优先读取玩家右键指定的仆从目标，否则搜索范围内最近的合法敌怪。
+        /// requireLineOfSight 为 true 时只接受无方块阻挡的目标。
+        /// </summary>
+        public static bool TryFindMinionTarget(Projectile projectile, Player player, float range
+            , bool requireLineOfSight, out Vector2 targetCenter, out float targetDistance)
+        {
+            targetCenter = Vector2.Zero;
+            targetDistance = range;
+            if (player.HasMinionAttackTargetNPC)
+            {
+                NPC selected = Main.npc[player.MinionAttackTargetNPC];
+                if (selected.CanBeChasedBy(projectile)
+                    && (!requireLineOfSight || Collision.CanHitLine(projectile.position
+                        , projectile.width, projectile.height, selected.position
+                        , selected.width, selected.height)))
+                {
+                    float distance = Vector2.Distance(selected.Center, projectile.Center);
+                    if (distance < range)
+                    {
+                        targetCenter = selected.Center;
+                        targetDistance = distance;
+                        return true;
+                    }
+                }
+            }
+            bool found = false;
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC npc = Main.npc[i];
+                if (!npc.CanBeChasedBy(projectile))
+                    continue;
+                if (requireLineOfSight && !Collision.CanHitLine(projectile.position
+                    , projectile.width, projectile.height, npc.position, npc.width, npc.height))
+                    continue;
+                float distance = Vector2.Distance(npc.Center, projectile.Center);
+                if (distance >= targetDistance)
+                    continue;
+                targetDistance = distance;
+                targetCenter = npc.Center;
+                found = true;
+            }
+            return found;
+        }
+        /// <summary>用四十比一的平滑权重把仆从速度推向指定悬浮位置。</summary>
+        public static void HoverMinion(Projectile projectile, Player player, Vector2 destination
+            , float baseSpeed, float recallDistance)
+        {
+            Vector2 offset = destination - projectile.Center;
+            float distance = offset.Length();
+            if (distance > 2000f)
+            {
+                projectile.Center = player.Center;
+                projectile.netUpdate = true;
+                return;
+            }
+            float speed = baseSpeed;
+            if (distance > recallDistance)
+                speed = MathHelper.Max(speed, 12f);
+            if (distance < 70f)
+            {
+                if (projectile.velocity == Vector2.Zero)
+                    projectile.velocity = new Vector2(-0.18f, -0.08f);
+                return;
+            }
+            offset.Normalize();
+            offset *= speed;
+            projectile.velocity = (projectile.velocity * 40f + offset) / 41f;
+        }
+        /// <summary>按固定节拍循环播放指定数量的弹幕动画帧。</summary>
+        public static void AnimateProjectile(Projectile projectile, int frameCount
+            , int ticksPerFrame)
+        {
+            projectile.frameCounter++;
+            if (projectile.frameCounter > ticksPerFrame)
+            {
+                projectile.frame++;
+                projectile.frameCounter = 0;
+            }
+            if (projectile.frame >= frameCount)
+                projectile.frame = 0;
+        }
+        /// <summary>
+        /// 更新机械蠕虫身体或尾节的父节点跟随、旋转、缩放、碰撞尺寸和逐渐显形。
+        /// 玩家失效、死亡或仆从栏低于初始值时立即停止对应弹幕。
+        /// </summary>
+        public static void UpdateMechwormSegment(Projectile projectile, ModProjectile modProjectile
+            , ref bool initialized, ref int initialMaxMinions, bool killWithoutParent)
+        {
+            if (!Main.player.IndexInRange(projectile.owner))
+            {
+                projectile.Kill();
+                return;
+            }
+            Player player = Main.player[projectile.owner];
+            CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
+            if (!initialized)
+            {
+                initialized = true;
+                initialMaxMinions = player.maxMinions;
+            }
+            if (!player.active || player.dead || player.maxMinions < initialMaxMinions)
+            {
+                modPlayer.mWorm = false;
+                projectile.active = false;
+                return;
+            }
+            initialMaxMinions = System.Math.Max(initialMaxMinions, player.maxMinions);
+            if (modPlayer.mWorm)
+                projectile.timeLeft = 2;
+            if ((int)Main.time % 120 == 0)
+                projectile.netUpdate = true;
+            int parent = (int)projectile.ai[0];
+            if (!Main.projectile.IndexInRange(parent) || !Main.projectile[parent].active)
+            {
+                if (killWithoutParent)
+                    projectile.Kill();
+                return;
+            }
+            Projectile parentProjectile = Main.projectile[parent];
+            float parentScale = MathHelper.Clamp(parentProjectile.scale, 0.1f, 50f);
+            parentProjectile.localAI[0] = projectile.localAI[0] + 1f;
+            Vector2 toParent = parentProjectile.Center - projectile.Center;
+            if (toParent == Vector2.Zero)
+                toParent = -Vector2.UnitY;
+            projectile.rotation = toParent.ToRotation() + MathHelper.PiOver2;
+            projectile.scale = parentScale;
+            projectile.width = projectile.height = (int)(10f * projectile.scale);
+            projectile.Center = parentProjectile.Center
+                - toParent.SafeNormalize(Vector2.UnitY) * 16f * parentScale;
+            projectile.spriteDirection = toParent.X > 0f ? 1 : -1;
+            if (projectile.alpha > 0)
+                projectile.alpha = System.Math.Max(0, projectile.alpha - 42);
         }
     }
 }

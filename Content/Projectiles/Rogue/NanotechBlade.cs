@@ -22,7 +22,7 @@ namespace CalamityRebirth.Content.Projectiles.Rogue
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = 1;
-            Projectile.DamageType = CRUtil.GetRogueDamageClass();
+            Projectile.DamageType = DamageUtil.GetRogueDamageClass();
         }
         /// <summary>等待 30 帧后才允许命中可追踪目标。</summary>
         public override bool? CanHitNPC(NPC target) =>

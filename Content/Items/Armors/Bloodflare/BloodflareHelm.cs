@@ -31,14 +31,14 @@ namespace CalamityRebirth.Content.Items.Armors.Bloodflare
             modPlayer.bloodflareSet = true;
             modPlayer.bloodflareThrowing = true;
             player.crimsonRegen = true;
-            CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.35f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.35f, 0f, 0f);
             player.setBonus = this.GetLocalizedValue("SetBonus");
         }
         /// <summary>增加盗贼伤害、暴击与头部生存效果。</summary>
         public override void UpdateEquip(Player player)
         {
             ApplyHeadProtection(player);
-            CRUtil.ApplyRogueStats(player, 0.10f, 10, 0f, 0f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0.10f, 10, 0f, 0f, 0f, 0f);
         }
         /// <summary>注册三版本配方。</summary>
         public override void AddRecipes()

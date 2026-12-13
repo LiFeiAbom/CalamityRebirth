@@ -59,7 +59,7 @@ namespace CalamityRebirth.Content.Projectiles.Typeless
                 Projectile.velocity = (Projectile.velocity * (inertia - 1f) + desired) / inertia;
                 return;
             }
-            CRUtil.HomeInNPC(Projectile, 400f, 15f, 20f, false);
+            ProjUtil.HomeInNPC(Projectile, 400f, 15f, 20f, false);
         }
         /// <summary>按三帧贴图绘制幻影。</summary>
         public override bool PreDraw(ref Color lightColor)

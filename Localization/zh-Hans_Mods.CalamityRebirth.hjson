@@ -19,6 +19,31 @@ Buffs: {
 		Description: 紫色巫咒火焰正在吞噬生命
 	}
 
+	ReaverMeleeRage: {
+		DisplayName: 掠夺者之怒
+		Description: 增加10点防御，增加10%近战伤害与近战攻击速度
+	}
+
+	ReaverMagePower: {
+		DisplayName: 掠夺者之力
+		Description: 增加10%魔法伤害，降低20%魔力消耗
+	}
+
+	ReaverSummonSetBuff: {
+		DisplayName: 掠夺者宝珠
+		Description: 掠夺者宝珠会为你开辟前路
+	}
+
+	XerocRage: {
+		DisplayName: 克希洛克之怒
+		Description: 宇宙之力使五职业伤害提高10%
+	}
+
+	XerocWrath: {
+		DisplayName: 克希洛克神怒
+		Description: 宇宙之力使四职业暴击率提高10%
+	}
+
 	Enraged: {
 		DisplayName: 狂怒
 		Description: 敌怪陷入狂怒
@@ -1057,6 +1082,17 @@ Items: {
 	Devastation: {
 		DisplayName: 灾厄之刃
 		Tooltip: 发射银河爆弹并从上方召唤大量星界弹幕
+	}
+
+	MurasamaNewEffect: {
+		DisplayName: 鬼妖村正
+		Tooltip:
+			'''
+			[c/FF0000:THERE WILL BE BLOOD!]
+                        击败神明吞噬者后才能挥动此剑
+			按住左键持续挥出十四帧大型斩击
+			暴击率提高 30%
+			'''
 	}
 
 	DevilsDevastation: {
@@ -2299,6 +2335,181 @@ Items: {
 			奔跑速度与奔跑加速度提高 50%
 			'''
 	}
+
+	ReaverHelm: {
+		DisplayName: 掠夺者战盔
+		Tooltip:
+			'''
+			近战伤害提高 5%，近战攻击速度提高 10%
+			移动速度提高 10%，可在液体中自由移动
+			'''
+		SetBonus:
+			'''
+			近战伤害与暴击率提高 5%
+			近战攻击速度提高 30%，移动速度提高 20%
+			近战射弹命中时引发掠夺者爆炸
+			获得 33% 荆棘
+			受伤时获得 3 秒掠夺者之怒
+			'''
+	}
+
+	ReaverMask: {
+		DisplayName: 掠夺者面具
+		Tooltip:
+			'''
+			魔法伤害提高 10%，魔法暴击率提高 5%
+			最大魔力提高 60，魔力消耗降低 12%
+			移动速度提高 10%，可在液体中自由移动
+			'''
+		SetBonus:
+			'''
+			魔法伤害提高 10%，魔法暴击率提高 10%
+			魔法射弹命中时获得 3 秒掠夺者之力
+			每 90 帧释放一圈十六枚孢子气团，并使敌人中毒
+			'''
+	}
+
+	ReaverVisage: {
+		DisplayName: 掠夺者面罩
+		Tooltip:
+			'''
+			远程伤害提高 15%，远程暴击率提高 5%
+			20% 概率不消耗弹药
+			移动速度提高 10%，可在液体中自由移动
+			'''
+		SetBonus:
+			'''
+			每 2.5 秒为下一次非持续引导的远程攻击充能
+			充能攻击会追加三枚追踪火箭
+			'''
+	}
+
+	ReaverHelmet: {
+		DisplayName: 掠夺者头盔
+		Tooltip:
+			'''
+			召唤伤害提高 5%
+			鞭子攻击速度与范围提高 50%
+			可在液体中自由移动
+			'''
+		SetBonus:
+			'''
+			鞭子攻击速度再提高 60%，攻击范围再提高 50%
+			召唤一枚不占仆从栏的掠夺者宝珠
+			宝珠会发射绿色光束并周期释放孢子气团
+			'''
+	}
+
+	ReaverCap: {
+		DisplayName: 掠夺者头饰
+		Tooltip:
+			'''
+			盗贼伤害提高 15%，盗贼暴击率提高 5%
+			盗贼弹速提高 5%，移动速度提高 20%
+			可在液体中自由移动
+			'''
+		SetBonus:
+			'''
+			最大潜行值提高 115
+			每枚盗贼弹幕每 60 帧生成一枚追踪生命裂片
+			'''
+	}
+
+	ReaverScaleMail: {
+		DisplayName: 掠夺者鳞甲
+		Tooltip:
+			'''
+			最大生命提高 20
+			所有伤害提高 10%，所有暴击率提高 5%
+			'''
+	}
+
+	ReaverCuisses: {
+		DisplayName: 掠夺者护胫
+		Tooltip:
+			'''
+			所有伤害提高 5%，所有暴击率提高 5%
+			移动速度提高 12%
+			'''
+	}
+
+	XerocMask: {
+		DisplayName: 克希洛克面具
+		Tooltip:
+			'''
+			近战、远程、魔法和盗贼伤害与暴击率提高 10%
+			召唤伤害提高 10%，最大仆从数提高 3
+			免疫岩浆、着火、诅咒、诅咒狱火和冰冻
+			'''
+		SetBonus:
+			'''
+			所有职业弹幕命中时产生宇宙特效
+			受伤时获得 4 秒克希洛克之怒与克希洛克神怒
+			生命低于50%时持续获得原版愤怒与暴怒
+			生命60%～80%：四职业伤害与暴击、召唤伤害、近战攻速提高5%，耗魔降低5%
+			生命40%～60%：上述职业加成提高至10%，耗魔降低10%
+			生命20%～40%：上述职业加成提高至20%，耗魔降低20%
+			生命低于20%：获得30%伤害减免与25%近战攻速，但四职业与召唤伤害、四职业暴击降低5%
+			'''
+	}
+
+	XerocPlateMail: {
+		DisplayName: 克希洛克板甲
+		Tooltip:
+			'''
+			最大生命提高 150
+			最大魔力提高 80
+			移动速度提高 12%
+			'''
+	}
+
+	XerocCuisses: {
+		DisplayName: 克希洛克护胫
+		Tooltip:
+			'''
+			近战、远程、魔法和盗贼暴击率提高 7%
+			移动速度提高 20%
+			'''
+	}
+
+	OmegaBlueHelmet: {
+		DisplayName: 蓝色欧米茄头盔
+		Tooltip:
+			'''
+			你可以在液体中自由移动
+			所有伤害提高 12%，暴击率提高 8%
+			最大仆从数 +2
+			'''
+		SetBonus:
+			'''
+			护甲穿透提高 50
+			所有伤害与暴击率提高 10%
+			短距离触手会吸取敌人生命来治疗你
+			按 [{0}] 激活深渊疯狂，持续 5 秒
+			深渊疯狂会提升伤害、暴击率，以及触手的攻击性与范围
+			该效果有 30 秒冷却
+			'''
+	}
+
+	OmegaBlueChestplate: {
+		DisplayName: 蓝色欧米茄胸甲
+		Tooltip:
+			'''
+			所有伤害提高 18%，暴击率提高 16%
+			近战攻击速度提高 18%
+			你的攻击会施加深海重压
+			无法获得正面生命再生
+			'''
+	}
+
+	OmegaBlueLeggings: {
+		DisplayName: 蓝色欧米茄护腿
+		Tooltip:
+			'''
+			移动速度提高 30%
+			所有伤害提高 16%，暴击率提高 12%
+			'''
+	}
 }
 
 Rarities: {
@@ -2328,6 +2539,8 @@ Projectiles: {
 	ElementBall.DisplayName: 元素球
 	TerraBall.DisplayName: 大地弹
 	Galaxia.DisplayName: 银河弹
+	MurasamaRebirthHeld.DisplayName: 鬼妖村正持握
+	MurasamaRebirthSlash.DisplayName: 鬼妖村正斩击
 	AtaraxiaMain.DisplayName: 禅心主弹
 	AtaraxiaSide.DisplayName: 禅心侧弹
 	AtaraxiaSplit.DisplayName: 禅心针叶弹
@@ -2400,6 +2613,26 @@ Projectiles: {
 	MechwormBody.DisplayName: 机械蠕虫身体
 	MechwormBody2.DisplayName: 机械蠕虫身体 2
 	MechwormTail.DisplayName: 机械蠕虫尾巴
+	ReaverMageSpore.DisplayName: 掠夺者魔法孢子
+	ReaverMageSpore2.DisplayName: 掠夺者魔法孢子
+	ReaverMageSpore3.DisplayName: 掠夺者魔法孢子
+	ReaverBlast.DisplayName: 掠夺者爆炸
+	ReaverMiniRocket.DisplayName: 掠夺者迷你火箭
+	ReaverRocketLauncher.DisplayName: 掠夺者火箭发射器
+	ReaverLifeShard.DisplayName: 掠夺者生命裂片
+	ReaverOrb.DisplayName: 掠夺者宝珠
+	ReaverOrbAttack.DisplayName: 掠夺者宝珠攻击
+	ReaverOrbBeam.DisplayName: 掠夺者宝珠光束
+	ReaverSummonSpore.DisplayName: 掠夺者召唤孢子
+	ReaverSummonSpore2.DisplayName: 掠夺者召唤孢子
+	ReaverSummonSpore3.DisplayName: 掠夺者召唤孢子
+	XerocStar.DisplayName: 克希洛克之星
+	XerocOrb.DisplayName: 克希洛克法球
+	XerocBubble.DisplayName: 克希洛克宇宙泡
+	XerocFire.DisplayName: 克希洛克宇宙火
+	XerocBlast.DisplayName: 克希洛克爆炸
+	XerocHealOrb.DisplayName: 克希洛克治疗球
+	OmegaBlueTentacle.DisplayName: 蓝色欧米茄触手
 }
 
 Keybinds: {
@@ -2407,4 +2640,5 @@ Keybinds: {
 	Tarragon.DisplayName: 龙蒿生命护罩
 	GodslayerDash.DisplayName: 弑神者冲刺
 	Demonshade.DisplayName: 魔影狂怒
+	OmegaBlue.DisplayName: 蓝色欧米茄套装技能
 }

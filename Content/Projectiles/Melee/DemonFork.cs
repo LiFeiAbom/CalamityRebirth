@@ -99,7 +99,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         /// <summary>绘制八格残影后由辅助方法绘制本体。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type]
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type]
                 , lightColor, 1);
             return false;
         }

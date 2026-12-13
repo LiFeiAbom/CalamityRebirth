@@ -42,7 +42,7 @@ namespace CalamityRebirth.Content.Projectiles.Ranged
             if (Projectile.ai[1] == 1f || Projectile.ai[1] == 2f)
                 SpawnBoostVisuals();
             if (Projectile.ai[1] == 2f)
-                CRUtil.HomeInNPC(Projectile, 200f, 12f, 20f, !Projectile.tileCollide);
+                ProjUtil.HomeInNPC(Projectile, 200f, 12f, 20f, !Projectile.tileCollide);
             else if (Projectile.ai[1] == 1f)
             {
                 Projectile.localAI[0] = Math.Min(30f, Projectile.localAI[0] + 1f);
@@ -105,7 +105,7 @@ namespace CalamityRebirth.Content.Projectiles.Ranged
         /// <summary>由通用光束绘制器接管极星弹本体绘制。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawBeam(Projectile, BeamLength, BeamThickness);
+            ProjUtil.DrawBeam(Projectile, BeamLength, BeamThickness);
             return false;
         }
         /// <summary>强化弹使用双色环绕尘和尾部亮点，普通弹只逐渐显形。</summary>

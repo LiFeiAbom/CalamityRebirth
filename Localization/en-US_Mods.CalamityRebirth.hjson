@@ -19,6 +19,31 @@ Buffs: {
 		Description: Violet hex flames are consuming life
 	}
 
+	ReaverMeleeRage: {
+		DisplayName: Reaver Melee Rage
+		Description: +10 defense, 10% increased melee damage and attack speed
+	}
+
+	ReaverMagePower: {
+		DisplayName: Reaver Mage Power
+		Description: 10% increased magic damage and 20% reduced mana cost
+	}
+
+	ReaverSummonSetBuff: {
+		DisplayName: Reaver Orb
+		Description: The Reaver Orb fights a path for you
+	}
+
+	XerocRage: {
+		DisplayName: Xeroc Rage
+		Description: Cosmic power increases all five class damage by 10%
+	}
+
+	XerocWrath: {
+		DisplayName: Xeroc Wrath
+		Description: Cosmic power increases four-class critical strike chance by 10%
+	}
+
 	Enraged: {
 		DisplayName: Enraged
 		Description: Enemies are enraged
@@ -1055,6 +1080,17 @@ Items: {
 	Devastation: {
 		DisplayName: Devastation
 		Tooltip: Fires a galaxy blast and calls down numerous astral projectiles
+	}
+
+	MurasamaNewEffect: {
+		DisplayName: Murasama Revamped
+		Tooltip:
+			'''
+			[c/FF0000:THERE WILL BE BLOOD!]
+                        Can only be wielded after defeating the Devourer of Gods
+			Hold left click to perform a relentless fourteen-frame slash
+			Strikes have a 30% increased critical strike chance
+			'''
 	}
 
 	DevilsDevastation: {
@@ -2297,6 +2333,184 @@ Items: {
 			50% increased run speed and acceleration
 			'''
 	}
+
+	ReaverHelm: {
+		DisplayName: Reaver Helm
+		Tooltip:
+			'''
+			5% increased melee damage and 10% increased melee attack speed
+			10% increased movement speed
+			Ability to move freely through liquids
+			'''
+		SetBonus:
+			'''
+			5% increased melee damage and critical strike chance
+			30% increased melee attack speed and 20% increased movement speed
+			Melee projectiles explode on hit
+			33% thorns
+			Grants Reaver Melee Rage for 3 seconds after taking damage
+			'''
+	}
+
+	ReaverMask: {
+		DisplayName: Reaver Mask
+		Tooltip:
+			'''
+			10% increased magic damage and 5% increased magic critical strike chance
+			+60 maximum mana and 12% reduced mana cost
+			10% increased movement speed
+			Ability to move freely through liquids
+			'''
+		SetBonus:
+			'''
+			10% increased magic damage and critical strike chance
+			Magic projectile hits grant Reaver Mage Power for 3 seconds
+			Every 90 frames, releases sixteen spore clouds and poisons nearby enemies
+			'''
+	}
+
+	ReaverVisage: {
+		DisplayName: Reaver Visage
+		Tooltip:
+			'''
+			15% increased ranged damage and 5% increased ranged critical strike chance
+			20% chance not to consume ammo
+			10% increased movement speed
+			Ability to move freely through liquids
+			'''
+		SetBonus:
+			'''
+			Every 2.5 seconds, the next ranged attack that does not use channeling is charged
+			The charged attack launches three homing rockets
+			'''
+	}
+
+	ReaverHelmet: {
+		DisplayName: Reaver Helmet
+		Tooltip:
+			'''
+			5% increased summon damage
+			50% increased whip attack speed and range
+			Ability to move freely through liquids
+			'''
+		SetBonus:
+			'''
+			An additional 60% increased whip attack speed and 50% increased whip range
+			Summons a Reaver Orb that does not use a minion slot
+			The orb fires green beams and periodically releases spore clouds
+			'''
+	}
+
+	ReaverCap: {
+		DisplayName: Reaver Cap
+		Tooltip:
+			'''
+			15% increased rogue damage and 5% increased rogue critical strike chance
+			5% increased rogue velocity and 20% increased movement speed
+			Ability to move freely through liquids
+			'''
+		SetBonus:
+			'''
+			+115 maximum stealth
+			Each rogue projectile spawns a homing life shard every 60 frames
+			'''
+	}
+
+	ReaverScaleMail: {
+		DisplayName: Reaver Scale Mail
+		Tooltip:
+			'''
+			+20 maximum life
+			10% increased all damage and 5% increased all critical strike chance
+			'''
+	}
+
+	ReaverCuisses: {
+		DisplayName: Reaver Cuisses
+		Tooltip:
+			'''
+			5% increased all damage and critical strike chance
+			12% increased movement speed
+			'''
+	}
+
+	XerocMask: {
+		DisplayName: Xeroc Mask
+		Tooltip:
+			'''
+			10% increased melee, ranged, magic, and rogue damage and critical strike chance
+			10% increased summon damage and +3 maximum minions
+			Immunity to lava, On Fire, Cursed, Cursed Inferno, and Chilled
+			'''
+		SetBonus:
+			'''
+			All projectile types gain cosmic effects on enemy hits
+			Taking damage grants 4 seconds of Xeroc Rage and Xeroc Wrath
+			Below 50% life, continuously grants vanilla Wrath and Rage
+			60%-80% life: 5% four-class damage and crit, summon damage, and melee speed; 5% reduced mana cost
+			40%-60% life: those class bonuses increase to 10%; 10% reduced mana cost
+			20%-40% life: those class bonuses increase to 20%; 20% reduced mana cost
+			Below 20% life: 30% damage reduction and 25% melee speed, but 5% reduced four-class damage and crit plus 5% reduced summon damage
+			'''
+	}
+
+	XerocPlateMail: {
+		DisplayName: Xeroc Plate Mail
+		Tooltip:
+			'''
+			+150 maximum life
+			+80 maximum mana
+			12% increased movement speed
+			'''
+	}
+
+	XerocCuisses: {
+		DisplayName: Xeroc Cuisses
+		Tooltip:
+			'''
+			7% increased melee, ranged, magic, and rogue critical strike chance
+			20% increased movement speed
+			'''
+	}
+
+	OmegaBlueHelmet: {
+		DisplayName: Omega Blue Helmet
+		Tooltip:
+			'''
+			You can move freely through liquids
+			Increases all damage by 12% and critical strike chance by 8%
+			+2 max minions
+			'''
+		SetBonus:
+			'''
+			Increases armor penetration by 50
+			Increases all damage and critical strike chance by 10%
+			Short-ranged tentacles heal you by sucking enemy life
+			Press [{0}] to activate abyssal madness for 5 seconds
+			Abyssal madness increases damage, critical strike chance, and tentacle aggression/range
+			This effect has a 30 second cooldown
+			'''
+	}
+
+	OmegaBlueChestplate: {
+		DisplayName: Omega Blue Chestplate
+		Tooltip:
+			'''
+			Increases all damage by 18% and critical strike chance by 16%
+			Increases melee attack speed by 18%
+			Your attacks inflict Crush Depth
+			No positive life regeneration
+			'''
+	}
+
+	OmegaBlueLeggings: {
+		DisplayName: Omega Blue Leggings
+		Tooltip:
+			'''
+			30% increased movement speed
+			Increases all damage by 16% and critical strike chance by 12%
+			'''
+	}
 }
 
 Rarities: {
@@ -2326,6 +2540,8 @@ Projectiles: {
 	ElementBall.DisplayName: Element Ball
 	TerraBall.DisplayName: Terra Ball
 	Galaxia.DisplayName: Galaxia Orb
+	MurasamaRebirthHeld.DisplayName: Murasama Stance
+	MurasamaRebirthSlash.DisplayName: Murasama Slash
 	AtaraxiaMain.DisplayName: Ataraxia Missile
 	AtaraxiaSide.DisplayName: Ataraxia Blade
 	AtaraxiaSplit.DisplayName: Ataraxia Needle
@@ -2398,6 +2614,26 @@ Projectiles: {
 	MechwormBody.DisplayName: Mechworm Body
 	MechwormBody2.DisplayName: Mechworm Body 2
 	MechwormTail.DisplayName: Mechworm Tail
+	ReaverMageSpore.DisplayName: Reaver Mage Spore
+	ReaverMageSpore2.DisplayName: Reaver Mage Spore2
+	ReaverMageSpore3.DisplayName: Reaver Mage Spore3
+	ReaverBlast.DisplayName: Reaver Blast
+	ReaverMiniRocket.DisplayName: Reaver Mini Rocket
+	ReaverRocketLauncher.DisplayName: Reaver Rocket Launcher
+	ReaverLifeShard.DisplayName: Reaver Life Shard
+	ReaverOrb.DisplayName: Reaver Orb
+	ReaverOrbAttack.DisplayName: Reaver Orb Attack
+	ReaverOrbBeam.DisplayName: Reaver Orb Beam
+	ReaverSummonSpore.DisplayName: Reaver Summon Spore
+	ReaverSummonSpore2.DisplayName: Reaver Summon Spore2
+	ReaverSummonSpore3.DisplayName: Reaver Summon Spore3
+	XerocStar.DisplayName: Xeroc Star
+	XerocOrb.DisplayName: Xeroc Orb
+	XerocBubble.DisplayName: Xeroc Bubble
+	XerocFire.DisplayName: Xeroc Fire
+	XerocBlast.DisplayName: Xeroc Blast
+	XerocHealOrb.DisplayName: Xeroc Heal Orb
+	OmegaBlueTentacle.DisplayName: Omega Blue Tentacle
 }
 
 Keybinds: {
@@ -2405,4 +2641,5 @@ Keybinds: {
 	Tarragon.DisplayName: Tarragon Life Cloak
 	GodslayerDash.DisplayName: God Slayer Dash
 	Demonshade.DisplayName: Demonshade Enrage
+	OmegaBlue.DisplayName: Omega Blue Set Ability
 }

@@ -1,4 +1,5 @@
 using CalamityRebirth.Players;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -39,7 +40,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
         /// <summary>跟随 ai[0] 父节点并在其后十六像素处重新定位。</summary>
         public override void AI()
         {
-            MechwormSegmentUtil.Update(Projectile, this, ref initialized, ref initialMaxMinions, false);
+            ProjUtil.UpdateMechwormSegment(Projectile, this, ref initialized, ref initialMaxMinions, false);
         }
         /// <summary>绘制身体节。</summary>
         public override bool PreDraw(ref Color lightColor)

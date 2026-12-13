@@ -42,7 +42,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
             modPlayer.silvaSet = true;
             modPlayer.silvaThrowing = true;
             modPlayer.auricSet = true;
-            CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.6f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.6f, 0f, 0f);
             ApplyCommonSetBonuses(player, false);
             player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.GodslayerKeyDisplay);
         }
@@ -50,7 +50,7 @@ namespace CalamityRebirth.Content.Items.Armors.AuricTesla
         public override void UpdateEquip(Player player)
         {
             player.GetModPlayer<CalamityRebirthPlayer>().auricBoost = true;
-            CRUtil.ApplyRogueStats(player, 0.20f, 20, 0f, 0f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0.20f, 20, 0f, 0f, 0f, 0f);
             player.moveSpeed += 0.25f;
         }
         /// <summary>注册三版本盗贼头配方。</summary>

@@ -50,7 +50,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
                 Main.gore[gore].velocity *= 0.66f;
                 Main.gore[gore].velocity += Projectile.velocity * 0.3f;
             }
-            CRUtil.HomeInNPC(Projectile, 1600f, 30f, 20f, !Projectile.tileCollide);
+            ProjUtil.HomeInNPC(Projectile, 1600f, 30f, 20f, !Projectile.tileCollide);
         }
         /// <summary>消亡时扩大特效范围并分两轮生成扩张粉尘与三枚星形残片。</summary>
         public override void OnKill(int timeLeft)
@@ -92,7 +92,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         /// <summary>绘制六格历史残影后不再执行默认本体绘制。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
             return false;
         }
         /// <summary>使用浅灰色着色，透明度随弹幕寿命淡出。</summary>

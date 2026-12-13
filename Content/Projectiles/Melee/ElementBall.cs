@@ -35,7 +35,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
             Dust dust = Main.dust[dustIndex];
             dust.noGravity = true;
             dust.velocity *= 0f;
-            CRUtil.HomeInNPC(Projectile, 1600f, 24f, 20f);
+            ProjUtil.HomeInNPC(Projectile, 1600f, 24f, 20f);
         }
     }
 }

@@ -92,7 +92,7 @@ namespace CalamityRebirth.Content.Projectiles.Magic
         /// <summary>Draws the three-frame trail and current fireball.</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
             return false;
         }
     }

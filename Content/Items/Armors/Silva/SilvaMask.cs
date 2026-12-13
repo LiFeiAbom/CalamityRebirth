@@ -30,13 +30,13 @@ namespace CalamityRebirth.Content.Items.Armors.Silva
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.silvaSet = true;
             modPlayer.silvaThrowing = true;
-            CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.5f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.5f, 0f, 0f);
             player.setBonus = this.GetLocalization("SetBonus").Value;
         }
         /// <summary>增加盗贼伤害、暴击与移动速度。</summary>
         public override void UpdateEquip(Player player)
         {
-            CRUtil.ApplyRogueStats(player, 0.13f, 13, 0f, 0f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0.13f, 13, 0f, 0f, 0f, 0f);
             player.moveSpeed += 0.20f;
         }
         /// <summary>注册三版本配方；现代头部额外消耗铅芯。</summary>

@@ -1,5 +1,6 @@
 using CalamityRebirth.Content.Projectiles.Magic;
 using CalamityRebirth.Players;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using System;
 using Terraria;
@@ -32,7 +33,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			Projectile.tileCollide = false;
 			Projectile.timeLeft = 18000;
 			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = ElementalMinionUtil.GetHitCooldown();
+			Projectile.localNPCHitCooldown = ProjUtil.GetMinionHitCooldown();
 		}
 		/// <summary>维持饰品存活条件、悬停位置、动画、照明与硫磺火球攻击。</summary>
 		public override void AI()
@@ -59,14 +60,14 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 					Main.dust[dustIndex].scale *= 1.15f;
 				}
 			}
-			ElementalMinionUtil.Animate(Projectile, 4, 20);
+			ProjUtil.AnimateProjectile(Projectile, 4, 20);
 			float pulse = Main.rand.Next(90, 111) * 0.01f * Main.essScale;
 			Lighting.AddLight(Projectile.Center, 1.25f * pulse, 0f, 0.5f * pulse);
 			if (Math.Abs(Projectile.velocity.X) > 0.2f)
 				Projectile.spriteDirection = -Projectile.direction;
 			Vector2 destination = player.Center + new Vector2(-500f, -60f);
-			ElementalMinionUtil.Hover(Projectile, player, destination, 5f, 400f);
-			bool foundTarget = ElementalMinionUtil.TryFindTarget(Projectile, player, 700f, true
+			ProjUtil.HoverMinion(Projectile, player, destination, 5f, 400f);
+			bool foundTarget = ProjUtil.TryFindMinionTarget(Projectile, player, 700f, true
 				, out Vector2 target, out _);
 			if (Projectile.ai[1] > 0f)
 				Projectile.ai[1] += Main.rand.Next(1, 4);

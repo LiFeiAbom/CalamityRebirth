@@ -40,7 +40,7 @@ namespace CalamityRebirth.Content.Projectiles.Ranged
         /// <summary>由通用光束绘制器接管分裂光束绘制。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawBeam(Projectile, BeamLength, BeamThickness);
+            ProjUtil.DrawBeam(Projectile, BeamLength, BeamThickness);
             return false;
         }
         /// <summary>撞墙时消耗一次穿透并反弹；穿透耗尽后销毁。</summary>

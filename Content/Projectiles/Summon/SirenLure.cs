@@ -1,4 +1,5 @@
 using CalamityRebirth.Players;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -56,7 +57,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 				}
 			}
 			Lighting.AddLight(Projectile.Center, 0f, 0.25f, 1.5f);
-			ElementalMinionUtil.Animate(Projectile, 6, 12);
+			ProjUtil.AnimateProjectile(Projectile, 6, 12);
 			Projectile.Center = player.Center + new Vector2(0f, -180f + player.gfxOffY);
 			Projectile.rotation = player.gravDir == -1f ? MathHelper.Pi : 0f;
 			if (Projectile.owner != Main.myPlayer)
@@ -66,7 +67,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 				Projectile.ai[0] -= 1f;
 				return;
 			}
-			if (!ElementalMinionUtil.TryFindTarget(Projectile, player, 1000f, true
+			if (!ProjUtil.TryFindMinionTarget(Projectile, player, 1000f, true
 				, out Vector2 target, out _))
 				return;
 			int projectileType = ModContent.ProjectileType<WaterSpearFriendly>();

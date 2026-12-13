@@ -90,7 +90,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         /// <summary>绘制十格速度残影。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type]
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type]
                 , lightColor, 2);
             return false;
         }

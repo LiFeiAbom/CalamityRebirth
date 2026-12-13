@@ -31,7 +31,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         public override void AI()
         {
             Projectile.Opacity = MathHelper.Clamp(Projectile.Opacity + 0.08f, 0f, 1f);
-            CRUtil.HomeInNPC(Projectile, 700f, 15f, 10f, false);
+            ProjUtil.HomeInNPC(Projectile, 700f, 15f, 10f, false);
         }
         /// <summary>命中 NPC 时附加三秒着火。</summary>
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

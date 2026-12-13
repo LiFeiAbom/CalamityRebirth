@@ -53,7 +53,7 @@ namespace CalamityRebirth.Content.Items.Weapons.Melee
             int groups = Main.rand.Next(2, 4);
             for (int i = 0; i < groups; i++)
             {
-                Vector2 spawn = CRUtil.GetFallingProjectileSpawn(player, i);
+                Vector2 spawn = ProjUtil.GetFallingProjectileSpawn(player, i);
                 Vector2 direction = Main.MouseWorld - spawn;
                 direction.Y = System.Math.Abs(direction.Y);
                 if (direction.Y < 20f)

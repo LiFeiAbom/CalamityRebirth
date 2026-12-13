@@ -1,4 +1,5 @@
 using CalamityRebirth.Players;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
 using System;
 using Terraria;
@@ -31,7 +32,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			Projectile.tileCollide = false;
 			Projectile.timeLeft = 18000;
 			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = ElementalMinionUtil.GetHitCooldown();
+			Projectile.localNPCHitCooldown = ProjUtil.GetMinionHitCooldown();
 		}
 		/// <summary>维持云元素悬停、索敌、冲锋状态与撞击后回位。</summary>
 		public override void AI()
@@ -66,7 +67,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			{
 				Projectile.extraUpdates = 2;
 				Projectile.ai[1] += 1f;
-				ElementalMinionUtil.Animate(Projectile, 8, 48);
+				ProjUtil.AnimateProjectile(Projectile, 8, 48);
 				if (Projectile.ai[1] > 30f)
 				{
 					Projectile.ai[0] = 0f;
@@ -77,7 +78,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 				}
 				return;
 			}
-			bool foundTarget = ElementalMinionUtil.TryFindTarget(Projectile, player, 500f, true
+			bool foundTarget = ProjUtil.TryFindMinionTarget(Projectile, player, 500f, true
 				, out Vector2 target, out float targetDistance);
 			if (foundTarget && targetDistance > 100f)
 			{
@@ -93,10 +94,10 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			}
 			else
 			{
-				ElementalMinionUtil.Hover(Projectile, player
+				ProjUtil.HoverMinion(Projectile, player
 					, player.Center + new Vector2(500f, -60f), 6f, 400f);
 			}
-			ElementalMinionUtil.Animate(Projectile, 8, 16);
+			ProjUtil.AnimateProjectile(Projectile, 8, 16);
 			if (Projectile.ai[1] > 0f)
 				Projectile.ai[1] += Main.rand.Next(1, 4);
 			if (Projectile.ai[1] > 40f)

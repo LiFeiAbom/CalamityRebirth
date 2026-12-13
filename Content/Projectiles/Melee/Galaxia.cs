@@ -88,7 +88,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
                         , Projectile.velocity * 0.2f, Main.rand.Next(16, 18), 1f);
                 }
             }
-            CRUtil.HomeInNPC(Projectile, 1600f, 30f, 20f);
+            ProjUtil.HomeInNPC(Projectile, 1600f, 30f, 20f);
         }
         /// <summary>命中 NPC 时执行完整的环境与事件效果表。</summary>
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -103,7 +103,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         /// <summary>绘制六格彩虹残影后由本方法完全接管本体绘制。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
             return false;
         }
         /// <summary>本体和残影使用随游戏时间变化的彩虹颜色，透明度跟随 alpha。</summary>

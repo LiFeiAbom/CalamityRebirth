@@ -97,7 +97,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         {
             if (Projectile.ai[0] == 0f)
                 return false;
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 2);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor, 2);
             return false;
         }
         /// <summary>飞行子飞镖额外绘制发光层。</summary>
@@ -151,7 +151,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
                 return;
             }
             Projectile.ai[1] = MathHelper.Clamp(Projectile.ai[1] + 1.6f, 0f, 25f);
-            CRUtil.HomeInNPC(Projectile, 10000f, Projectile.ai[1], 15f
+            ProjUtil.HomeInNPC(Projectile, 10000f, Projectile.ai[1], 15f
                 , !Projectile.tileCollide);
         }
         /// <summary>向 NPC 施加当前灾厄版本的神谕狱火。</summary>

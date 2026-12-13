@@ -93,7 +93,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
             dust.velocity *= 0.5f;
             dust.velocity += Projectile.velocity * 0.1f;
             if (TrackingDistance > 0f)
-                CRUtil.HomeInNPC(Projectile, TrackingDistance, 24f, 20f);
+                ProjUtil.HomeInNPC(Projectile, TrackingDistance, 24f, 20f);
         }
         /// <summary>
         /// 按当前灾厄版本为 NPC 附加环境减益。
@@ -139,7 +139,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         {
             if (Projectile.timeLeft > InitialLifeTime - 5)
                 return false;
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
             return false;
         }
         /// <summary>返回逐帧环境色，透明度沿用当前弹幕状态。</summary>

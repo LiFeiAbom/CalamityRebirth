@@ -75,7 +75,7 @@ namespace CalamityRebirth.Content.Projectiles.Ranged
         /// <summary>按十点历史位置绘制拖尾。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type], lightColor);
             return false;
         }
     }

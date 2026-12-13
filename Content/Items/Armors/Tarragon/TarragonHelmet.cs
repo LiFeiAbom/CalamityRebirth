@@ -34,13 +34,13 @@ namespace CalamityRebirth.Content.Items.Armors.Tarragon
             CalamityRebirthPlayer modPlayer = player.GetModPlayer<CalamityRebirthPlayer>();
             modPlayer.tarraSet = true;
             modPlayer.tarraThrowing = true;
-            CRUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.30f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0f, 0, 0f, 1.30f, 0f, 0f);
             player.setBonus = this.GetLocalization("SetBonus").Format(CalamityRebirthSystem.TarragonKeyDisplay);
         }
         /// <summary>增加盗贼伤害/暴击、减伤与头部元素防护。</summary>
         public override void UpdateEquip(Player player)
         {
-            CRUtil.ApplyRogueStats(player, 0.10f, 10, 0f, 0f, 0f, 0f);
+            DamageUtil.ApplyRogueStats(player, 0.10f, 10, 0f, 0f, 0f, 0f);
             player.endurance += 0.05f;
             ApplyHeadProtection(player);
         }

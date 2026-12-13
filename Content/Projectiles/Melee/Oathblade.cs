@@ -57,7 +57,7 @@ namespace CalamityRebirth.Content.Projectiles.Melee
         /// <summary>绘制十格残影拖尾。</summary>
         public override bool PreDraw(ref Color lightColor)
         {
-            CRUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type]
+            ProjUtil.DrawAfterimages(Projectile, ProjectileID.Sets.TrailingMode[Type]
                 , lightColor, 2);
             return false;
         }

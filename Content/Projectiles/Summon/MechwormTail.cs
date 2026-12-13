@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
@@ -38,7 +39,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
         /// <summary>跟随父节点，父节点消失时尾节自毁。</summary>
         public override void AI()
         {
-            MechwormSegmentUtil.Update(Projectile, this, ref initialized, ref initialMaxMinions, true);
+            ProjUtil.UpdateMechwormSegment(Projectile, this, ref initialized, ref initialMaxMinions, true);
         }
         /// <summary>绘制尾节。</summary>
         public override bool PreDraw(ref Color lightColor)

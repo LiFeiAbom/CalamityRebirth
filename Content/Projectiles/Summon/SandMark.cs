@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using CalamityRebirth.Utilities;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -23,7 +24,7 @@ namespace CalamityRebirth.Content.Projectiles.Summon
 			Projectile.penetrate = -1;
 			Projectile.timeLeft = 120;
 			Projectile.usesLocalNPCImmunity = true;
-			Projectile.localNPCHitCooldown = ElementalMinionUtil.GetHitCooldown();
+			Projectile.localNPCHitCooldown = ProjUtil.GetMinionHitCooldown();
 		}
 		/// <summary>吸附到方块中心、生成沙尘，并在第六十帧创建沙暴。</summary>
 		public override void AI()
