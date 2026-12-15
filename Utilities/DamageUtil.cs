@@ -57,6 +57,8 @@ namespace CalamityRebirth.Utilities
         private static FieldInfo classic1457CritField;
         /// <summary>CalRD 自定义投掷弹速字段。</summary>
         private static FieldInfo classic1457VelocityField;
+        /// <summary>CalRD 盗贼消耗品实际消耗概率字段。</summary>
+        private static FieldInfo classic1457ThrowingAmmoCostField;
         /// <summary>CalRD 最大潜行字段。</summary>
         private static FieldInfo classic1457StealthField;
         /// <summary>CalRD 是否穿盗贼套装标记。</summary>
@@ -101,6 +103,30 @@ namespace CalamityRebirth.Utilities
         private static FieldInfo classic142StealthCurrentField;
         /// <summary>经典 1.4.2.101 玩家读取方法。</summary>
         private static MethodInfo classic142PlayerGetter;
+        /// <summary>现代版 StealthStrikeAvailable 实例方法。</summary>
+        private static MethodInfo modernStealthAvailableMethod;
+        /// <summary>CalRD 1.4.5.7 的 StealthStrikeAvailable 实例方法。</summary>
+        private static MethodInfo classic1457StealthAvailableMethod;
+        /// <summary>现代版全局投掷弹幕类型。</summary>
+        private static Type modernGlobalProjectileType;
+        /// <summary>现代版全局投掷弹幕读取方法。</summary>
+        private static MethodInfo modernGlobalProjectileGetter;
+        /// <summary>现代版全局投掷弹幕的潜行标记字段。</summary>
+        private static FieldInfo modernProjectileStealthStrikeField;
+        /// <summary>CalRD 1.4.5.7 全局投掷弹幕类型。</summary>
+        private static Type classic1457GlobalProjectileType;
+        /// <summary>CalRD 1.4.5.7 全局投掷弹幕读取方法。</summary>
+        private static MethodInfo classic1457GlobalProjectileGetter;
+        /// <summary>CalRD 1.4.5.7 全局投掷弹幕的潜行标记字段。</summary>
+        private static FieldInfo classic1457ProjectileStealthStrikeField;
+        /// <summary>CalRD 1.4.5.7 全局投掷弹幕的盗贼类型标记字段。</summary>
+        private static FieldInfo classic1457ProjectileRogueField;
+        /// <summary>经典 1.4.2.101 全局投掷弹幕类型。</summary>
+        private static Type classic142GlobalProjectileType;
+        /// <summary>经典 1.4.2.101 全局投掷弹幕读取方法。</summary>
+        private static MethodInfo classic142GlobalProjectileGetter;
+        /// <summary>经典 1.4.2.101 全局投掷弹幕的盗贼类型标记字段。</summary>
+        private static FieldInfo classic142ProjectileRogueField;
         /// <summary>
         /// 应用不绑定固定消耗档位的盗贼面板与潜行恢复，供完整盗贼饰品链组合使用。
         /// </summary>
@@ -302,6 +328,93 @@ namespace CalamityRebirth.Utilities
             Initialize();
             return modernRogueClass ?? DamageClass.Throwing;
         }
+        /// <summary>
+        /// 将 CalRD 与经典 1.4.2.101 单独维护的盗贼伤害倍率乘入物品面板。
+        /// 现代版真实 RogueDamageClass 已自动读取职业加成，因此这里只在经典分支结算。
+        /// </summary>
+        /// <param name="player">正在结算手持物品伤害的玩家。</param>
+        /// <param name="damage">待修改的武器伤害乘区。</param>
+        public static void ApplyRogueWeaponDamage(Player player, ref StatModifier damage)
+        {
+            Initialize();
+            if (player == null || modernRogueClass != null)
+                return;
+            float multiplier = 1f;
+            if (classic1457PlayerGetter != null)
+            {
+                object modPlayer = classic1457PlayerGetter.Invoke(player, null);
+                multiplier = GetFloat(classic1457DamageField, modPlayer);
+            }
+            else if (classic142ThrowingGetter != null)
+            {
+                object throwingPlayer = classic142ThrowingGetter.Invoke(player, null);
+                multiplier = GetFloat(classic142DamageField, throwingPlayer);
+            }
+            if (multiplier > 0f)
+                damage *= multiplier;
+        }
+        /// <summary>
+        /// 读取 CalRD 与经典 1.4.2.101 的盗贼额外暴击点数。
+        /// 现代版本由 RogueDamageClass 的原生暴击乘区统一处理，因此返回零。
+        /// </summary>
+        /// <param name="player">正在结算手持物品暴击的玩家。</param>
+        /// <returns>需要追加到武器暴击中的百分点。</returns>
+        public static float GetRogueWeaponCritBonus(Player player)
+        {
+            Initialize();
+            if (player == null || modernRogueClass != null)
+                return 0f;
+            if (classic1457PlayerGetter != null)
+            {
+                object modPlayer = classic1457PlayerGetter.Invoke(player, null);
+                return GetNumber(classic1457CritField, modPlayer);
+            }
+            if (classic142ThrowingGetter != null)
+            {
+                object throwingPlayer = classic142ThrowingGetter.Invoke(player, null);
+                return GetNumber(classic142CritField, throwingPlayer);
+            }
+            return 0f;
+        }
+        /// <summary>
+        /// 判断当前盗贼消耗品是否应被消耗：CalRD 分支按玩家当前 throwingAmmoCost
+        /// 与一次浮点随机数比较，缺失该字段的现代或经典分支保持默认必定消耗。
+        /// </summary>
+        /// <param name="player">正在使用消耗品的玩家。</param>
+        /// <returns>本次使用应消耗物品时返回 true。</returns>
+        internal static bool ConsumeRogueItem(Player player)
+        {
+            Initialize();
+            if (player == null || classic1457PlayerGetter == null
+                || classic1457ThrowingAmmoCostField == null)
+                return true;
+            object modPlayer = classic1457PlayerGetter.Invoke(player, null);
+            float cost = GetFloat(classic1457ThrowingAmmoCostField, modPlayer);
+            return Main.rand.NextFloat() <= cost;
+        }
+        /// <summary>
+        /// 计算 CalRD 盗贼武器基类的使用速度倍率。
+        /// 精密手套使倍率减零点二，鲁莽手套加零点二，泰坦之心相关装备减零点一五；其他分支返回一。
+        /// </summary>
+        /// <param name="player">正在使用武器的玩家。</param>
+        /// <returns>传给物品使用周期的倍率。</returns>
+        public static float GetRogueWeaponUseSpeedMultiplier(Player player)
+        {
+            Initialize();
+            if (player == null || modernRogueClass != null || classic1457PlayerGetter == null)
+                return 1f;
+            float multiplier = 1f;
+            if (CalamityCompatUtil.TryGetPlayerBool(player, "CalRD", "CalamityPlayer"
+                , "gloveOfPrecision", out bool precision) && precision)
+                multiplier -= 0.2f;
+            if (CalamityCompatUtil.TryGetPlayerBool(player, "CalRD", "CalamityPlayer"
+                , "gloveOfRecklessness", out bool recklessness) && recklessness)
+                multiplier += 0.2f;
+            if (CalamityCompatUtil.TryGetPlayerBool(player, "CalRD", "CalamityPlayer"
+                , "titanHeartMantle", out bool titanHeart) && titanHeart)
+                multiplier -= 0.15f;
+            return multiplier;
+        }
         /// <summary>读取当前灾厄版本是否在本帧触发潜行打击。</summary>
         public static bool IsStealthStrike(Player player)
         {
@@ -319,6 +432,78 @@ namespace CalamityRebirth.Utilities
                     return classicValue;
             }
             return false;
+        }
+        /// <summary>
+        /// 判断玩家当前是否满足潜行打击门槛。
+        /// 现代版与 CalRD 调用各自原生的 StealthStrikeAvailable；经典 1.4.2.101 按当前潜行是否达到上限判断。
+        /// </summary>
+        public static bool StealthStrikeAvailable(Player player)
+        {
+            Initialize();
+            if (player == null)
+                return false;
+            if (modernStealthAvailableMethod != null)
+            {
+                object modernPlayer = InvokePlayerGetter(modernPlayerGetter, player);
+                if (modernPlayer != null
+                    && modernStealthAvailableMethod.Invoke(modernPlayer, null) is bool modernValue)
+                    return modernValue;
+            }
+            if (classic1457StealthAvailableMethod != null)
+            {
+                object classicPlayer = classic1457PlayerGetter?.Invoke(player, null);
+                if (classicPlayer != null
+                    && classic1457StealthAvailableMethod.Invoke(classicPlayer, null) is bool classicValue)
+                    return classicValue;
+            }
+            if (classic142PlayerGetter != null)
+            {
+                object classicPlayer = classic142PlayerGetter.Invoke(player, null);
+                float maximum = GetFloat(classic142StealthField, classicPlayer);
+                float current = GetFloat(classic142StealthCurrentField, classicPlayer);
+                return maximum > 0f && current >= maximum;
+            }
+            return false;
+        }
+        /// <summary>
+        /// 把生成的本工程弹幕标记为潜行攻击，并同步写入现代与 CalRD 的外部全局弹幕字段。
+        /// 经典 1.4.2.101 没有对应的全局弹幕字段，因此只保留本工程接口标记。
+        /// </summary>
+        public static void MarkStealthStrike(Projectile projectile)
+        {
+            if (projectile == null)
+                return;
+            Initialize();
+            if (projectile.ModProjectile is IStealthStrikeProjectile local)
+                local.StealthStrike = true;
+            TrySetExternalProjectileFlag(projectile, modernGlobalProjectileGetter
+                , modernProjectileStealthStrikeField);
+            TrySetExternalProjectileFlag(projectile, classic1457GlobalProjectileGetter
+                , classic1457ProjectileStealthStrikeField);
+        }
+        /// <summary>
+        /// 把生成的本工程弹幕标记为盗贼弹幕，并同步写入外部全局弹幕的盗贼类型字段；
+        /// 现代自定义伤害职业与缺失该字段的分支会安全跳过。
+        /// </summary>
+        public static void MarkRogueProjectile(Projectile projectile)
+        {
+            if (projectile == null)
+                return;
+            Initialize();
+            TrySetExternalProjectileFlag(projectile, classic1457GlobalProjectileGetter
+                , classic1457ProjectileRogueField);
+            TrySetExternalProjectileFlag(projectile, classic142GlobalProjectileGetter
+                , classic142ProjectileRogueField);
+        }
+        /// <summary>通过缓存的泛型读取方法写入外部全局弹幕布尔字段，缺失时安全跳过。</summary>
+        private static void TrySetExternalProjectileFlag(Projectile projectile
+            , MethodInfo getter, FieldInfo field)
+        {
+            if (projectile == null || getter == null || field == null
+                || field.FieldType != typeof(bool))
+                return;
+            object globalProjectile = getter.Invoke(projectile, null);
+            field.SetValue(globalProjectile, true);
         }
         /// <summary>把当前潜行值设置为最大潜行的指定比例，供镜子闪避恢复。</summary>
         public static void RestoreRogueStealth(Player player, float remainingFraction)
@@ -384,7 +569,17 @@ namespace CalamityRebirth.Utilities
                     modernEclipseMirrorField = FindField(modernPlayerType, "eclipseMirror");
                     modernRogueVelocityField = FindField(modernPlayerType, "rogueVelocity");
                     modernStealthStrikeThisFrameField = FindField(modernPlayerType, "stealthStrikeThisFrame");
+                    modernStealthAvailableMethod = modernPlayerType.GetMethod("StealthStrikeAvailable"
+                        , BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
                     modernPlayerGetter = CreatePlayerGetter(modernPlayerType);
+                }
+                modernGlobalProjectileType = FindGlobalProjectileType(modernMod
+                    , "CalamityGlobalProjectile");
+                if (modernGlobalProjectileType != null)
+                {
+                    modernProjectileStealthStrikeField = FindField(modernGlobalProjectileType
+                        , "stealthStrike");
+                    modernGlobalProjectileGetter = CreateGlobalProjectileGetter(modernGlobalProjectileType);
                 }
             }
             if (ModLoader.TryGetMod("CalRD", out classic1457Mod))
@@ -396,6 +591,8 @@ namespace CalamityRebirth.Utilities
                     classic1457DamageField = FindField(classic1457PlayerType, "throwingDamage");
                     classic1457CritField = FindField(classic1457PlayerType, "throwingCrit");
                     classic1457VelocityField = FindField(classic1457PlayerType, "throwingVelocity");
+                    classic1457ThrowingAmmoCostField = FindField(classic1457PlayerType
+                        , "throwingAmmoCost");
                     classic1457StealthField = FindField(classic1457PlayerType, "rogueStealthMax");
                     classic1457WearingArmorField = FindField(classic1457PlayerType, "wearingRogueArmor");
                     classic1457Stealth75CostField = FindField(classic1457PlayerType, "stealthStrike75Cost");
@@ -407,7 +604,21 @@ namespace CalamityRebirth.Utilities
                     classic1457DarkGodSheathField = FindField(classic1457PlayerType, "darkGodSheath");
                     classic1457EclipseMirrorField = FindField(classic1457PlayerType, "eclipseMirror");
                     classic1457StealthStrikeThisFrameField = FindField(classic1457PlayerType, "stealthStrikeThisFrame");
+                    classic1457StealthAvailableMethod = classic1457PlayerType.GetMethod(
+                        "StealthStrikeAvailable", BindingFlags.Public | BindingFlags.NonPublic
+                        | BindingFlags.Instance);
                     classic1457PlayerGetter = CreatePlayerGetter(classic1457PlayerType);
+                }
+                classic1457GlobalProjectileType = FindGlobalProjectileType(classic1457Mod
+                    , "CalamityGlobalProjectile");
+                if (classic1457GlobalProjectileType != null)
+                {
+                    classic1457ProjectileStealthStrikeField = FindField(
+                        classic1457GlobalProjectileType, "stealthStrike");
+                    classic1457ProjectileRogueField = FindField(
+                        classic1457GlobalProjectileType, "rogue");
+                    classic1457GlobalProjectileGetter = CreateGlobalProjectileGetter(
+                        classic1457GlobalProjectileType);
                 }
             }
             if (ModLoader.TryGetMod("CalamityModClassicPreTrailer", out classic142Mod))
@@ -427,6 +638,15 @@ namespace CalamityRebirth.Utilities
                     classic142StealthField = FindField(classic142PlayerType, "rogueStealthMax");
                     classic142StealthCurrentField = FindField(classic142PlayerType, "rogueStealth");
                     classic142PlayerGetter = CreatePlayerGetter(classic142PlayerType);
+                }
+                classic142GlobalProjectileType = FindGlobalProjectileType(classic142Mod
+                    , "CalamityGlobalProjectile");
+                if (classic142GlobalProjectileType != null)
+                {
+                    classic142ProjectileRogueField = FindField(
+                        classic142GlobalProjectileType, "rogue");
+                    classic142GlobalProjectileGetter = CreateGlobalProjectileGetter(
+                        classic142GlobalProjectileType);
                 }
             }
         }
@@ -490,6 +710,29 @@ namespace CalamityRebirth.Utilities
                     && candidate.GetParameters().Length == 0);
             return method?.MakeGenericMethod(playerType);
         }
+        /// <summary>按短类型名查找全局投掷弹幕类。</summary>
+        private static Type FindGlobalProjectileType(Mod mod, string typeName)
+        {
+            try
+            {
+                return mod.Code.GetTypes().FirstOrDefault(type =>
+                    type.Name == typeName && type.IsSubclassOf(typeof(GlobalProjectile)));
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                return ex.Types.FirstOrDefault(type => type != null && type.Name == typeName
+                    && type.IsSubclassOf(typeof(GlobalProjectile)));
+            }
+        }
+        /// <summary>构建 Projectile.GetGlobalProjectile&lt;T&gt; 的封闭泛型方法。</summary>
+        private static MethodInfo CreateGlobalProjectileGetter(Type globalType)
+        {
+            MethodInfo method = typeof(Projectile).GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .FirstOrDefault(candidate => candidate.Name == "GetGlobalProjectile"
+                    && candidate.IsGenericMethodDefinition
+                    && candidate.GetParameters().Length == 0);
+            return method?.MakeGenericMethod(globalType);
+        }
         /// <summary>调用缓存的泛型 GetModPlayer 方法并返回目标 ModPlayer 或 null。</summary>
         private static object InvokePlayerGetter(MethodInfo getter, Player player)
         {
@@ -511,6 +754,15 @@ namespace CalamityRebirth.Utilities
             if (field == null || target == null)
                 return 0f;
             return field.GetValue(target) is float value ? value : 0f;
+        }
+        /// <summary>读取字段中的整数或浮点值；字段缺失或类型不符时返回零。</summary>
+        private static float GetNumber(FieldInfo field, object target)
+        {
+            if (field == null || target == null)
+                return 0f;
+            object value = field.GetValue(target);
+            return value is float floatValue ? floatValue
+                : value is int intValue ? intValue : 0f;
         }
         /// <summary>在字段为 float 时直接写入指定浮点值。</summary>
         private static void SetFloat(FieldInfo field, object target, float value)

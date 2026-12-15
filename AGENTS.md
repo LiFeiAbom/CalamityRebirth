@@ -5,7 +5,7 @@
 > 绝学法杖、速射机枪、P90 与鬼妖村正 Revamped，
 > 不进行其他武器的全量或随机移植。
 > 当前版本：`0.1.3.2`
-> 当前代码规模：420 个手写 C# 文件，空行数 0
+> 当前代码规模：440 个手写 C# 文件，空行数 0
 > 最近审计（2026-12-12）：纯编译与完整构建均 0 警告、0 错误；隐式同名贴图 257 个类全部命中；
 > 蓝色欧米茄三件套与六条触手已按 `CalamityDemutation` 完整移植，三版本配方与
 > 现代/经典深海重压分发已接通。鸿蒙方舟完整链、禅心剑、北辰鹦哥鱼、绝学法杖与速射机枪
@@ -41,6 +41,10 @@
 - 武器代码移植原则：尽可能完整搬运目标版本的源码行为、数值、绘制层、动画帧、音效、
   贴图、粒子与本地化；只有在 tModLoader API、依赖类型或本工程命名空间无法直接兼容时才做
   最小必要改写，不得先以简化粒子或近似流程替代完整实现。
+- 每件内容移植完毕、向用户汇报或进入下一件内容前，必须执行要素核查：目标版本的基础面板与
+  战斗行为、配方/获取与制作站、稀有度/售价/研究解锁、贴图尺寸与 SHA-256、隐式同名资源、
+  中英文本地化结构、三灾厄分支兼容、联网与 PvP 路径、编译和完整构建。发现偏差必须先修正并
+  写入开发日志，不得只凭旧日志或旧版本源码直接判定完成。
 - 每项内容移植开始前必须由用户明确指定目标版本；不得沿用上一项内容的版本或自行选择版本。
 - 每项移植与适配必须同时覆盖 `CalamityMod`、`CalamityModClassicPreTrailer` 与 `CalRD` 三个已支持分支；
   配方、获取、制作站与外部材料查找不得只为单一版本注册。
@@ -2074,3 +2078,1374 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
   - 采用现代 2.2.4 五件常驻工具结构，还是 CalRD 1.4.5.7 旧随机工具结构。
   - 若采用现代版，1.4.2.101 分支的配方与获取如何覆盖。
   - 经济采用现代 HotPink/2 铂金 80 金，还是旧版 5 铂金口径。
+## 49. 2026-12-13 光阴时流伞链逐件恢复：太阳精灵法杖
+- 用户确定采用 CalRD 1.4.5.7 路线，并要求逐件移植、每完成一件暂停汇报。
+  本次只完成链条最下位的 `SunSpiritStaff` 独立闭环，后续太阳神法杖尚未开始。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/SunSpiritStaff.cs`
+  - `Content/Projectiles/Summon/SolarPixie.cs`
+  - `Content/ModBuffs/Buffs/SolarSpirit.cs`
+- 战斗行为按 1.4.5.7：
+  - 12 召唤伤害、10 魔力、35 帧使用时间、1.15 击退，重复使用会清除旧太阳精灵并只保留一只。
+  - 太阳精灵占用 1 个仆从栏，悬浮于玩家头顶 60 像素，以 50 帧间隔向 700 像素内目标发射
+    原版热射线；本体无接触伤害，并包含反重力位置、光源、生成太阳焰尘和固定发光绘制。
+  - 动态召唤伤害刷新只记录生成时的投影伤害与通用/召唤加算倍率，再按倍率比例更新，
+    避免装备变化后重复乘算。
+- 经济采用现代对应口径：原版蓝色稀有度、1 金售价、研究解锁 1 次。
+- 三版本配方只在材料可用时注册：
+  - 现代：砂岩砖×20 + 原生 `StormlionMandible`×2 @ 铁砧。
+  - 经典 1.4.2.101 与 CalRD：砂岩砖×20 + 各自原生 `DesertFeather`×2 @ 铁砧。
+- 经济与配方复核：蓝色稀有度在现代源码中对应 `RarityBlueBuyPrice`，即 1 金，与本工程一致；
+  现代 1.4.4 曾使用琥珀、蚁狮上颚和棕榈木，但 2.1 源码及本机 `2026.6.3.4` 包均采用
+  砂岩砖与风暴蚁狮上颚，因此不沿用旧版现代配方。
+- 物品、弹幕和 Buff 三张贴图与 CalRD 1.4.5.7 原件 SHA-256 完全一致：
+  - `SunSpiritStaff.png`：`4085587066A7AE5ED114A92CF3D74448769170D9512AE80320C194CF4333FDC7`
+  - `SolarPixie.png`：`D450463D1B957FB6752276E62508E4708C38FC32D021B6723ED707B0290721ED`
+  - `SolarSpirit.png`：`18A76C0D1098FF3ADF3FF1AB6FC30604B7EA82CF778A663A08062A64F0F36AD2`
+- 中英文均补齐物品名、说明、弹幕名和 Buff 名；Hjson 严格解析后双方均为 698 条路径，
+  差异为 0。
+- 当前验证：完整构建 0 警告、0 错误；新增 3 个 C# 文件空行数 0；
+  263 个隐式同名贴图类全部命中；完整构建已重新生成 `CalamityRebirth.tmod`。
+- 本次改动尚未提交，按要求在此暂停，等待下一件物品 `SunGodStaff`。
+## 50. 2026-12-13 光阴时流伞链逐件恢复：太阳神法杖
+- 已在硬原则中加入“移植完毕后要素核查”，本次按该原则完成 `SunGodStaff` 独立闭环；
+  后续天狼星尚未开始。
+- 新增 4 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/SunGodStaff.cs`
+  - `Content/Projectiles/Summon/SolarGod.cs`
+  - `Content/Projectiles/Summon/SolarBeam.cs`
+  - `Content/ModBuffs/Buffs/SolarSpiritGod.cs`
+- 战斗行为按 CalRD 1.4.5.7：
+  - 60 召唤伤害、10 魔力、25 帧使用时间、1.25 击退；重复使用会清除旧太阳神精灵并只保留一只。
+  - 太阳神精灵占用 1 个仆从栏，悬浮于玩家头顶 60 像素，以 30 帧间隔向 700 像素内目标发射光束。
+  - 光束为 4×4、15 速度、220 额外更新、200 帧寿命和单次穿透，并连续生成四枚太阳尘。
+  - 保留反重力位置修正、强光、生成太阳焰尘、固定发光绘制和动态召唤伤害刷新。
+- 经济按现代后继 `VengefulSunStaff`：浅紫色稀有度、35 金售价、研究解锁 1 次。
+- 三版本配方只在本工程太阳精灵法杖和对应原生精华存在时注册：
+  - 现代：太阳精灵法杖 + `EssenceofSunlight`×5 + 三王魂各×3 @ 秘银砧。
+  - 经典 1.4.2.101 与 CalRD：太阳精灵法杖 + 各自 `EssenceofCinder`×5 + 三王魂各×3 @ 秘银砧。
+- 物品、太阳神精灵与 Buff 三张贴图尺寸分别为 64×64、74×90、32×32，
+  SHA-256 均与 CalRD 1.4.5.7 原件一致：
+  - `SunGodStaff.png`：`30EEE4C2B909439D5D81FC3924E37A246BF2AC206B694718A92D27F51C6F54E3`
+  - `SolarGod.png`：`F8111C521D53DE1D16BE8641BBBCD0785CED03E3D7B1C04FCF96EDD4EAC13F9F`
+  - `SolarSpiritGod.png`：`144CBD138438580E688BD77D09775CAE02BC86ABF6717EBFEE02ACF69708B093`
+- 中英文补齐物品、弹幕与 Buff 节点；严格解析均为 704 条路径，差异为 0。
+- 联网与 PvP 路径已核查：仆从设置 `netImportant`，生成与索敌由所属客户端执行，光束登记为召唤弹幕，
+  目标筛选仅接受可追踪 NPC；该武器没有额外自定义 PvP 伤害入口。
+- 当前验证：完整构建 0 警告、0 错误；新增 4 个 C# 文件空行数 0；
+  267 个隐式同名贴图类全部命中；完整构建已重新生成 `CalamityRebirth.tmod`。
+- 本次改动尚未提交，按要求在此暂停，等待下一件物品 `Sirius`。
+## 51. 2026-12-13 光阴时流伞链逐件恢复：天狼星
+- 已完成 `Sirius` 独立闭环；后续萨罗斯附身尚未开始。
+- 新增 5 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/Sirius.cs`
+  - `Content/Projectiles/Summon/SiriusMinion.cs`
+  - `Content/Projectiles/Summon/SiriusBeam.cs`
+  - `Content/Projectiles/Summon/SiriusExplosion.cs`
+  - `Content/ModBuffs/Buffs/SiriusBuff.cs`
+- 战斗行为按 CalRD 1.4.5.7，并按用户后续修正固定栏位与基础伤害：
+  - 600 召唤伤害、60 魔力、10 帧使用时间、3 击退；使用时固定消耗 3 个仆从栏。
+  - 天狼星仆从悬浮于玩家头顶 60 像素，以 30 帧间隔向 7000 像素内目标发射 15 速度贯穿光束。
+  - 光束寿命 1000 帧、220 额外更新、十帧本地命中冷却；伤害按固定三栏的
+    `log(3)+1` 放大，贯穿次数固定为 3。
+  - 命中施加五秒夜灼并生成六十帧星形爆炸；爆炸死亡帧临时扩展至 60×60 范围结算一次伤害，
+    对范围目标施加两秒夜灼。
+- 经济采用现代 `Sirius`：`PureGreenRarity`、1 铂金 75 金、研究解锁 1 次。
+- 三版本配方只在本工程太阳神法杖与原生材料存在时注册：
+  - 现代：`Lumenyl`×5 + `RuinousSoul`×2 + `ExodiumCluster`×12 @ 秘银砧。
+  - 经典 1.4.2.101 与 CalRD：`Lumenite`×5 + `RuinousSoul`×2 +
+    `ExodiumClusterOre`×12 @ 月亮事件制作站。
+- 四份二进制资源均与 CalRD 1.4.5.7 原件 SHA-256 一致：
+  - `Sirius.png`：`5AD82622DC4AA3ED816ADA40A3178AAED145E7362659EDD5597719A5ACA669B9`
+  - `SiriusMinion.png`：`ACA09D3008CAECF9880BA3C48E0CF76404AB93D4F8FC521C57C7FEDC5968380E`
+  - `SiriusBuff.png`：`B1D079288F94EC3AFC0DBFB649B42D3A1493DE8D08EC97F729FDAB877C88C65F`
+  - `StarProj.png`：`31A1D12BE94E3A3FF42FDCAC6079C61199C5E9D47E63336D04A3BDDC30FDDD95`
+- 中英文补齐物品、三个战斗弹幕与 Buff 节点；严格解析均为 711 条路径，差异为 0。
+- 复用并补强公共逻辑：新增三分支 NPC 减益分发 `TryAddCalamityBuff`；
+  同时修正太阳精灵与太阳神精灵原版设置中的 `timeLeft *= 5`，避免初始寿命少于目标版本。
+- 联网与 PvP 路径已核查：仆从 `netImportant`、召唤和索敌由所属客户端执行，光束为本地命中冷却；
+  爆炸范围伤害只在所属客户端结算，目标筛选仅接受 NPC。
+- 构建首次因七个原版尘 ID 使用数字产生分析器警告，已改为
+  `DustID.PurificationPowder` 与 `DustID.RainbowMk2`；重新完整构建 0 警告、0 错误。
+- 新增 5 个 C# 文件空行数 0；272 个隐式同名贴图类全部命中；
+  工程手写 C# 总数为 432；完整构建已重新生成 `CalamityRebirth.tmod`。
+- 本次改动尚未提交，按要求在此暂停，等待下一件物品 `SarosPossession`。
+## 52. 2026-12-13 光阴时流伞链逐件恢复：萨罗斯附身
+- 已完成 `SarosPossession` 独立闭环；光阴时流伞本体与魔法工具尚未开始。
+- 新增 5 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/SarosPossession.cs`
+  - `Content/Projectiles/Summon/RadiantResolutionAura.cs`
+  - `Content/Projectiles/Summon/RadiantResolutionFire.cs`
+  - `Content/Projectiles/Summon/RadiantResolutionOrb.cs`
+  - `Content/ModBuffs/Buffs/RadiantResolutionBuff.cs`
+- 战斗行为按 CalRD 1.4.5.7，并按用户后续修正固定栏位与基础伤害：
+  - 681 召唤伤害、100 魔力、10 帧使用时间、4 击退；使用时固定消耗 4 个仆从栏。
+  - 荣耀光环固定于玩家中心上方 16 像素，1600 像素索敌，并按固定四栏加快旋转。
+  - 太阳伤害倍率按 `log(4, 3)+1` 计算；最终伤害上限 10000。
+  - 每 35 帧发射两枚 15 速度追踪火焰；按 `130×0.9^4` 的间隔生成追踪太阳，
+    最短七帧，并额外呈扇形发射三枚 19 速度火焰。
+  - 火焰追踪半径 1750 像素，消失时扩展至 60×60 并按三分之一显示伤害结算；
+    太阳追踪半径 2000 像素，六帧动画、前三十帧加速、600 帧寿命和四帧本地命中冷却。
+- 经济采用现代 `BurnishedAuricRarity`，即 2 铂金 40 金；研究解锁 1 次。
+- 三版本配方均使用本工程天狼星 + 原生 `DarksunFragment`×50 @ 对应终局熔炉；
+  现代优先星宇砧/嘉登熔炉查询规则，经典两版使用嘉登熔炉。
+- 四份资源与 CalRD 1.4.5.7 原件 SHA-256 一致：
+  - `SarosPossession.png`：`5F508BC35E2D86BA99C162DD40352D72344AA9057FC7D21BA5DF7466E211A470`
+  - `RadiantResolutionAura.png`：`4D97239285B052CA16E0B74A0EE2888C34533683ABA455C36C13A1E919AD7FF2`
+  - `RadiantResolutionOrb.png`：`888D839D4ECE45F883E146AE3094FB7F6702A8CC1D1F34CD6CC75E44D6D43819`
+  - `RadiantResolutionBuff.png`：`4461B6361A97EB35153A2E5E38CCA55B4A982E7B339E17F928F878AE6A3C86FF`
+- 中英文补齐物品、三个弹幕与 Buff 节点；严格解析均为 718 条路径，差异为 0。
+- 公共 `ProjUtil` 新增保持中心不变的 `ExpandHitboxBy`；光环动画按原版
+  `frameCounter > 8` 的节拍使用每帧计数 8 的参数，避免动画慢一帧。
+- 联网与 PvP 路径已核查：光环 `netImportant`，生成、索敌和攻击只在所属客户端执行；
+  火焰范围伤害只在所属客户端结算；所有追踪目标仅接受 NPC。
+- 首次构建发现太阳弹幕缺少 XNA 命名空间，补齐后完整构建为 0 警告、0 错误。
+- 新增 5 个 C# 文件空行数 0；277 个隐式同名贴图类全部命中；
+  工程手写 C# 总数为 437；完整构建已重新生成 `CalamityRebirth.tmod`。
+- 本次改动尚未提交，按要求在此暂停，等待下一件物品 `TemporalUmbrella`。
+## 53. 2026-12-13 光阴时流伞链逐件恢复：尖刺岩法杖
+- 在恢复光阴时流伞本体前发现其配方依赖本地尖刺岩法杖；本次先补齐该阻塞依赖，
+  因此当前尚未开始光阴时流伞与魔法工具。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/SpikecragStaff.cs`
+  - `Content/Projectiles/Summon/Spikecrag.cs`
+  - `Content/Projectiles/Summon/SpikecragSpike.cs`
+- 战斗行为按 CalRD 1.4.5.7：
+  - 56 哨兵伤害、10 魔力、20 帧使用时间、2 击退；在鼠标位置生成哨兵并刷新哨兵上限。
+  - 尖刺岩使用四帧动画，按原版 `frameCounter > 4` 的节拍更新；受重力落地后贴附方块。
+  - 生成后先等待 120 帧，再向 1000 像素内、有视线目标每十帧发射 5–7 枚尖刺。
+  - 尖刺使用六像素 Arrow AI、600 帧寿命、单次穿透和每帧 0.1 的重力。
+- 经济采用现代口径：原版黄色稀有度、60 金售价、研究解锁 1 次；该武器没有合成配方。
+- 获取按三版本原位替换，不额外追加第二次抽取：
+  - 现代与 CalRD 的掠夺者主体为 `RavagerBody`；经典 1.4.2.101 为 `ScavengerBody`。
+  - 普通模式武器池和 `RavagerBag` 中的原生 `SpikecragStaff` 均递归替换为本地类型，
+    保留原概率、条件与选项权重。
+- 掉落递归修复：两份通用替换器遍历 `IEnumerable` 时改为先复制对象快照，
+  避免修改掉落字典期间触发 `Collection was modified`。
+- 三份资源与 CalRD 1.4.5.7 原件 SHA-256 一致：
+  - `SpikecragStaff.png`：`0F0E204A8802D2EDA7616CDAD65DE36AAC5EA1055DD8BECF4B8DB76536F383D9`
+  - `Spikecrag.png`：`8A25EB7A98F563610B534B13D8CE3B64177F25C463514266FECA04727364DA4C`
+  - `SpikecragSpike.png`：`33F8EF421E1BE3E1B1B8EF9DA3D4D3F7FB7C2DD62AF61B794A71A4B08C827E67`
+- 中英文补齐物品与两个弹幕节点；严格解析均为 722 条路径，差异为 0。
+- `ProjUtil` 新增精确贴地检测；动态召唤伤害、四帧动画和所属客户端攻击路径均复用现有公共能力。
+- 当前验证：完整构建 0 警告、0 错误；新增 3 个 C# 文件空行数 0；
+  280 个隐式同名贴图类全部命中；工程手写 C# 总数为 440；
+  完整构建已重新生成 `CalamityRebirth.tmod`。
+- 尚未进游戏回归普通/专家掠夺者掉落入库与尖刺碰撞；本次改动尚未提交。
+- 本地尖刺岩、萨罗斯附身、天狼星、太阳神与太阳精灵前置现已齐全，
+  下一件满足依赖的物品为 `TemporalUmbrella`。
+## 54. 2026-12-13 光阴时流伞 1.4.5.7 完整武器链完成（随后按用户要求移除）
+- 注意：本节记录的是当时完成的实现；该物品及专属资源已因实机卡顿在下一节完整移除。
+- 已完成 `TemporalUmbrella` 本体、魔法帽、八类工具、Buff、获取替换与配方闭环；
+  至此点名恢复链的六件武器全部完成：太阳精灵法杖、太阳神法杖、天狼星、萨罗斯附身、
+  尖刺岩法杖与光阴时流伞。
+- 新增 10 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/TemporalUmbrella.cs`
+  - `Content/Projectiles/Summon/MagicHat.cs`
+  - `Content/Projectiles/Summon/MagicUmbrella.cs`
+  - `Content/Projectiles/Summon/MagicRifle.cs`
+  - `Content/Projectiles/Summon/MagicBullet.cs`
+  - `Content/Projectiles/Summon/MagicHammer.cs`
+  - `Content/Projectiles/Summon/MagicAxe.cs`
+  - `Content/Projectiles/Summon/MagicBird.cs`
+  - `Content/Projectiles/Summon/MagicBat.cs`
+  - `Content/ModBuffs/Buffs/MagicHatBuff.cs`
+- 光阴时流伞按 CalRD 1.4.5.7：
+  - 963 召唤伤害、99 魔力、10 帧使用时间、1 击退；占用并提示 5 个仆从栏。
+  - 同时只能存在一顶本地魔法帽；魔法帽锁定 1500 像素范围，每 5 帧随机生成
+    魔法伞、步枪、锤、斧或鸟，所有临时工具持续 180 帧。
+  - 魔法伞十次穿透，四分之一命中概率生成一至两枚棒球棍。
+  - 魔法步枪九十帧射击循环，每发 6 速度魔法子弹，并使用低音量枪响与主枪响。
+  - 魔法子弹施加 Betsy 诅咒、灵液、死亡标记、护甲碎裂、战争撕裂与低语死亡；
+    灾厄减益只在目标原本未携带时施加，避免缩短已有长时减益。
+  - 魔法锤六次穿透并以 0.25 转向率追踪；魔法斧无限穿透，命中施加灾厄、冰河、
+    瘟疫与圣火；魔法鸟七帧动画、三十帧后追踪；棒球棍保持原版中心绘制。
+- 经济采用现代对应武器：`HotPinkRarity`、2 铂金 80 金、研究解锁 1 次。
+- 三版本配方只在本工程尖刺岩法杖、萨罗斯附身、原生 `ShadowspecBar` 和终局熔炉齐全时注册：
+  尖刺岩法杖 + 萨罗斯附身 + 原版雨伞 + 原版礼帽 + `ShadowspecBar`×4 @ 终局熔炉。
+- 获取替换：现代与 CalRD 的至尊灾厄终局武器池中，原生 `TemporalUmbrella/BensUmbrella`
+  原位替换为本地版本；经典 1.4.2.101 缺少原生物品时安全跳过。
+- 十份二进制资源与 CalRD 1.4.5.7 原件 SHA-256 一致：
+  - `TemporalUmbrella.png`：`B3342410AC2A53067BDB8463E9F242846A0E5DC0DC35740E1548F6D075678C48`
+  - `MagicHat.png`：`C26C0775EF18E4FA7E6E8BE48192DC52C7B0ED9929874711E1927EF386D5CACA`
+  - `MagicUmbrella.png`：`E1C4D1C78E24A5BD6E97E13B3955C96E86E0A85FA9475EFC2D09878ABE0867D3`
+  - `MagicRifle.png`：`48A835D9C319421976A135A37373BC2527176F634D0A516536CC036CD2F9CDD2`
+  - `MagicHammer.png`：`9BF56CA253456DD6F0AD166B47D22F5F5E39EF0808420D22D31A773654242B60`
+  - `MagicAxe.png`：`82365AAFA0C9975A0F14DF3617991BE28A4E075392061F753E15E4AFA8F5E09E`
+  - `MagicBird.png`：`C7C7E2F24DAB8CDB16ECBC4FB03E6303E627A69E11B8C6D3C5C240F322100A61`
+  - `BloodClotFriendly.png`：`7143D77608E914F7FA9B260CC38BD272F827F8B49EF81B370364C8BDB28900FD`
+  - `MagicBat.png`：`E56FC950D189CF1BE08AE4AD5F00C34FCC19615359C6D3CFBC4A80DA08E1B378`
+  - `MagicHatBuff.png`：`E565B6B17F9880736403CC7712BAACFCA8A23454CD5F57108C1144ACF99226FB`
+- 公共工具补齐 `MinionHoming`、`MinionAntiClump` 与旧版 `ChargingMinionAI`；
+  `CalamityCompatUtil` 补齐 NPC/PvP 三分支减益分发和“仅在缺失时施加”入口。
+- 中英文补齐物品、Buff 与八个弹幕节点；严格解析均为 734 条路径，差异为 0。
+- 动画节拍按原版修正：魔法鸟使用 `frameCounter > 6` 参数 6，魔法帽和所有太阳类
+  召唤物均补回原版 `timeLeft *= 5`。
+- 联网与 PvP 路径已核查：魔法帽和主要工具设置 `netImportant`，攻击生成只在所属客户端执行；
+  魔法伞、魔法斧和魔法子弹拥有独立 PvP 减益入口；索敌只接受 NPC。
+- 当前验证：完整构建 0 警告、0 错误；新增 10 个 C# 文件空行数 0；
+  290 个隐式同名贴图类全部命中；工程手写 C# 总数为 450；
+  完整构建已重新生成 `CalamityRebirth.tmod`。
+- 仍需进游戏回归：
+  - 三版本魔法帽召唤与五栏占用、随机工具节拍、唯一性与重载。
+  - 魔法伞棒球棍、步枪六种减益、锤斧穿透和鸟的追踪。
+  - 三版本配方与嘉登熔炉/宇宙砧显示。
+  - 至尊灾厄武器池原位替换、权重和其他终局武器不掉落。
+  - 单机、多人、PvP 下的工具同步、伤害归属与减益分发。
+- 本次全部改动尚未提交；六件武器链已完成代码和静态/构建闭环。
+## 55. 2026-12-13 按用户要求移除光阴时流伞
+- 用户实机观察到移植后再次出现卡顿，要求先删除光阴时流伞这一件物品。
+  本次只移除光伞专属闭环，保留太阳精灵法杖、太阳神法杖、天狼星、萨罗斯附身与尖刺岩法杖。
+- 删除 20 个文件：
+  - `TemporalUmbrella` 本体及贴图。
+  - `MagicHat`、`MagicUmbrella`、`MagicRifle`、`MagicBullet`、`MagicHammer`、
+    `MagicAxe`、`MagicBird`、`MagicBat` 及对应贴图。
+  - `MagicHatBuff` 及图标。
+  - 魔法子弹专用 `BloodClotFriendly.png`。
+- 移除光伞专属共享代码：`MinionHoming`、`MinionAntiClump`、`ChargingMinionAI`、
+  PvP 三分支减益入口及“仅缺失时施加”减益入口。
+- 移除至尊灾厄终局武器池的 `TemporalUmbrella/BensUmbrella` 原位替换。
+- 移除物品、Buff 与八个魔法弹幕的全部中英文节点。
+- 移除前备份：
+  `C:\Users\28155\AppData\Local\Temp\CalamityRebirth_umbrella_removed_20261213_163738.zip`。
+- 删除后核查：
+  - 可执行代码、掉落 Hook 和本地化中无光伞及魔法工具残留引用。
+  - 中英文均为 722 条本地化路径，差异为 0。
+  - 280 个隐式同名贴图类全部命中。
+  - 工程恢复为 440 个手写 C# 文件，新增文件空行数 0。
+  - 完整构建 0 警告、0 错误，`CalamityRebirth.tmod` 已重新生成。
+- 当前仍需由用户进游戏确认卡顿是否消失；尚未重新加入光伞。
+## 56. 2026-12-13 按遗产版行为恢复光阴时流伞
+- 用户指定采用 `CalamityInheritance-Beta2.0` 的遗产版随机工具体系，配方按 CalRD 1.4.5.7，
+  本体基础伤害固定 963，删除全部天顶种子内容，并且不接入至尊灾厄掉落替换。
+- 新增 10 个手写 C# 文件：
+  - `Content/Items/Weapons/Summon/TemporalUmbrella.cs`
+  - `Content/Projectiles/Summon/MagicHat.cs`
+  - `Content/Projectiles/Summon/MagicUmbrella.cs`
+  - `Content/Projectiles/Summon/MagicRifle.cs`
+  - `Content/Projectiles/Summon/MagicBullet.cs`
+  - `Content/Projectiles/Summon/MagicHammer.cs`
+  - `Content/Projectiles/Summon/MagicAxe.cs`
+  - `Content/Projectiles/Summon/MagicBird.cs`
+  - `Content/Projectiles/Summon/MagicBat.cs`
+  - `Content/ModBuffs/Buffs/MagicHatBuff.cs`
+- 本体采用 HotPink 稀有度、2 铂金 80 金、99 魔力、10 帧使用时间、1 击退与 5 栏占用；
+  不包含配置伤害、Zenith 伤害、Zenith 配方或 `CalamitousEssence` 直接制作路径。
+- 三版本配方统一在本地尖刺岩法杖、萨罗斯附身、原生 `ShadowspecBar` 和终局熔炉齐全时注册：
+  尖刺岩法杖 + 萨罗斯附身 + 原版雨伞 + 原版礼帽 + `ShadowspecBar`×4 @ 终局熔炉。
+- 战斗行为按遗产版：
+  - 魔法帽固定于玩家头顶，1500 像素索敌，每 5 帧随机释放一件魔法工具。
+  - 随机工具为魔法伞、魔法步枪、魔法锤、魔法斧与魔法鸟，寿命均为 180 帧。
+  - 魔法伞十次穿透，四分之一命中概率生成一至两枚棒球棍。
+  - 魔法步枪九十计数射击循环，弹速 6，并使用低音量枪响与主枪响。
+  - 魔法子弹施加 Betsy 诅咒、灵液、死亡标记与两次护甲碎裂。
+  - 魔法锤六次穿透并以 0.25 转向率追踪；魔法斧无限穿透并施加灾厄、冰河、瘟疫与圣火。
+  - 魔法鸟七帧动画、三十帧后追踪；棒球棍维持遗产版盗贼伤害分类与中心绘制。
+- 十份二进制资源与 `CalamityInheritance-Beta2.0` 原件 SHA-256 完全一致：
+  - `TemporalUmbrella.png`：`B3342410AC2A53067BDB8463E9F242846A0E5DC0DC35740E1548F6D075678C48`
+  - `MagicHat.png`：`C26C0775EF18E4FA7E6E8BE48192DC52C7B0ED9929874711E1927EF386D5CACA`
+  - `MagicUmbrella.png`：`E1C4D1C78E24A5BD6E97E13B3955C96E86E0A85FA9475EFC2D09878ABE0867D3`
+  - `MagicRifle.png`：`48A835D9C319421976A135A37373BC2527176F634D0A516536CC036CD2F9CDD2`
+  - `MagicBullet.png`：`7143D77608E914F7FA9B260CC38BD272F827F8B49EF81B370364C8BDB28900FD`
+  - `MagicHammer.png`：`9BF56CA253456DD6F0AD166B47D22F5F5E39EF0808420D22D31A773654242B60`
+  - `MagicAxe.png`：`82365AAFA0C9975A0F14DF3617991BE28A4E075392061F753E15E4AFA8F5E09E`
+  - `MagicBird.png`：`C7C7E2F24DAB8CDB16ECBC4FB03E6303E627A69E11B8C6D3C5C240F322100A61`
+  - `MagicBat.png`：`E56FC950D189CF1BE08AE4AD5F00C34FCC19615359C6D3CFBC4A80DA08E1B378`
+  - `MagicHatBuff.png`：`E565B6B17F9880736403CC7712BAACFCA8A23454CD5F57108C1144ACF99226FB`
+- 公共工具重新补齐 `MinionAntiClump`、旧版 `ChargingMinionAI` 与 PvP 三支减益入口；
+  随机工具类型数组改为在静态初始化时缓存，避免每次生成时重复分配。
+- 中英文节点严格通过 Hjson 解析，双方均为 734 条叶子路径，差异为 0。
+- 联网与 PvP 路径已核查：帽子、伞、步枪与斧设置 `netImportant`，生成和索敌由所属客户端执行；
+  魔法伞、魔法斧和魔法子弹拥有 PvP 命中入口，索敌只接受 NPC。
+- 当前验证：全量重建 0 警告、0 错误；新增 10 个 C# 文件空行数为 0；
+  新增 10 个隐式同名贴图全部命中；工程手写 C# 总数为 450；
+  `CalamityRebirth.tmod` 已重新生成。
+- 未接入至尊灾厄掉落替换；仍需进游戏回归三版本配方、随机工具密度、减益分发、多人同步与 PvP。
+## 57. 2026-12-14 临时会话记忆：光噬者链与超新星预研
+- 本次因突发任务临时封装。当前修改全部未提交、未推送；工作区原本已有召唤物链等用户改动，
+  后续不得擅自提交、回滚或覆盖这些无关文件。
+- 本轮工作口径：
+  - 武器战斗行为、弹幕、动画、贴图、音效与目标配方结构优先取自 CalRD 1.4.5.7。
+  - 经济要素核查改看 `D:\Game\Terraria\ReferenceMod\CalamityModPublic-1.4.4-release`，
+    不再以现代 2.1 作为经济依据。
+  - 材料尽量软依赖外部灾厄，只本地移植用户点名的武器及其专属弹幕；不得顺手复刻整条材料体系。
+  - 空贴图弹幕统一复用现有 `CalamityRebirth/Content/Projectiles/InvisibleProj`，
+    不得再新增同名或新的空贴图文件。
+- `Photoviscerator` 1.4.5.7 武器链已全部完成：
+  - `Terra Flameburster`：用户指定伤害 78；当前为黄色/80 金（1.4.5.7 经济，尚待按现代 1.4.4 补核）；
+    弹幕 `TerraFireGreen`；现代配方映射 Wildfire Bloom，经典配方为生命碎片×7 + 炽热精华×5。
+  - `Meowthrower`：用户指定伤害 48；当前为浅红/12 金（1.4.5.7 经济，尚待现代 1.4.4 补核）；
+    蓝粉双焰 `MeowFire/MeowFire2`；血肉墙原生普通与专家袋掉落已原位替换。
+  - `Mephetic Sprayer`：伤害 110；当前为黄色/80 金（1.4.5.7 经济，尚待现代 1.4.4 补核）；
+    无省弹；`CorossiveFlames`；经典分支替换瘟疫使者歌莉娅掉落，现代分支补其合成路径。
+  - `Brimstone Flamesprayer`：用户指定伤害 74；当前为青柠/60 金（1.4.5.7 经济，尚待现代 1.4.4 补核）；
+    无省弹；`BrimstoneFireFriendly`；三个分支灾难逻辑同名掉落已原位替换。
+  - `Elemental Eruption`：用户指定伤害 127；绿松石 `TurquoiseRarity`、1 铂金 20 金
+    （仍为 1.4.5.7 经济口径，需按现代 1.4.4 复核）；弹幕 `TerraFireGreen2`；
+    经典分支吞四把底层喷火器 + 银河奇点×5 + 夜明锭×5，现代分支按对应重命名路线注册。
+  - `Cleansing Blaze`：用户指定伤害 290；战斗与资产取 1.4.5.7，经济按现代 1.4.4 为
+    `CosmicPurpleRarity`、2 铂金；旧版 `EssenceFire`；已新增手持发光层
+    `Systems/Graphic/CleansingBlazeHeldGlowLayer.cs`；三版本配方分别注册。
+  - `Halley's Inferno`：伤害 1666；战斗取 1.4.5.7 单发彗星，经济按现代 1.4.4 为
+    `PureGreenRarity`、1 铂金 75 金；`HalleysComet` 保留 NPC 与 PvP 的 `Nightwither`。
+  - `Photoviscerator`：用户指定伤害 495；战斗取 1.4.5.7；经济按现代 1.4.4 为
+    `ExoticRainbowRarity`、2 铂金 40 金；已恢复左键双发 `ExoFire`、光弹成对判定、
+    `ExoLightBomb`、`ExoSpark`、右键 `ExoLightBurst`、五枚环绕 `ExoLight`、旧版外神减益组与 PvP。
+- 新增经济稀有度 `Content/Rarities/ExoticRainbowRarity.cs`。其当前是工程内轻量三色循环实现，
+  价格显式为 2 铂金 40 金；若后续要求逐像素复刻 1.4.4 tooltip 离屏泛光，再单独补强。
+- 运行日志位置：
+  `D:\Game\Steam\steamapps\common\tModLoader\tModLoader-Logs\client.log`。
+  最近一次运行曾因 `ExoLight`、`ExoLightBomb`、`ExoLightBurst` 未覆盖 `Texture` 而报告
+  `AssetLoadException` / `MissingResourceException`；已全部改为复用现有 `InvisibleProj`，
+  未新增空贴图。`ExoSpark` 继续使用正式 28×42 三帧贴图。
+- 最新完整构建为 0 警告、0 错误，`CalamityRebirth.tmod` 已重新生成；尚未再次进游戏读取
+  修复后的日志，也未提交。
+- 下一项 `Supernova / 超新星` 仅完成预研，未写代码，用户尚未点名目标版本：
+  - 若后续延续当前习惯，应默认候选为“1.4.5.7 战斗与资产 + 现代 1.4.4 经济”，但移植前仍需用户明确版本。
+  - 1.4.5.7 物品：34×36、伤害 2250、使用 24、击退 8、弹速 16、红底 + Violet 自定义稀有度、
+    2 铂金 50 金；投掷 `SupernovaBomb`，潜行攻击飞行中每 8 帧产生追踪能量。
+  - 1.4.5.7 弹幕族：`SupernovaBomb`、`SupernovaBoom`、`SupernovaHoming`、`SupernovaSpike`。
+    `SupernovaBomb` 复用武器贴图；`SupernovaBoom.png` 为 2040×1640（5×4 帧，每帧 408×410）；
+    `SupernovaHoming` 可用现有 `InvisibleProj`；`SupernovaSpike` 需要 `BallisticPoisonBombSpike` 贴图。
+  - 1.4.5.7 配方是六件盗贼武器/投掷物 + 圣金源锭×4：
+    `Totality Breakers + Ballistic Poison Bomb + Shock Grenade×200 + Penumbra
+     + Star of Destruction + Sealed Singularity + Auric Bar×4 @ 嘉登熔炉`。
+  - 完整下位武器链共 12 件：`Supernova`、`TotalityBreakers`、`BallisticPoisonBomb`、
+    `ShockGrenade`、`Penumbra`、`StarofDestruction`、`SealedSingularity`、
+    `ConsecratedWater`、`DesecratedWater`、`SpentFuelContainer`、`SeafoamBomb`、`DuststormInABottle`。
+  - 分支关系：`TotalityBreakers = 燃烧瓶×50 + Solar Veil×10 + ConsecratedWater + DesecratedWater
+     + SpentFuelContainer`；`BallisticPoisonBomb = SeafoamBomb + DepthCells×10 + SulphurousSand×20
+     + Tenebris×10`；`SealedSingularity = DuststormInABottle + DarkPlasma×3`；
+    `DuststormInABottle` 继续消耗 `GrandScale`（材料，不是武器）。
+  - 现代 1.4.4 已将 `Supernova` 重做成 106×112、伤害 5200、70 帧周期、右键持握蓄力、
+    专属爆炸/蓄力音效的新武器，经济为 `ExoticRainbow`、2 铂金 40 金。
+  - 当前工程中上述 12 件均未实现。本次突发任务结束后，第一件事应是向用户确认
+    `Supernova` 目标版本，或按用户新指示处理突发任务。
+## 58. 2026-12-14 Supernova 链逐件恢复：Seafoam Bomb
+- 用户确认走 CalRD 1.4.5.7 路线并从最底层逐件移植；本件为链内第一件，其余 11 件尚未实现。
+- 新增三分支盗贼潜行公共能力：
+  - `Utilities/IStealthStrikeProjectile.cs` 为本地潜行弹幕提供统一标记接口。
+  - `DamageUtil.StealthStrikeAvailable(Player)`：现代与 CalRD 调用原生方法，经典 1.4.2.101
+    按当前潜行达到上限判断。
+  - `DamageUtil.MarkStealthStrike(Projectile)`：写入本工程接口，并反射同步现代与 CalRD 的
+    `CalamityGlobalProjectile.stealthStrike`；经典 1.4.2.101 无该字段时安全跳过。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/SeafoamBomb.cs`
+  - `Content/Projectiles/Rogue/SeafoamBombProj.cs`
+  - `Content/Projectiles/Rogue/SeafoamBubble.cs`
+- 战斗行为与资产按 1.4.5.7：12 伤害、25 帧、绿色稀有度、2 金；普通爆炸生成一个海沫泡，
+  潜行投掷速度 ×4/3、256 范围并生成五个随机偏移海沫泡；海沫泡每 60 拍伤害翻倍。
+- 经济按现代 1.4.4 复核：绿色、2 金、非专家、研究解锁 1 次，当前实现一致。
+- 配方三版本分别注册：CalRD 与 Classic 为炸弹×25 + SeaPrism×10 @ 铁砧；
+  Modern 1.4.4 另加 Pearl Shard。
+- 三份贴图 SHA-256 与 CalRD 1.4.5.7 原件一致：
+  - `SeafoamBomb.png` 26×44：`154CED436FA828364627E54F985B04800D8B36DB1998823F37703DC6BA822620`
+  - `SeafoamBombProj.png` 14×20：`BFABBFE5C3E59A6E63A6DECF6FCB32ECAEFCD46A59FC0D07AE23DB82898209E3`
+  - `CoralBubble.png` 28×28：`0AC5159AD1F5A00D2B6C27004EF93D4DBAC752548CCDE9773F4334F93B9AC1F1`
+- 完整构建 0 警告、0 错误；新增 C# 文件无空行；改动未提交、未推送。
+## 59. 2026-12-14 Supernova 链逐件恢复：Ballistic Poison Bomb
+- 本件为 `Supernova` 链第二件，依赖本地 `Seafoam Bomb` 已完成。
+- 新增 4 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/BallisticPoisonBomb.cs`
+  - `Content/Projectiles/Rogue/BallisticPoisonBombProj.cs`
+  - `Content/Projectiles/Rogue/BallisticPoisonBombSpike.cs`
+  - `Content/Projectiles/Rogue/BallisticPoisonCloud.cs`
+- `ProjUtil` 新增 `RandomVelocity`；复用已有 `StickToTiles` 与 `ExpandHitboxBy`。
+- 战斗行为按 CalRD 1.4.5.7：伤害 50、26 帧、普通单发；潜行攻击一次扇形投出 3 枚；
+  主弹粘附方块并重力下坠，爆炸生成 3–4 枚半伤毒刺与 8–12 个四分之一伤毒云；
+  毒刺与毒云对 NPC/PvP 均施加 240 帧矿毒。
+- 经济按现代 1.4.4 复核并应用：青柠色、45 金、非专家、研究解锁 1 次。
+- 三版本配方分别注册：
+  - CalRD：本工程 Seafoam Bomb + DepthCells×10 + SulphurousSand×20 + Tenebris×10 @ 秘银砧。
+  - Modern 1.4.4：Seafoam Bomb + SulphurousSand×10 + Voidstone×10 + DepthCells×20 @ 秘银砧。
+  - Classic 1.4.2.101：DepthCells×10 + SulphurousSand×20 + Tenebris×10 @ 秘银砧。
+- 四张正式贴图与 CalRD 1.4.5.7 原件 SHA-256 一致：
+  - `BallisticPoisonBomb.png` 30×38：`02BF70D710471434CB0E8F7BCF0E044DBB92A2CB2B08AA0E7C2135CD2738D2AD`
+  - `BallisticPoisonBombProj.png` 20×26：`11F832A68DB1D06B98D6A21F08EF1F58D3D488DAF77AA2EC441A1D856C58C6A5`
+  - `BallisticPoisonBombSpike.png` 10×24：`A37E22269A949437FAC484D86BF1492AB25960B3057AF1F93320AAD39968446B`
+  - `BallisticPoisonCloud.png` 40×560：`EEF0A7F91FA6A493E653814FD261BB6361DCFD4B49BB7BAEEE9CC686A66E8356`
+- `BallisticPoisonBombSpike.png` 后续由 `SupernovaSpike` 共享，不得重复导入。
+- 完整构建 0 警告、0 错误；新增 C# 文件无空行；改动未提交、未推送。
+- Supernova 链已完成 2/12，下一件可按支流移植 `Duststorm in a Bottle`。
+## 60. 2026-12-14 Supernova 链逐件恢复：Duststorm in a Bottle
+- 本件为 `Supernova` 链第三件，是 `Sealed Singularity` 的直接前置；已完成。
+- 新增 4 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/DuststormInABottle.cs`
+  - `Content/Projectiles/Rogue/DuststormInABottleProj.cs`
+  - `Content/Projectiles/Rogue/DuststormCloud.cs`
+  - `Content/Projectiles/Rogue/DuststormCloudStealth.cs`
+- 战斗行为按 CalRD 1.4.5.7，用户指定基础伤害 110；25 帧周期、击退 5、弹速 12。
+  普通爆炸生成 20–30 个普通沙尘云，潜行翻倍并改用冷却 4 帧、衰减 0.998、淡出更慢的潜行沙尘云。
+- 经济按现代 1.4.4 复核并应用：青柠色、45 金、非专家、研究解锁 1 次。
+- 三版本配方：
+  - CalRD 与 Classic 1.4.2.101：Holy Water×20 + GrandScale + 原版 Sandstorm in a Bottle @ 秘银砧。
+  - Modern 1.4.4：LemonNade + AncientCloth×2 + GrandScale @ 秘银砧。
+- 两张正式贴图 SHA-256 均与 CalRD 1.4.5.7 原件一致：
+  - `DuststormInABottle.png` 20×24：`03A0B9957F4A647B939AD5DAF9DBEA9C6434D6BBD4DC089B0037CFAD80C9EE6B`
+  - `DuststormCloud.png` 38×56：`59CE4BAB652110091EFAF70F2E6CFC4E97056B4C18E5FB0103684912759E8989`
+- `DuststormInABottleProj` 复用物品贴图，`DuststormCloudStealth` 复用普通云贴图；未新增空贴图。
+- 完整构建 0 警告、0 错误；新增 C# 文件无空行；改动未提交、未推送。
+- Supernova 链已完成 3/12，下一件可直接移植 `Sealed Singularity`。
+## 61. 2026-12-14 Supernova 链逐件恢复：Sealed Singularity
+- 本件为 `Supernova` 链第四件，依赖本地 `Duststorm in a Bottle` 已完成。
+- 新增 4 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/SealedSingularity.cs`
+  - `Content/Projectiles/Rogue/SealedSingularityProj.cs`
+  - `Content/Projectiles/Rogue/SealedSingularityGore.cs`
+  - `Content/Projectiles/Rogue/SealedSingularityBlackhole.cs`
+- 战斗行为按 CalRD 1.4.5.7，用户指定基础伤害 260；25 帧周期、击退 5、弹速 12，
+  主弹 34×34、一次穿透、180 帧寿命，前 70 帧旋转且之后每帧减速 0.96。
+- 主弹消失时由所属客户端播放碎裂音效并生成黑洞与 3 枚四分之一伤碎片；
+  碎片 25×25、300 帧寿命，受 0.27 重力且竖直速度上限 16，按 `ai[0]` 使用三张碎片贴图。
+- 黑洞 7 帧动画、88×90 判定、5 帧同类静态受击免疫；普通范围 500、吸力 0.1，
+  潜行范围 1000、吸力 0.25，初始 `ai[0] = -180` 额外延长 180 帧；
+  超过 300 帧后缩放与不透明度每帧乘 0.95，缩放不大于 0.05 时销毁；PvP 命中施加 300 帧 `Blackout`。
+- 黑洞潜行标志通过额外 AI 数据同步到各端，并在接收端镜像当前加载灾厄分支的潜行标记；
+  主弹生成潜行黑洞后设置 `netUpdate` 确保同步。
+- `CalamityCompatUtil` 新增 `ShouldAffectNPC`：已加载现代或 CalRD 时缓存并调用其原生静态判定，
+  单独运行或 Classic 1.4.2.101 缺少该方法时使用原版敌怪过滤兜底；`SuperDummyNPC` 按类型名弱依赖识别。
+- `DamageUtil` 新增经典分支盗贼武器面板、暴击与 CalRD 使用速度倍率接口；本件已接入，
+  Supernova 链前三件尚未回改这项基类结算。
+- 经济按现代 1.4.4 复核并应用：`TurquoiseRarity` 绿松石稀有度、1 铂金 50 金、非专家、研究解锁 1 次。
+- 三版本配方：
+  - CalRD 1.4.5.7：本工程 `Duststorm in a Bottle` + `DarkPlasma×3` @ 远古操纵机。
+  - Modern 1.4.4：本工程 `Duststorm in a Bottle` + `DarkPlasma×3` @ 秘银砧。
+  - Classic 1.4.2.101：无原生武器，使用本工程前置 + 原生 `DarkPlasma×3` @ 远古操纵机。
+- 五张正式贴图 SHA-256 与 CalRD 1.4.5.7 原件一致：
+  - `SealedSingularity.png` 34×34：`AB6FC9443B419C6F6CB42619C3155EAA2D0757B38DA52A5AFF2D7B8FEA2B6EA5`
+  - `SealedSingularityBlackhole.png` 88×630：`449C31E40C81F60B1DFB80EA4AEFAE3ABDE53D0003E9D49680B64278EEC14A7C`
+  - `SealedSingularityGore.png` 26×24：`704121039CB2B16F78399C81D6E9B93F38D1F46155B8F309F43E9DF199A9421F`
+  - `SealedSingularityGore2.png` 14×26：`60EE52CC2666AD03469AE01ABC2E12C490EB15619B5D2E83E7694179A4051639`
+  - `SealedSingularityGore3.png` 26×16：`8135C451EDF17545D476302211A98687701B50E9F2CAA22F907539EA5E290C5C`
+- `SealedSingularityProj` 复用物品贴图；碎片与黑洞使用五张正式图中的四张，未新增空贴图。
+- 完整构建 0 警告、0 错误；新增 C# 文件无空行；改动未提交、未推送。
+- Supernova 链已完成 4/12，下一件可按链路检查 `Consecrated Water`。
+## 62. 2026-12-14 会话封装：暂停在 Supernova 链第四件之后
+- 当前分支 `master`，HEAD 为 `b3c043f`；本轮所有改动均未提交、未推送。
+- 工作区原本已包含光噬者链、Supernova 前三件、召唤物链等大量未提交改动，均须保留，
+  新会话不得回滚、清理或顺手提交无关文件。
+- 本会话已完成 `Sealed Singularity` 第四件并停止；目标版本为 CalRD 1.4.5.7 战斗行为，
+  经济采用现代 `CalamityModPublic-1.4.4-release` 的绿松石稀有度与 1 铂金 50 金，
+  用户指定基础伤害 260。
+- 本会话新增：封印奇点物品、主弹、碎片、黑洞四个 C# 文件及五张对应贴图；
+  修改 `CalamityCompatUtil.cs`、`DamageUtil.cs`、`CalamityRebirth.cs`、双语本地化与工程记忆。
+- `SealedSingularity` 已完成静态核查与完整构建：0 警告、0 错误；新 C# 文件无空行；
+  五张贴图尺寸与 SHA-256 均与 CalRD 原件一致；未新增空贴图。
+- 尚未进行进游戏回归：黑洞对多类敌怪的牵引过滤、普通/潜行吸力差异、多人同步与 PvP `Blackout`
+  仍只完成源码核对和编译验证。
+- 已知后续口径：`DamageUtil` 新增的经典分支盗贼伤害、暴击与 CalRD 使用速度倍率仅接入本件，
+  Supernova 前三件尚未回改；若要求四件行为完全一致，需由用户确认后再统一补核。
+- 早先 `Photoviscerator` 链的 `ExoLight`、`ExoLightBomb`、`ExoLightBurst` 已改用现有
+  `Content/Projectiles/InvisibleProj`，但修复后尚未重新读取游戏客户端日志确认。
+- 新会话恢复时：Supernova 链完成 4/12，下一步先检查第 5 件 `Consecrated Water`；
+  保持“先检查、经用户确认后再移植，移植后按现代 1.4.4 核查经济”的节奏。
+## 63. 2026-12-14 Supernova 链逐件恢复：Consecrated Water
+- 本件为 `Supernova` 链第五件，沿用户已确认的 CalRD 1.4.5.7 战斗与资产路线恢复，
+  经济按现代 1.4.4 复核；本件完成后暂停，未继续移植后续物品。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/ConsecratedWater.cs`
+  - `Content/Projectiles/Rogue/ConsecratedWaterProjectile.cs`
+  - `Content/Projectiles/Rogue/BlueFlamePillar.cs`
+- 战斗行为按 1.4.5.7：四十八点盗贼伤害、二十九帧周期、四点五击退与十五基础弹速；
+  瓶子判定二十二乘三十四、一次穿透、二百帧寿命，前七十五帧匀速旋转，之后竖直速度低于十时
+  每帧增加零点一五。消失时生成三十粒蓝色水晶尘并播放碎裂音效，从顶部向下搜索最多八十格；
+  命中实心物块时以图格左上角为位置生成等伤害、二点击退的火柱。潜行打击会写入次 AI 参数并
+  标记潜行状态，在顶部左右各随机偏移五十六至一百零八像素后生成三道火柱。
+- 火柱判定八十乘三百二十二、无限穿透、一百八十帧寿命且关闭物块碰撞；三列六行共十八帧，
+  每七次更新推进一格，播放完后销毁；首帧上移半个高度，使中心对齐地面落点，并以固定白色与
+  原尺寸从整张图集中裁剪绘制。
+- 经济按现代 1.4.4 复核并应用：原版粉色稀有度、二十金、研究解锁 1 次。
+- 三版本配方按实际加载分支注册：
+  - Modern 1.4.4：`HolyWater×100 + AnyAdamantiteBar×5 + CrystalShard×10 + SoulofLight×7`
+    @ 秘银砧。
+  - CalRD 1.4.5.7：`HolyWater×100 + HallowedBar×5 + CrystalShard×20 + SoulofLight×7`
+    @ 秘银砧。
+  - Classic 1.4.2.101：无原生物品，采用与 CalRD 相同的原版材料结构
+    `HolyWater×100 + HallowedBar×5 + CrystalShard×20 + SoulofLight×7` @ 秘银砧。
+- 两张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `ConsecratedWater.png` 22×34：`F958572622F87B278AF8B483522EF6184C9023863946A9F225C607C9825062E7`
+  - `BlueFlamePillar.png` 240×1932：`FB1D666A63BAD8A341A3D92F7E75AB4213304D2AB1352C4C38412D8DBBBB11A6`
+- `ConsecratedWaterProjectile` 复用物品贴图，未新增空贴图；火柱贴图为三列六行原始图集。
+- 联网与 PvP 路径已核查：潜行状态写入可同步的 `ai[1]`，并同步兼容接口与已加载灾厄分支的
+  潜行标记；仅所属客户端生成火柱，避免服务端重复生成；瓶子和火柱均保持友方盗贼伤害，
+  可以命中 PvP 玩家，没有额外减益结算。
+- 中英文补齐物品、投掷物与火柱节点；严格解析后双方均为 786 条结构路径，类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增 3 个 C# 文件
+  空行数为 0；工程手写 C# 总数为 493。
+- 尚未进游戏回归：普通与潜行命中/撞墙/超时三种消失路径、无地面不生成火柱、三根火柱的
+  随机偏移范围、三人称同步、PvP 伤害与三版本配方显示。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 5/12，下一件可继续补
+  `DesecratedWater` 或 `SpentFuelContainer`。
+## 64. 2026-12-14 Supernova 链逐件恢复：Desecrated Water
+- 本件为 `Supernova` 链第六件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产，
+  经济按现代 1.4.4 复核；本件完成后继续暂停，未开始后续物品。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/DesecratedWater.cs`
+  - `Content/Projectiles/Rogue/DesecratedWaterProj.cs`
+  - `Content/Projectiles/Rogue/DesecratedBubble.cs`
+- 战斗行为按 1.4.5.7：五十五点盗贼伤害、二十九帧周期、四点五击退与十二基础弹速；
+  普通攻击沿用默认单发，潜行攻击生成一枚主弹并写入潜行标记。主弹判定二十五乘二十五、
+  一次穿透、三百帧寿命，并使用飞刀类投掷 AI。
+- 主弹消失时播放碎裂音效并生成十粒暗色尘与二十组双速紫色魔尘；普通形态生成五至十枚魔泡，
+  潜行形态生成十至十五枚，每枚造成主弹一半伤害与一点击退，并在次 AI 参数写入起始延迟标记。
+- 魔泡判定二十乘二十、一次穿透、一百二十帧寿命且关闭物块碰撞；每帧放大零点零零二，
+  透明度高于五十时每帧减二十，降至五十以下后保持当前值；剩余时间超过一百帧时每帧减速
+  百分之零点五。剩余时间不超过一百帧后清除延迟标记，所属玩家存活时追踪六百像素内首个合法目标，
+  追踪速度八、惯性权重二十，并把目标宽高的一半计入搜索半径及使用中心碰撞视线检测。
+- 魔泡在剩余时间不少于一百帧时不能命中 NPC，PvP 命中同样要求剩余时间少于一百帧；
+  潜行魔泡命中 NPC 或 PvP 玩家时施加一百八十帧灵液与诅咒狱火。魔泡消失时播放水泡音效并生成
+  五至八粒向中心汇聚的紫色魔尘。
+- `ProjUtil` 新增 `HomeInNPCFirstTarget`，保留按 NPC 数组顺序选择首个合法目标、附加目标半宽高、
+  中心碰撞检测与惯性权重转向的完整公式；原 `HomeInNPC` 的最优距离行为未改动。
+- 经济按现代 1.4.4 复核并应用：原版粉色稀有度、二十金、研究解锁 1 次。
+- 三版本配方按实际加载分支注册：
+  - Modern 1.4.4：`AnyEvilWater×100 + AnyAdamantiteBar×5 + CursedFlameIchor×5 + SoulofNight×7`
+    @ 秘银砧。
+  - CalRD 1.4.5.7：`AnyEvilWater×100 + HallowedBar×5 + CursedFlameIchor×5 + SoulofNight×7`
+    @ 秘银砧。
+  - Classic 1.4.2.101：该分支没有两个邪恶材料配方组，展开为
+    `(UnholyWater / BloodWater)×100 + HallowedBar×5 + (CursedFlame / Ichor)×5 + SoulofNight×7`
+    的四条组合配方 @ 秘银砧。
+- 两张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `DesecratedWater.png` 22×34：`AAD728694AD6893D85F615ABA54F9A02C7919010FFD80B81FBC707764BB8887E`
+  - `DesecratedBubble.png` 20×20：`CE670EC07DDDEDFB0F8E3E5727DC13DC9FD1A36409F808F9856F742668322ADA`
+- `DesecratedWaterProj` 复用物品贴图，魔泡使用同名正式贴图，未新增空贴图。
+- 联网与 PvP 路径已核查：主弹潜行状态通过 `SendExtraAI` 同步并在各端恢复兼容标记；魔泡的
+  潜行、延迟与减益状态写入由生成端同步的 `ai[0]` / `ai[1]`；只有所属客户端生成魔泡；
+  NPC 与 PvP 命中均经过一百帧门槛并分别施加灵液与诅咒狱火。
+- 中英文补齐物品、主弹与魔泡节点；严格解析后双方均为 790 条结构路径，类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增 3 个 C# 文件与
+  修改后的 `ProjUtil` 均无空行和尾随空白；工程手写 C# 总数为 496。
+- 尚未进游戏回归：五至十五枚魔泡数量区间、半伤与一点击退、飞天/穿墙/落地生成、透明度和减速、
+  一百帧不可命中门槛、首个目标追踪与物块遮挡、潜行减益、多人同步及三版本配方显示。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 6/12，下一件应补 `SpentFuelContainer`，
+  之后即可满足 `TotalityBreakers` 的本地前置链。
+## 65. 2026-12-14 Supernova 链逐件恢复：Spent Fuel Container
+- 本件为 `Supernova` 链第七件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产，
+  经济按现代 1.4.4 复核；本件完成后继续暂停，未开始后续物品。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/SpentFuelContainer.cs`
+  - `Content/Projectiles/Rogue/SpentFuelContainerProjectile.cs`
+  - `Content/Projectiles/Rogue/SulphuricNukesplosion.cs`
+- 武器本体为五十盗贼伤害、三十五帧周期、四点五击退、十五弹速；
+  普通与潜行都生成判定二十二乘三十四、一次穿透、二百帧寿命的主弹，潜行状态写入首 AI 参数。
+  主弹前七十五帧匀速旋转，之后竖直速度低于十时每帧增加零点一五。
+- 主弹消失时生成三十粒硫海酸尘并播放碎裂音效；所属客户端从顶部向下搜索最多八十格，
+  命中实心物块后生成等伤害、二点击退的核爆。潜行状态随主弹与核爆通过额外 AI 同步。
+- `SulphuricNukesplosion` 判定一百四十乘二百九十、无限穿透、三百帧寿命、关闭物块碰撞、
+  初始透明度二百五十五，并启用每十一帧同类静态受击冷却。贴图为两列七行共十四帧，
+  每六次更新推进一格，首帧上移半个高度使爆炸中心对齐地面；普通形态播放完即销毁。
+- 潜行核爆使用同步的潜行标记进入持续区：动画播放完后把剩余寿命设为九十九帧、位置重新居中、
+  静态受击冷却降为九帧，并在每帧前逻辑调用 `Projectile.Damage()`。持续区最后十五帧逐帧减少尘量；
+  动画后半段每帧增加一或二点尘量，按速度五至二十四、缩放零点五至一点五向四周喷射带
+  `(49, 180, 142)` 颜色的无重力硫海酸尘。
+- 核爆按中心到目标矩形四角的最短距离判断两百像素命中范围，NPC 与 PvP 均生效；
+  命中施加外部 `Irradiated`，普通形态六百帧、潜行形态一千二百帧，继续通过
+  `CalamityCompatUtil.TryAddCalamityBuff` 在三版本间弱依赖查找。
+- `CalamityCompatUtil` 新增外部尘类型缓存与 `GetFirstAvailableDustType`，并在卸载时清空缓存；
+  本件优先使用当前灾厄分支的 `SulfurousSeaAcid` 尘，三分支均缺失时才回退普通绿色尘。
+- `DamageUtil` 新增 `MarkRogueProjectile`，把本工程主弹和核爆同步标记到 CalRD 与经典分支的
+  `CalamityGlobalProjectile.rogue` 字段；现代分支由自定义盗贼伤害职业处理，缺失字段时安全跳过。
+- 经济按现代 1.4.4 复核并应用：原版粉色稀有度、二十金、研究解锁 1 次。
+- 三版本获取路径：
+  - Modern 与 CalRD：在 `CalamityRebirthGlobalNPC` 中递归替换 `CragmawMire` 原生
+    `SpentFuelContainer` 掉落，保留各分支原有的固定、条件、概率与选项权重结构。
+  - CalRD：在 `CalamityRebirthGlobalItem` 中递归替换 `AbyssalCrate` 武器池里的原生物品；
+    现代若存在 `HydrothermalCrate` 且其掉落表含同名原生物品，也原位替换并保留权重。
+  - Classic 1.4.2.101：该分支不存在 `CragmawMire`、对应匣子与原生物品，因此仅在该分支注册
+    `HallowedBar×5 + SoulofNight×7 + (CursedFlame / Ichor)×5 @ MythrilAnvil` 两条兼容配方。
+- 两张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `SpentFuelContainer.png` 22×34：`60D2D71B99C702D678929AF0CF51BA241E8A0D84B0A56A514BCE0E9A957B87F2`
+  - `SulphuricNukesplosion.png` 280×2030：`DEDE63E6D4D98DEAEF144B9A2E1979E1A1089E10AC65B105E2811E3974B16C94`
+- 主弹复用物品贴图，核爆使用同名正式图集；`Irradiated` 不重复造本地同名 Buff，未新增空贴图。
+- 联网与 PvP 路径已核查：主弹和核爆的潜行状态通过 `SendExtraAI` / `ReceiveExtraAI` 同步，
+  只有所属客户端生成核爆；`Projectile.Damage()`、静态命中冷却与角点距离范围均在本地循环中复现；
+  NPC 与 PvP 命中都施加外部辐射减益。
+- 中英文补齐物品、主弹与核爆节点；严格解析后双方均为 794 条结构路径，类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件
+  均无空行和尾随空白；工程手写 C# 总数为 499。
+- 尚未进游戏回归：普通/潜行核爆动画、Hide 后持续区、每帧伤害间隔、酸尘密度与颜色、
+  两百像素角点命中、六百/一千二百帧辐射、CragmawMire 与 AbyssalCrate/HydrothermalCrate 替换、
+  Classic 兼容配方、多人同步及 PvP 路径。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 7/12。`TotalityBreakers` 所需三个本地前置
+  `ConsecratedWater`、`DesecratedWater`、`SpentFuelContainer` 已齐全，下一件可按链路检查
+  `TotalityBreakers`。
+## 66. 2026-12-14 Supernova 链逐件恢复：Totality Breakers
+- 本件为 `Supernova` 链第八件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产，
+  经济按现代 1.4.4 复核；本件完成后继续暂停，未开始后续物品。
+- 新增 5 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/TotalityBreakers.cs`
+  - `Content/Projectiles/Rogue/TotalityFlask.cs`
+  - `Content/Projectiles/Rogue/TotalityTar.cs`
+  - `Content/Projectiles/Rogue/TotalityFire.cs`
+  - `Content/Projectiles/Rogue/TotalMeltdown.cs`
+- 武器本体基础伤害后续按用户要求由五十五调整为六十四，其余为二十八帧周期、五点击退、十二弹速；
+  普通攻击走默认单发生成，潜行攻击手动生成药瓶并同步潜行标记。
+- `TotalityFlask` 判定二十乘二十、一次穿透、一百八十帧寿命，使用燃烧瓶投掷 AI；
+  潜行形态每十帧在所属客户端原地生成一份百分之六十伤害焦油。药瓶每帧按局部偏移点
+  生成火炬尘，消失时仅在所属客户端播放碎裂音效、生成等伤害 `TotalMeltdown`，
+  并喷发暗色尘、烟雾与高速火炬尘，再散射二至三个百分之三十伤害焦油团。
+- `TotalityTar` 判定十四乘十四、无限穿透、三十帧寿命与十帧本地 NPC 受击冷却；
+  前五帧逐步施加重力，贴地时水平速度每帧乘零点九七，低速上升阶段额外乘零点八，
+  下落速度上限十六。命中 NPC 时解除浸油免疫并施加六百帧浸油与二百四十帧着火；
+  PvP 只施加二百四十帧着火。消失时跨端播放火焰音效与尘雾，所属客户端再散射
+  二至三团等伤害火焰。
+- `TotalityFire` 判定十四乘十四、无限穿透、一百二十帧寿命，注册三帧动画、两格历史位置缓存
+  和零号拖尾模式；首帧随机选择动画帧，后续每七次更新推进一格，按抛射或下降状态更新朝向，
+  保留重力、阻尼与速度上限公式。撞到物块时把朝向计时设为十帧且不销毁，命中 NPC 或
+   PvP 玩家时施加一百二十帧着火。绘制按全部历史位置线性衰减透明度并叠加残影。
+- `TotalMeltdown` 判定一百二十乘一百二十二、无限穿透、六十五帧寿命与三十帧本地命中冷却，
+  注册十三帧动画和 `MinionShot` 标记，每五帧推进一格；命中 NPC 或 PvP 玩家时施加三百帧着火。
+  四个新弹幕均通过 `DamageUtil.MarkRogueProjectile` 在首帧同步经典灾厄分支的盗贼全局标记。
+- 经济按现代 1.4.4 复核并应用：青柠色稀有度、四十五金、研究解锁 1 次。
+- 三版本配方按实际加载分支注册：
+  - Modern 1.4.4：`MolotovCocktail×50 + SolarVeil×10 @ MythrilAnvil`。
+  - CalRD 1.4.5.7：`MolotovCocktail×50 + SolarVeil×10 + ConsecratedWater
+    + DesecratedWater + SpentFuelContainer @ MythrilAnvil`。
+  - Classic 1.4.2.101：该分支不存在原生物品与 `SolarVeil`，使用
+    `MolotovCocktail×50 + Ectoplasm×10 + ConsecratedWater + DesecratedWater
+    + SpentFuelContainer @ MythrilAnvil` 的兼容配方。
+- 四张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `TotalityBreakers.png` 30×40：`020D6E7BEB666255793E1E1BCE478A2C4E3D18D20A185E59220BE7A13DAC1C74`
+  - `TotalityTar.png` 14×14：`33C6EAD30FF1A1E5771532C9BB0E60921BE9B401AF972D85DF897F60BE155B2D`
+  - `TotalityFire.png` 28×42：`89D1CC5FAF42093B47D5419CCD9A46BD20D67E2AD2A6BEE4460B4ABF0AE3713B`
+  - `TotalMeltdown.png` 120×1586：`788991E444C6FD6A70A8C8F5BA7508178D0B5D240FB4FDA6A92136FC8A77776F`
+- `TotalityFlask` 复用物品贴图，焦油、火焰和爆炸核心使用同名正式资源，未新增空贴图。
+- 联网与 PvP 路径已核查：药瓶潜行状态通过 `SendExtraAI` / `ReceiveExtraAI` 同步，潜行滴油、
+  爆炸音效与爆炸核心只在所属客户端生成；焦油和火焰弹幕的生成端各自唯一；所有新建弹幕
+  保持友方盗贼伤害，NPC 与 PvP 命中分别执行对应的着火/浸油规则。
+- 中英文补齐物品、药瓶、焦油、火焰与爆炸核心节点；严格解析后双方均为 800 条结构路径，
+  类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增 5 个 C# 文件
+  均无空行和尾随空白；工程手写 C# 总数为 504。
+- 尚未进游戏回归：潜行滴油节拍与数量、药瓶落地散射、焦油铺地与浸油、火焰碰撞不销毁、
+  三帧与十三帧动画、火焰残影绘制、全部着火时长、三版本配方显示以及多人/PvP 路径。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 8/12，剩余 `ShockGrenade`、`Penumbra`、
+  `StarofDestruction` 与 `Supernova`，下一件可按配方依赖先检查 `ShockGrenade`。
+## 67. 2026-12-14 Supernova 链逐件恢复：Shock Grenade
+- 本件为 `Supernova` 链第九件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产；
+  经济以现代 1.4.4 中 `LegacyName("ShockGrenade")` 的对应物品 `DoomsdayDevice` 核查。
+  本件完成后继续暂停，未开始后续物品。
+- 新增 5 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/ShockGrenade.cs`
+  - `Content/Projectiles/Rogue/ShockGrenadeProjectile.cs`
+  - `Content/Projectiles/Rogue/ShockGrenadeBolt.cs`
+  - `Content/Projectiles/Rogue/ShockGrenadeExplosion.cs`
+  - `Content/Projectiles/Rogue/ShockTeslaAura.cs`
+- 武器本体为九十盗贼伤害、十八帧周期、一点击退、七点五弹速；作为消耗品堆叠九百九十九枚，
+  普通攻击走默认单发，潜行攻击手动生成并在各端同步潜行标记。
+- 依据 CalRD 盗贼武器基类补充 `DamageUtil.ConsumeRogueItem`，读取 `throwingAmmoCost`
+  与一次浮点随机数比较；现代与经典分支缺少该字段时保持默认必定消耗。
+- `ShockGrenadeProjectile` 使用十像素判定、一次穿透、一百八十帧寿命；每帧重力增加零点一
+  且上限十六，并沿朝向旋转零点二弧度。撞墙时播放碎块碰撞、把水平/竖直反弹符号写入本地 AI，
+  随后立即销毁。绘制保留本体中心定位与独立十四乘三十发光层。
+- 手雷消失时播放爆炸音效并由所属客户端散射五至十枚半伤追踪电击弹，弹速方向会按撞墙符号翻转、
+  叠加并归一化到十；潜行形态额外播放充能音效并生成四分之一伤害的电击光环，最后生成等伤害范围爆炸。
+- `ShockGrenadeBolt` 使用十像素判定、三次穿透、一百二十帧寿命与四帧动画，每七次更新推进一格，
+  剩余寿命低于五十五帧后启用物块碰撞；潜行电击弹持续寻找最近合法敌怪，每帧追加二次追踪速度
+  并把速度限制为十。命中 NPC 或 PvP 玩家时施加一百八十帧带电；贴图按首 AI 参数选择
+  `ShockGrenadeBolt` 或 `ShockGrenadeBolt2`，消失时生成五粒电弧尘。
+- `ShockGrenadeExplosion` 复用现有 `InvisibleProj` 贴图，使用三百二十像素载体但按中心到目标
+  四角的最短距离执行一百像素范围命中；十帧寿命、一次命中、关闭物块碰撞并免疫水阻，
+  前两帧每帧喷发五十粒八速度蓝色/亮黄色电尘，命中 NPC 或 PvP 玩家施加三百帧带电。
+- `ShockTeslaAura` 使用共享 `TeslaAura` 图集，三列六行十八帧、二百四十帧寿命、九十八像素半径
+  与二十帧本地 NPC 命中冷却；最后二十帧按剩余寿命淡出并补足环向电尘。命中 NPC 施加三百帧带电，
+  并对可受击退的合法目标按方向执行 `Projectile.knockBack - (1 - knockBackResist)` 径向推力，
+  负数截为零；PvP 命中只施加三百帧带电。
+- 四个新弹幕均在首帧通过 `DamageUtil.MarkRogueProjectile` 标记经典灾厄分支的盗贼全局字段。
+- 经济按现代对应物品 `DoomsdayDevice` 复核并应用：黄色稀有度、六十金、研究解锁 1 次。
+- 三版本配方相同：`Grenade×10 + MartianConduitPlating×2 + Nanites×1 @ WorkBenches`，
+  每次产出十枚；没有加载任何支持分支时不注册。
+- 三版本获取路径：
+  - CalRD：递归替换火星暴乱掉落中的原生 `ShockGrenade`，保留军官与六类步兵的普通/专家概率、
+    数量范围与条件结构。
+  - Modern：递归替换对应物品 `DoomsdayDevice` 的掉落，保留现代火星军官与步兵的原概率和数量。
+  - Classic：该分支既无电击手雷也无现代重命名项，为火星军官追加专家 1/3、普通 1/4 的
+    三至八枚掉落，为脑扰乱者、灰咕噜、巨型电击器、火星工程师、射线枪手与鳞甲骑手追加
+    专家 1/4、普通 1/5 的一至四枚掉落。
+- 五张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `ShockGrenade.png` 14×30：`9B91B9A4F6CBC8413833647BF324D991AAF8CDEC891E8BBA558A5A282F9BBA8A`
+  - `ShockGrenadeGlow.png` 14×30：`2003DC30F5F64460C85470D5CD7F0816BACCD9665BD36B2FD0D38C7039B46174`
+  - `ShockGrenadeBolt.png` 12×104：`E51493CDF945E963FFE8BB3A5F1FD792AE3F01D634D39D863DCE307840E5029C`
+  - `ShockGrenadeBolt2.png` 12×104：`54C64A4E490B6EC5183F61092C3209C54AA13120672574D2D706A600D4E54C6F`
+  - `TeslaAura.png` 654×1308：`7EE5FE198A409ED1568E447517526ABE1E4E62E1B6208A206F4FC2B334CB176C`
+- 主弹复用物品贴图，爆炸复用工程现有 `InvisibleProj`，光环复用共享 `TeslaAura`，未新增空贴图。
+- 联网与 PvP 路径已核查：主弹潜行状态通过 `SendExtraAI` / `ReceiveExtraAI` 同步；电击弹、
+  光环和爆炸只由所属客户端生成，避免服务端重复；全部弹幕保持友方盗贼伤害，NPC 与 PvP
+  分别执行带电、击退与光环推力规则。
+- 中英文补齐物品、主弹、电击弹、爆炸与光环节点；严格解析后双方均为 806 条结构路径，
+  类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件
+  均无空行和尾随空白；工程手写 C# 总数为 509。
+- 尚未进游戏回归：撞墙方向翻转、五至十枚电击弹、潜行追踪与光环、两次命中冷却、范围角点、
+  火星掉落替换、工作台一次产出十枚、盗贼弹药消耗概率、多人同步及 PvP 路径。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 9/12，剩余 `Penumbra`、
+  `StarofDestruction` 与 `Supernova`，下一件可按链路检查 `Penumbra`。
+## 68. 2026-12-14 Supernova 链逐件恢复：Penumbra 与基础伤害调整
+- 先按用户要求把 `TotalityBreakers` 的基础伤害从五十五调整为六十四，只修改物品
+  `Item.damage` 与同步文档，其余战斗数值不变。
+- `Penumbra` 为 `Supernova` 链第十件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产，
+  经济按现代 1.4.4 复核；本件完成后继续暂停。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/Penumbra.cs`
+  - `Content/Projectiles/Rogue/PenumbraBomb.cs`
+  - `Content/Projectiles/Rogue/PenumbraSoul.cs`
+- `Penumbra` 本体使用一千六百盗贼伤害、四十帧周期、十六点额外暴击、八击退、八点基础弹速、
+  四十六乘三十二面板与 `SoundID.Item103`；普通攻击走默认单发，潜行攻击根据玩家中心与
+  鼠标世界位置（含反转重力）计算落点，在光标附近以 `(0, -0.5)` 生成炸弹并写入次 AI 参数一。
+- 经济按现代 1.4.4 的 `Penumbra` 复核并应用：`CosmicPurpleRarity` 宇宙紫稀有度、
+  二铂金、研究解锁 1 次。
+- 三版本配方：
+  - Modern 1.4.4：`CosmiliteBar×8 + NightmareFuel×20 + RuinousSoul×6 @ CosmicAnvil`。
+  - CalRD 1.4.5.7：`CosmiliteBar×6 + NightmareFuel×24 + RuinousSoul×6 @ DraedonsForge`。
+  - Classic 1.4.2.101：缺少原生专属物品但材料与嘉登熔炉齐全，使用
+    `CosmiliteBar×6 + NightmareFuel×24 + RuinousSoul×6 @ DraedonsForge`。
+- `PenumbraBomb` 使用三十二像素判定、一百五十帧寿命、三倍更新频率、关闭物块碰撞、
+  忽略水阻与全透明起始；逐帧从二百五十五淡入到十，按速度方向翻转并旋转，
+  每二帧（潜行四帧）生成暗影尘，潜行同时追加随机速度的第二团暗影尘。
+- 炸弹消失时所属客户端按六十度步长释放六枚普通灵魂（主弹百分之十五伤害、击退三），
+  或按四十度步长释放九枚潜行灵魂（百分之八伤害）；初始向量 `(13, 13)` 整体附加
+  负三十至正三十度随机旋转。随后各端喷发七十或一百粒缩放一点六的暗影尘、播放爆炸音效，
+  命中框原地扩为一百一十像素并设置无限穿透与十帧本地冷却，最终以一半伤害执行一次范围命中。
+  PvP 命中施加三百帧失明。
+- `PenumbraSoul` 使用十八像素判定、两次穿透、一百五十帧寿命、双倍更新频率、八十初始透明度、
+  十帧本地 NPC 受击冷却与关闭物块碰撞；每帧生成一粒跟随速度的暗影尘，
+  次 AI 为零时调用 `ProjUtil.HomeInNPCFirstTarget`，以四百像素范围、十二追踪速度、
+  三十五惯性权重和中心碰撞视线寻找首个合法目标。
+- 灵魂命中 NPC 后把速度乘零点四、停止后续追踪、透明度增加二十并封顶二百五十五，
+  再喷发六至十粒暗影尘；消失时喷发三十至四十粒暗影尘。两个弹幕的绘制层均按全部历史位置
+  从百分之百到约百分之五线性衰减透明度并叠加残影。
+- `ProjUtil` 新增 `DrawAllAfterimagesCentered`，统一承载全部历史槽位的中心化残影公式，
+  由 `PenumbraBomb` 与 `PenumbraSoul` 共用；既有 `DrawAfterimages` 行为未修改。
+- 三个新弹幕均通过 `DamageUtil.MarkRogueProjectile` 在首帧写入经典分支盗贼全局标记；
+  炸弹的潜行状态通过 `SendExtraAI` / `ReceiveExtraAI` 同步，灵魂只由所属客户端生成。
+- 两张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `Penumbra.png` 46×32：`FD18EE0C29113613ADB4E8D5AC1AB40DB243026C1EDADFDFC86FCD09E288C64E`
+  - `PenumbraSoul.png` 18×38：`53CC74CA899914665FA42C3CDF8DCCC25EE2A64E542635F98DD495A0C26E73E8`
+- `PenumbraBomb` 复用物品贴图，灵魂使用同名正式贴图，未新增空贴图。
+- 中英文补齐物品、炸弹与灵魂节点；严格解析后双方均为 810 条结构路径，类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件
+  均无空行和尾随空白；工程手写 C# 总数为 512。
+- 尚未进游戏回归：`TotalityBreakers` 的六十四面板、反转重力光标落点、六/九枚灵魂扇面与随机旋转、
+  炸弹淡入和残影、灵魂追踪与两次穿透、范围半伤、PvP 失明、三版本配方及多人同步。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 10/12，剩余 `StarofDestruction` 与
+  `Supernova`，下一件应检查 `StarofDestruction`。
+## 69. 2026-12-14 Supernova 链逐件恢复：Star of Destruction
+- 本件为 `Supernova` 链第十一件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产，
+  经济按现代 1.4.4 复核；本件完成后继续暂停，未开始最终 `Supernova`。
+- 新增 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/StarofDestruction.cs`
+  - `Content/Projectiles/Rogue/DestructionStar.cs`
+  - `Content/Projectiles/Rogue/DestructionBolt.cs`
+- `StarofDestruction` 本体基础伤害后续按用户要求由一百五十调整为四百三十八，其余为三十八帧周期、十击退、五点基础弹速、
+  九十四乘九十四面板与 `SoundID.Item1`；普通攻击走默认单发，潜行攻击手动生成星体并写入
+  次 AI 参数一和同步潜行标记。
+- 经济按现代 1.4.4 复核并应用：原版红色稀有度、一铂金、研究解锁 1 次。
+- 三版本配方：
+  - Modern 1.4.4：原生 `MeldBlob×18 @ LunarCraftingStation`。
+  - CalRD 1.4.5.7：原生 `MeldiateBar×10 @ LunarCraftingStation`。
+  - Classic 1.4.2.101：缺少专属物品但材料与制作站齐全，使用
+    `MeldiateBar×10 @ LunarCraftingStation`。
+- `DestructionStar` 使用九十四像素绘制尺寸、四十七像素圆形判定、十六次穿透、十帧本地
+  NPC 受击冷却、三百帧寿命，并忽略水阻与物块碰撞；每八次更新有八分之一概率生成跟随一半
+  速度的暗色尘，并按水平速度符号每帧旋转八度。命中 NPC 或 PvP 玩家时累计目标数，
+  潜行形态或计数超过十六时固定为十六。
+- 星体消失时播放爆炸音效并生成十团扩张烟雾；所属客户端按当前命中数释放等量毁灭弹，
+  每枚造成星体一半伤害、零击退，并以方向范围一百、速度七至十的随机速度飞出。
+  普通形态未命中目标时不生成毁灭弹，潜行形态固定生成十六枚。
+- `DestructionBolt` 使用十二像素判定、一次穿透、双倍更新频率、三百帧寿命并关闭物块碰撞；
+  初始透明度二百五十五，每帧减少八，透明度低于一百二十八后才允许造成伤害。
+- 毁灭弹在透明度低于一百二十八后以五帧周期扫描三百像素内首个有视线的合法 NPC；
+  四像素内直接自毁，锁定后以三十权重把速度平滑转向目标中心方向的六点速度，
+  目标失效时重置搜索，接近到十像素内时自毁；目标索引写入首 AI 参数并经 `netUpdate` 同步。
+- 毁灭弹消失时保持中心不变，把命中框扩成五十像素、设置无限穿透与十帧本地冷却，
+  执行一次范围伤害并播放爆炸音效；随后生成二十粒高扩散烟雾、四十五轮双速暗尘与九轮
+  四向烟雾 Gore，保留旧式速度倍率和烟雾缩放流程。
+- `DestructionBolt` 保留十格历史位置缓存与一号拖尾模式，并按两步取样绘制残影；
+  `DestructionStar` 保留物品贴图中心绘制；两者均在首帧写入经典分支盗贼全局标记。
+- 两张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `StarofDestruction.png` 94×94：`7F5CB761EB43CA761CDAC22DBB61DCC1B98B1B93C4DF5FF0BB6040CEB8E574CE`
+  - `DestructionBolt.png` 30×106：`F56337E3A311BD756BD8F6AF6641F01C63998619E341859410DFB445F851E3D7`
+- 星体复用物品贴图，毁灭弹使用同名正式贴图，未新增空贴图。
+- 中英文补齐物品、星体与毁灭弹节点；严格解析后双方均为 814 条结构路径，类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件
+  均无空行和尾随空白；工程手写 C# 总数为 515。
+- 尚未进游戏回归：命中计数上限、潜行十六弹、毁灭弹显形与锁定目标、三十权重转向、
+  接近自毁、五十像素爆炸、Gore 与残影、PvP 计数、三版本配方及多人同步。
+- 本次改动尚未提交、未推送；`Supernova` 链已完成 11/12，仅剩最终 `Supernova`。
+## 70. 2026-12-14 Supernova 链完成：Supernova
+- 本件为 `Supernova` 链第十二件，沿既有口径恢复 CalRD 1.4.5.7 战斗与资产，
+  经济按现代 1.4.4 复核；完成后 `Supernova` 链 12/12 件本地闭环全部齐备。
+- 新增 5 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/Supernova.cs`
+  - `Content/Projectiles/Rogue/SupernovaBomb.cs`
+  - `Content/Projectiles/Rogue/SupernovaBoom.cs`
+  - `Content/Projectiles/Rogue/SupernovaHoming.cs`
+  - `Content/Projectiles/Rogue/SupernovaSpike.cs`
+- `Supernova` 本体使用二千二百五十盗贼伤害；攻击周期后续按用户要求由二十四帧调整为十九帧，基础弹速由十六调整为二十，八击退、
+  三十四乘三十六面板与 `SoundID.Item15`；普通攻击走默认单发，潜行攻击手动生成炸弹并同步标记。
+- 经济按现代 1.4.4 复核并应用：`ExoticRainbowRarity` 虹彩稀有度、二铂金四十金、研究解锁 1 次。
+- 三版本配方：
+  - Modern 1.4.4：本工程 `SealedSingularity + StarofDestruction + TotalityBreakers
+    + BallisticPoisonBomb`，加原生 `MiracleMatter` @ 嘉登熔炉。
+  - CalRD 1.4.5.7：本工程 `TotalityBreakers + BallisticPoisonBomb + ShockGrenade×200
+    + Penumbra + StarofDestruction + SealedSingularity`，加原生 `AuricBar×4` @ 嘉登熔炉。
+  - Classic 1.4.2.101：保留六个本地前置，按既有 `CRUtil.TryAddClassicAuricBar` 规则
+    把四块圣金源锭换算为二十金源矿与四份龙魂碎片 @ 嘉登熔炉。
+- `SupernovaBomb` 使用三十四像素判定、一次穿透、二百帧寿命并保留物块碰撞；每帧生成
+  三型能量尘与半强度彩虹灯光，十拍后施加重力并把贴地水平速度每帧乘零点九七。
+  潜行形态每八帧由所属客户端在正上方生成一枚八成伤害追踪能量。
+- 炸弹消失时原地扩为一百二十八像素、播放爆炸音效；所属客户端生成等伤害范围爆炸、
+  三至四枚六成伤害尖刺，以及沿速度方向按六十度扇面成对伸出的六枚五成伤害追踪能量。
+  各端再喷发随机能量尘、九轮双速火炬尘与三轮爆炸烟雾 Gore。
+- `SupernovaBoom` 使用五列四行共二十帧动画、四百零八乘四百一十绘制尺寸、二百零四点五像素
+  角点半径与十六帧本地 NPC 受击冷却；每四帧推进一格并沿中心添加半强度彩虹灯光。
+- `SupernovaHoming` 使用八像素判定、一次穿透，前八十九拍速度每帧乘零点九八且不可命中；
+  九十拍起开启额外更新，以五百像素加目标半宽高、中心碰撞视线、首个合法目标、
+  二十惯性权重与十二期望速度追踪，无目标立即消散。消失时扩成二十四像素并生成
+  `DustID.BoneTorch` 色的三十六粒椭圆爆发尘。
+- `SupernovaSpike` 使用十像素 Nail 判定、三次穿透、三倍更新频率与五帧本地 NPC 冷却，
+  逐帧淡入并循环推进六段十五步彩虹色及对应灯光；消失时扩成三十二像素并生成能量尘与
+  两轮带当前红色通道的彩色火炬尘。
+- `BuffUtil` 新增 NPC 与 PvP 玩家两份 `ApplyExoDebuffs`：原版灵液、诅咒狱火、霜燃、着火
+  各一百二十帧，外部 `ExoFreeze` 三十帧，`BrimstoneFlames`、`GlacialState`、`Plague`、
+  `HolyFlames` 各一百二十帧；缺失的外部减益安全跳过。
+- `ProjUtil` 新增 `GetSupernovaDustType`，固定先二选一、再四分之一替换为第三型彩虹尘的
+  随机顺序；`SupernovaBomb` 等弹幕均复用该入口。
+- 两张正式贴图与 CalRD 1.4.5.7 原件逐字节一致：
+  - `Supernova.png` 34×36：`A1B8177C5B6180420E9225F75CB1876C059558B45AECD74CFB2C81C05B5638EB`
+  - `SupernovaBoom.png` 2040×1640：`6863E5D65A09253E427A4403EE4AF94EF9220EEFDB3D27CF6E6500F1BE8EF620`
+- 炸弹复用物品贴图，追踪能量复用现有 `InvisibleProj`，尖刺复用现有
+  `BallisticPoisonBombSpike`，未新增空贴图。
+- 中英文补齐物品、炸弹、爆炸、追踪能量与尖刺节点；严格解析后双方均为 820 条结构路径，
+  类型与路径差异为 0。
+- 当前验证：完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件
+  均无空行和尾随空白；工程手写 C# 总数为 520。
+- 尚未进游戏回归：潜行飞行能量、炸弹爆炸扇面、追踪能量显形与追踪、二十帧大型爆炸、
+  彩虹尖刺色相与光效、外神减益组、三版本全链配方及多人/PvP 路径。
+- 本次改动尚未提交、未推送；`Supernova` 链 12/12 件已齐备：
+  `Supernova`、`TotalityBreakers`、`BallisticPoisonBomb`、`ShockGrenade`、`Penumbra`、
+  `StarofDestruction`、`SealedSingularity`、`ConsecratedWater`、`DesecratedWater`、
+  `SpentFuelContainer`、`SeafoamBomb`、`DuststormInABottle`。
+## 71. 2026-12-14 按用户要求移除 Supernova 以便排查卡顿
+- 用户反馈游戏再次卡住，要求先删掉 `Supernova` 做隔离测试；本次只移除该武器及其专属链，
+  保留其余 11 件本地前置与所有无关改动。
+- 删除 5 个 C# 文件：
+  - `Content/Items/Weapons/Rogue/Supernova.cs`
+  - `Content/Projectiles/Rogue/SupernovaBomb.cs`
+  - `Content/Projectiles/Rogue/SupernovaBoom.cs`
+  - `Content/Projectiles/Rogue/SupernovaHoming.cs`
+  - `Content/Projectiles/Rogue/SupernovaSpike.cs`
+- 删除 2 张专属贴图：
+  - `Content/Items/Weapons/Rogue/Supernova.png`
+  - `Content/Projectiles/Rogue/SupernovaBoom.png`
+- 移除中英文物品、炸弹、爆炸、追踪能量与尖刺共 6 条本地化节点；
+  严格解析后双方均为 814 条结构路径，类型与路径差异为 0。
+- 移除仅由超新星使用的公共辅助：
+  - `BuffUtil.ApplyExoDebuffs(NPC)` 与 `BuffUtil.ApplyExoDebuffs(Player)`。
+  - `ProjUtil.GetSupernovaDustType` 及其三个私有尘类型常量。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；源码检索无 `Supernova` 类型引用，
+  编译后 `CalamityRebirth.dll` 中也不含 `SupernovaBomb`、`SupernovaBoom`、`SupernovaHoming`
+  或 `SupernovaSpike` 符号；工程手写 C# 总数回到 515。
+- 当前 `Supernova` 链状态回到 11/12，仅最终 `Supernova` 本体及四个专属弹幕不在工作区。
+  若隔离测试仍卡顿，则问题不在当前本地超新星实现；若测试正常，再按本记录恢复或重做。
+- 本次删除未提交、未推送。
+## 72. 2026-12-14 按用户要求移除整条 Supernova 链并保存备份
+- 用户要求完整移除 `Supernova` 链并先保存备份；活动工程现不再包含该链的任何武器、
+  专属弹幕、贴图、本地化、掉落替换或链专用公共辅助。
+- 全链备份位于工程同级目录：
+  `C:\Users\28155\Documents\My Games\Terraria\tModLoader\ModSources\CalamityRebirth-Backups\SupernovaChain_2026-12-14_234559.zip`
+  - 压缩包 SHA-256：`1C2B9D2BFEF8B6E929721581CC33CE5224BBCAC5208833D6A94AE8922761A485`，389,369 字节。
+  - 共 89 个条目：74 个当时活动工程中的链文件（41 个 C#、33 个 PNG/资源）、
+    9 个共享文件快照、`README.txt` 与 `manifest.txt`。
+  - 共享快照包含移除前的 `AGENTS.md`、`CalamityRebirth.cs`、`CalamityCompatUtil.cs`、
+    `DamageUtil.cs`、`ProjUtil.cs`、`CalamityRebirthGlobalNPC.cs`、`CalamityRebirthGlobalItem.cs`
+    与中英文 Hjson，便于后续参考或恢复。
+  - 备份包含除先前已单独移除的 `Supernova` 本体及其四个弹幕之外的其余 11 件本地链物品；
+    最终 `Supernova` 本身不在该压缩包内。
+- 本次删除 74 个活动文件：
+  - 11 个链物品及其贴图/发光贴图与 4 个专属弹幕源码。
+  - 33 个专属 PNG 资源与共享的 `Content/Projectiles/Typeless/TeslaAura.png`。
+  - `Utilities/IStealthStrikeProjectile.cs`。
+- 清理 51 条双语本地化结构路径：11 个物品块与 29 个弹幕显示名；严格解析后中英文均为
+  763 条结构路径，差异为 0。
+- 清理链专用共享代码：
+  - `CalamityCompatUtil` 的 `ShouldAffectNPC`、`IsSuperDummyNPC`、NPC 过滤缓存、
+    外部尘类型缓存与对应清理方法。
+  - `ProjUtil` 的 `RandomVelocity`、`HomeInNPCFirstTarget`、`DrawAllAfterimagesCentered`。
+  - `DamageUtil` 的链专用盗贼武器倍率/暴击/速度、盗贼消耗概率、潜行标记、
+    盗贼全局弹幕字段与相关初始化。
+  - `CalamityRebirthGlobalNPC` 的乏燃料容器、电击手雷/DoomsdayDevice 掉落替换。
+  - `CalamityRebirthGlobalItem` 的乏燃料容器匣子替换。
+  - `CalamityRebirth.Unload` 中对应的尘/NPC 缓存清理调用。
+- 已保留与本链无关的 `AbyssalMirrorProjectile`、`EclipseMirrorBurst`、`NanotechBlade`、
+  `ReaverLifeShard` 等盗贼相关文件。
+- 完整构建 0 警告、0 错误，`CalamityRebirth.tmod` 重新生成为 3,639,617 字节；
+  源码检索与程序集符号检索均无任何链内类型残留，工程手写 C# 总数为 474。
+- 备份已移到工程目录之外，避免 tModLoader 把 ZIP 打进活动 `.tmod`。
+- 本次移除与备份未提交、未推送。
+## 73. 2026-12-15 按用户要求逐件恢复 Supernova 链：Seafoam Bomb
+- 用户要求恢复整条 `Supernova` 链，但采用“恢复一件、用户进游戏测试一件”的方式定位卡顿原因；
+  本次只恢复链内第一件 `Seafoam Bomb / 海沫炸弹`，其余 11 件继续保持移除状态。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 3 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/SeafoamBomb.cs`
+  - `Content/Projectiles/Rogue/SeafoamBombProj.cs`
+  - `Content/Projectiles/Rogue/SeafoamBubble.cs`
+- 只恢复该件所需的最小潜行兼容能力：
+  - 新增 `Utilities/IStealthStrikeProjectile.cs`，供本地弹幕保存潜行分支状态。
+  - `DamageUtil` 重新加入 `StealthStrikeAvailable`、`MarkStealthStrike` 和外部全局弹幕布尔字段写入；
+    现代版与 CalRD 读取各自原生潜行状态和 `CalamityGlobalProjectile` 字段，经典 1.4.2.101
+    按当前潜行达到上限判断并保留本地接口标记。
+  - 没有恢复后续链条使用的 `MarkRogueProjectile`、`RandomVelocity`、`HomeInNPCFirstTarget`、
+    内置盗贼倍率或对 DoomsdayDevice 等物品的替换，避免把其他件的变量带进首件测试。
+- 战斗行为保持原恢复记录：十二点盗贼伤害、二十五帧周期、八点击退与弹速；普通爆炸生成一个
+  海沫泡，潜行投掷加速至四分之三倍并生成五个随机偏移海沫泡；海沫泡每六十拍伤害翻倍。
+- 三版本配方保持原口径：现代 `Bomb×25 + SeaPrism×10 + PearlShard @ Anvils`；
+  经典 1.4.2.101 与 CalRD 为 `Bomb×25 + SeaPrism×10 @ Anvils`。
+- 三张二进制资源恢复后与备份逐字节一致：
+  - `SeafoamBomb.png`：`154CED436FA828364627E54F985B04800D8B36DB1998823F37703DC6BA822620`
+  - `SeafoamBombProj.png`：`BFABBFE5C3E59A6E63A6DECF6FCB32ECAEFCD46A59FC0D07AE23DB82898209E3`
+  - `CoralBubble.png`：`0AC5159AD1F5A00D2B6C27004EF93D4DBAC752548CCDE9773F4334F93B9AC1F1`
+- 中英文 Hjson 严格解析成功，双方均为 767 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件空行数为 0；
+  工程手写 C# 总数变为 478。
+- 本次改动未提交、未推送；等待用户只测试海沫炸弹的合成、普通投掷、潜行投掷、海沫泡伤害翻倍、
+  多人同步与卡顿表现，再决定是否恢复第二件。
+## 74. 2026-12-15 逐件恢复 Supernova 链：Ballistic Poison Bomb
+- 用户已测试海沫炸弹，确认它不是卡顿原因；本次继续恢复链内第二件
+  `Ballistic Poison Bomb / 弹道毒弹`，其余 10 件继续保持移除状态。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 4 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/BallisticPoisonBomb.cs`
+  - `Content/Projectiles/Rogue/BallisticPoisonBombProj.cs`
+  - `Content/Projectiles/Rogue/BallisticPoisonBombSpike.cs`
+  - `Content/Projectiles/Rogue/BallisticPoisonCloud.cs`
+- 共享逻辑只新增本件所需的 `ProjUtil.RandomVelocity`；继续复用上一件已恢复的
+  `StealthStrikeAvailable`、`MarkStealthStrike`、`IStealthStrikeProjectile`，以及现有
+  `StickToTiles` 与 `ExpandHitboxBy`；未恢复后续链条专用的 `HomeInNPCFirstTarget`、
+  `MarkRogueProjectile` 或掉落替换。
+- 战斗行为保持原恢复记录：五十点盗贼伤害、二十六帧周期、六点五击退与十二基础弹速；
+  普通投掷单发，潜行攻击按逐步递减的散布扇形投出三枚。主弹粘附方块并受重力下坠，
+  消失时按一百二十八像素范围爆炸，生成三至四枚半伤毒刺与八至十二个四分之一伤毒云；
+  毒刺与毒云对 NPC/PvP 均施加二百四十帧毒液。
+- 配方按三分支注册：Modern 1.4.4 为本工程海沫炸弹 + `SulphurousSand×10 + Voidstone×10
+  + DepthCells×20 @ MythrilAnvil`；CalRD 1.4.5.7 为本工程海沫炸弹 + `DepthCells×10
+  + SulphurousSand×20 + Tenebris×10 @ MythrilAnvil`；Classic 1.4.2.101 不含海沫炸弹前置，
+  只消耗 `DepthCells×10 + SulphurousSand×20 + Tenebris×10 @ MythrilAnvil`。
+- 四张贴图恢复后尺寸与 SHA-256 均与备份一致：
+  - `BallisticPoisonBomb.png` 30×38：`02BF70D710471434CB0E8F7BCF0E044DBB92A2CB2B08AA0E7C2135CD2738D2AD`
+  - `BallisticPoisonBombProj.png` 20×26：`11F832A68DB1D06B98D6A21F08EF1F58D3D488DAF77AA2EC441A1D856C58C6A5`
+  - `BallisticPoisonBombSpike.png` 10×24：`A37E22269A949437FAC484D86BF1492AB25960B3057AF1F93320AAD39968446B`
+  - `BallisticPoisonCloud.png` 40×560：`EEF0A7F91FA6A493E653814FD261BB6361DCFD4B49BB7BAEEE9CC686A66E8356`
+- 中英文 Hjson 严格解析成功，双方均为 772 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件空行数为 0；
+  工程手写 C# 总数变为 482。
+- 本次改动未提交、未推送；等待用户只测试弹道毒弹的三版本配方、粘墙与爆炸、毒刺/毒云数量与
+  伤害、二百四十帧毒液、普通与潜行投掷、多人/PvP 以及卡顿表现，再决定是否恢复第三件。
+## 75. 2026-12-15 逐件恢复 Supernova 链：Duststorm in a Bottle
+- 用户已测试弹道毒弹，确认它不是卡顿原因；本次继续恢复链内第三件
+  `Duststorm in a Bottle / 瓶中沙尘暴`，其余 9 件继续保持移除状态。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 4 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/DuststormInABottle.cs`
+  - `Content/Projectiles/Rogue/DuststormInABottleProj.cs`
+  - `Content/Projectiles/Rogue/DuststormCloud.cs`
+  - `Content/Projectiles/Rogue/DuststormCloudStealth.cs`
+- 本件没有新增共享代码：继续复用上一件恢复的 `ProjUtil.RandomVelocity`，以及前两件已经恢复的
+  `StealthStrikeAvailable`、`MarkStealthStrike` 和 `IStealthStrikeProjectile`。
+- 战斗行为保持原恢复记录：用户指定的 110 点盗贼伤害、25 帧周期、5 点击退与 12 基础弹速；
+  投掷物使用飞刀 AI、20 像素判定和 180 帧寿命，消失时生成十五粒沙尘。普通爆炸生成 20–30 个
+  普通沙尘云；潜行爆炸数量翻倍，并改用命中冷却 4 帧、速度衰减 0.998、淡出更慢的潜行沙尘云。
+- 三版本配方：CalRD 与 Classic 1.4.2.101 使用 `HolyWater×20 + GrandScale
+  + SandstorminaBottle @ MythrilAnvil`；Modern 1.4.4 使用 `LemonNade + AncientCloth×2
+  + GrandScale @ MythrilAnvil`。
+- 两张二进制资源恢复后尺寸与 SHA-256 均与备份一致：
+  - `DuststormInABottle.png` 20×24：`03A0B9957F4A647B939AD5DAF9DBEA9C6434D6BBD4DC089B0037CFAD80C9EE6B`
+  - `DuststormCloud.png` 38×56：`59CE4BAB652110091EFAF70F2E6CFC4E97056B4C18E5FB0103684912759E8989`
+- 中英文 Hjson 严格解析成功，双方均为 777 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增 C# 文件空行数为 0；
+  工程手写 C# 总数变为 486。
+- 本次改动未提交、未推送；等待用户只测试瓶中沙尘暴的三版本配方、普通与潜行云数量、淡出与
+  命中冷却、持续连投时云体累积、多人/PvP 以及卡顿表现，再决定是否恢复第四件。
+## 76. 2026-12-15 逐件恢复 Supernova 链：Sealed Singularity
+- 用户已测试瓶中沙尘暴，确认它没有问题，并提醒移植时继续严格注意链条。本次恢复链内第四件
+  `Sealed Singularity / 封印奇点`；其本地直接前置为已恢复的 `Duststorm in a Bottle`。
+  `Totality Breakers` 仍缺圣化之水、亵渎之水与乏燃料容器三件本地前置，没有提前恢复。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 4 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/SealedSingularity.cs`
+  - `Content/Projectiles/Rogue/SealedSingularityProj.cs`
+  - `Content/Projectiles/Rogue/SealedSingularityGore.cs`
+  - `Content/Projectiles/Rogue/SealedSingularityBlackhole.cs`
+- 只恢复本件所需的两组共享能力：
+  - `DamageUtil` 新增 `ApplyRogueWeaponDamage`、`GetRogueWeaponCritBonus` 与
+    `GetRogueWeaponUseSpeedMultiplier`，为经典两个分支补上独立盗贼面板、暴击和 CalRD 使用速度修正；
+    没有恢复后续乏燃料容器所需的消耗品判定，也没有恢复后续件的 `MarkRogueProjectile`。
+  - `CalamityCompatUtil` 新增 `ShouldAffectNPC`、`IsSuperDummyNPC`、原生 NPC 牵引过滤委托缓存、
+    超级假人类型缓存和原版兜底筛选；`CalamityRebirth.Unload` 同步调用 `ClearNpcBindings`。
+- 战斗行为保持原恢复记录：用户指定 260 点盗贼伤害、25 帧周期、5 点击退与 12 基础弹速；
+  主弹 34×34、一次穿透、180 帧寿命，前 70 帧旋转，之后每帧减速至百分之九十六。主弹消失时生成
+  黑洞与 3 枚四分之一伤害碎片；碎片 25×25、300 帧寿命，每帧重力 0.27、竖直速度上限 16，
+  并分别使用三张碎片贴图。
+- 黑洞为七帧动画、88×90 判定与五帧同类静态受击免疫；普通范围 500、吸力 0.1，潜行范围 1000、
+  吸力 0.25，并以初始 `ai[0] = -180` 延长 180 帧。活动超过 300 帧后缩放与不透明度每帧乘 0.95，
+  缩放不大于 0.05 时销毁；PvP 命中施加 300 帧原版 `Blackout`。
+- 配方按三分支注册：CalRD 1.4.5.7 为本工程瓶中沙尘暴 + `DarkPlasma×3 @ LunarCraftingStation`；
+  Modern 1.4.4 为本工程瓶中沙尘暴 + `DarkPlasma×3 @ MythrilAnvil`；Classic 1.4.2.101 没有原生
+  对应物，使用本工程前置 + `DarkPlasma×3 @ LunarCraftingStation`。
+- 五张二进制资源恢复后尺寸与 SHA-256 均与备份一致：
+  - `SealedSingularity.png` 34×34：`AB6FC9443B419C6F6CB42619C3155EAA2D0757B38DA52A5AFF2D7B8FEA2B6EA5`
+  - `SealedSingularityBlackhole.png` 88×630：`449C31E40C81F60B1DFB80EA4AEFAE3ABDE53D0003E9D49680B64278EEC14A7C`
+  - `SealedSingularityGore.png` 26×24：`704121039CB2B16F78399C81D6E9B93F38D1F46155B8F309F43E9DF199A9421F`
+  - `SealedSingularityGore2.png` 14×26：`60EE52CC2666AD03469AE01ABC2E12C490EB15619B5D2E83E7694179A4051639`
+  - `SealedSingularityGore3.png` 26×16：`8135C451EDF17545D476302211A98687701B50E9F2CAA22F907539EA5E290C5C`
+- 中英文 Hjson 严格解析成功，双方均为 782 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件空行数为 0；
+  工程手写 C# 总数变为 490；当前 Supernova 链已恢复 4/12。
+- 本次改动未提交、未推送；等待用户只测试封印奇点的三版本配方、普通/潜行黑洞的时长与吸力、
+  NPC 过滤与视线、碎片重力/三贴图、缩放消失、多人同步、PvP 失明和卡顿表现，再恢复下一条
+  符合依赖关系的支流前置。
+## 77. 2026-12-15 逐件恢复 Supernova 链：Consecrated Water
+- 用户已测试封印奇点，确认它没有问题；本次按依赖关系继续恢复 `Totality Breakers` 的第一件
+  本地前置 `Consecrated Water / 圣化之水`。本件没有额外本地武器前置，使用原版材料与已加载的
+  灾厄分支材料；`Totality Breakers` 仍缺亵渎之水与乏燃料容器，没有提前恢复。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 3 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/ConsecratedWater.cs`
+  - `Content/Projectiles/Rogue/ConsecratedWaterProjectile.cs`
+  - `Content/Projectiles/Rogue/BlueFlamePillar.cs`
+- 本件没有新增共享代码：继续复用已恢复的 `StealthStrikeAvailable`、`MarkStealthStrike`、
+  `IStealthStrikeProjectile` 与经典分支盗贼面板/暴击/使用速度接口。
+- 战斗行为保持原恢复记录：四十八点盗贼伤害、二十九帧周期、四点五击退与十五基础弹速；
+  投掷物 22×34、一次穿透、二百帧寿命，前七十五帧旋转，之后竖直速度低于十时每帧增加零点一五。
+  消失时生成三十粒蓝色水晶尘并播放碎裂音效，从顶部向下搜索最多八十格，命中实心物块时以
+  图格左上角为位置生成等伤害、二点击退的火柱。
+- 普通投掷生成一道火柱，潜行打击把状态写入次 AI 参数并在顶部左右偏移五十六至一百零八像素后
+  生成三道火柱；状态通过 `SendExtraAI`/`ReceiveExtraAI` 同步并恢复外部潜行标记。火柱
+  80×322、无限穿透、180 帧寿命、关闭物块碰撞，三列六行共十八帧，每七次更新推进一格，
+  首帧上移半个高度对齐地面；绘制采用固定白色与原尺寸裁剪。
+- 经济按现代 1.4.4 为粉色稀有度、二十金、研究解锁 1 次。
+- 三版本配方按实际加载分支注册：Modern 1.4.4 为 `HolyWater×100 + AnyAdamantiteBar×5
+  + CrystalShard×10 + SoulofLight×7 @ MythrilAnvil`；CalRD 1.4.5.7 与 Classic 1.4.2.101
+  为 `HolyWater×100 + HallowedBar×5 + CrystalShard×20 + SoulofLight×7 @ MythrilAnvil`。
+- 两张二进制资源恢复后尺寸与 SHA-256 均与备份一致：
+  - `ConsecratedWater.png` 22×34：`F958572622F87B278AF8B483522EF6184C9023863946A9F225C607C9825062E7`
+  - `BlueFlamePillar.png` 240×1932：`FB1D666A63BAD8A341A3D92F7E75AB4213304D2AB1352C4C38412D8DBBBB11A6`
+- 中英文 Hjson 严格解析成功，双方均为 786 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增 C# 文件空行数为 0；
+  工程手写 C# 总数变为 493；当前 Supernova 链已恢复 5/12。
+- 本次改动未提交、未推送；等待用户只测试圣化之水的三版本配方、普通/潜行火柱数量、落地与
+  无地面场景、随机偏移、动画、多人同步、PvP 以及卡顿表现，再恢复下一条支流前置。
+## 78. 2026-12-15 逐件恢复 Supernova 链：Desecrated Water
+- 用户已测试圣化之水，确认没有问题；本次继续恢复 `Totality Breakers` 的第二件本地前置
+  `Desecrated Water / 亵渎之水`。当前该合成公式仍缺 `Spent Fuel Container`，所以没有恢复
+  `Totality Breakers`；其余后续 `Shock Grenade`、`Penumbra`、`StarofDestruction` 与最终
+  `Supernova` 也继续保持移除。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 3 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/DesecratedWater.cs`
+  - `Content/Projectiles/Rogue/DesecratedWaterProj.cs`
+  - `Content/Projectiles/Rogue/DesecratedBubble.cs`
+- `ProjUtil` 只新增本件依赖的 `HomeInNPCFirstTarget`：按 NPC 数组顺序选首个合法目标，把目标
+  半宽高计入范围，按中心碰撞检测物块视线，并用惯性权重转向；原 `HomeInNPC` 的最优距离行为
+  保持不变。其他潜行、面板、暴击、使用速度与外部模组查询继续复用现有实现。
+- 战斗行为保持原恢复记录：五十五点盗贼伤害、二十九帧周期、四点五击退与十二基础弹速；
+  主弹 25×25、一次穿透、三百帧寿命并使用飞刀类投掷 AI。消失时播放碎裂音效、生成十粒暗色尘
+  与二十轮双速紫色魔尘；普通形态生成五至十枚魔泡，潜行形态生成十至十五枚，每枚半伤、一点击退。
+- 魔泡 20×20、一次穿透、一百二十帧寿命且关闭物块碰撞；每帧放大 0.002，透明度高于五十时
+  每帧减少二十，剩余时间超过一百帧时每帧减速至 99.5%。进入最后一百帧后清除延迟标记并在
+  所属玩家存活时追踪六百像素内首个目标，追踪速度八、惯性权重二十。剩余时间不少于一百帧时
+  不可命中 NPC 或 PvP 玩家；潜行魔泡命中后对 NPC/PvP 施加一百八十帧灵液与诅咒狱火。
+- 经济按现代 1.4.4 为粉色稀有度、二十金、研究解锁 1 次。
+- 三版本配方按实际加载分支注册：
+  - Modern 1.4.4：`AnyEvilWater×100 + AnyAdamantiteBar×5 + CursedFlameIchor×5
+    + SoulofNight×7 @ MythrilAnvil`。
+  - CalRD 1.4.5.7：`AnyEvilWater×100 + HallowedBar×5 + CursedFlameIchor×5
+    + SoulofNight×7 @ MythrilAnvil`。
+  - Classic 1.4.2.101：将邪恶水与邪恶材料展开为 `(UnholyWater / BloodWater)×100
+    + HallowedBar×5 + (CursedFlame / Ichor)×5 + SoulofNight×7` 的四条组合配方。
+- 两张二进制资源恢复后与备份逐字节一致：
+  - `DesecratedWater.png` 22×34：`AAD728694AD6893D85F615ABA54F9A02C7919010FFD80B81FBC707764BB8887E`
+  - `DesecratedBubble.png` 20×20：`CE670EC07DDDEDFB0F8E3E5727DC13DC9FD1A36409F808F9856F742668322ADA`
+- 中英文 Hjson 严格解析成功，双方均为 790 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件空行数为 0；
+  工程手写 C# 总数变为 496；当前 Supernova 链已恢复 6/12。
+- 本次改动未提交、未推送；等待用户只测试亵渎之水的三版本配方、普通/潜行魔泡数量、半伤与
+  延迟门槛、追踪与物块遮挡、潜行减益、多人/PvP 与卡顿表现，再恢复第三件 `Totality Breakers`
+  前置 `Spent Fuel Container`。
+## 79. 2026-12-15 逐件恢复 Supernova 链：Spent Fuel Container
+- 用户已测试亵渎之水，确认没有问题；本次恢复 `Totality Breakers` 的第三件本地前置
+  `Spent Fuel Container / 乏燃料容器`。至此 `ConsecratedWater`、`DesecratedWater` 与
+  `SpentFuelContainer` 三个本地前置均已闭合，下一件才可恢复 `Totality Breakers`；其后的
+  `Shock Grenade`、`Penumbra`、`StarofDestruction` 与 `Supernova` 仍未恢复。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 3 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/SpentFuelContainer.cs`
+  - `Content/Projectiles/Rogue/SpentFuelContainerProjectile.cs`
+  - `Content/Projectiles/Rogue/SulphuricNukesplosion.cs`
+- 恢复本件所需的共享能力：
+  - `CalamityCompatUtil` 增加外部尘类型缓存、`GetDustType`、`GetFirstAvailableDustType`
+    与 `ClearDustTypeCache`；`CalamityRebirth.Unload` 调用清空尘缓存。硫海酸尘按
+    `CalamityMod → CalRD → CalamityModClassicPreTrailer` 查找，三分支均缺失时回退普通绿色尘。
+  - `DamageUtil` 增加 `MarkRogueProjectile`，只同步 CalRD 与经典 1.4.2.101 的
+    `CalamityGlobalProjectile.rogue` 字段；同时保留此前已有的潜行标记与经典盗贼面板接口。
+  - `CalamityRebirthGlobalNPC` 增加 `ReplaceSpentFuelContainerDrop`，在现有掉落表内递归替换
+    `CragmawMire` 的原生乏燃料容器并保留条件与权重；经典分支缺少原生物品时补常见固定掉落。
+  - `CalamityRebirthGlobalItem` 增加 `ReplaceSpentFuelContainerCrateLoot`，原位替换 Modern
+    `HydrothermalCrate` 与 CalRD `AbyssalCrate` 中的原生乏燃料容器，不覆盖现有弓鱼匣子替换。
+  - 临时首次构建因两个掉落文件缺少 Rogue 武器命名空间导入失败，已补
+    `using CalamityRebirth.Content.Items.Weapons.Rogue`，重新完整构建通过。
+- 战斗行为保持原记录：五十盗贼伤害、三十五帧周期、四点五击退与十五基础弹速；普通与潜行
+  主弹均为 22×34、一次穿透、二百帧寿命并启用物块碰撞，潜行状态写入首 AI 参数并同步。
+  主弹消失时生成三十粒硫海酸尘并播放碎裂音效；所属客户端向下搜索最多八十格，命中实心物块
+  后生成等伤害、二点击退的核爆。
+- `SulphuricNukesplosion` 为 140×290、无限穿透、三百帧寿命、关闭物块碰撞与十一帧同类静态
+  受击冷却，两列七行十四帧动画每六次更新推进一格，首帧上移半个高度对齐地面。潜行核爆动画
+  结束后进入九十九帧持续区，重新居中、静态冷却降为九帧，每帧调用 `Projectile.Damage()`；
+  最后十五帧减少尘量，动画后半段按公式喷发硫海酸尘并染为 `(49, 180, 142)`。命中 NPC/PvP
+  施加外部 `Irradiated`，普通 600 帧、潜行 1200 帧；范围按中心到目标四角的最短距离 200 像素判定。
+- 经济按现代 1.4.4 为粉色稀有度、二十金、研究解锁 1 次。
+- 获取与配方：
+  - Modern 1.4.4 与 CalRD 1.4.5.7 使用各自 `CragmawMire` 与对应匣子的原位替换掉落。
+  - Classic 1.4.2.101 没有对应首领、匣子与原生武器，仅注册
+    `HallowedBar×5 + SoulofNight×7 + (CursedFlame / Ichor)×5 @ MythrilAnvil` 两条兼容配方。
+- 两张二进制资源恢复后尺寸与 SHA-256 均与备份一致：
+  - `SpentFuelContainer.png` 22×34：`60D2D71B99C702D678929AF0CF51BA241E8A0D84B0A56A514BCE0E9A957B87F2`
+  - `SulphuricNukesplosion.png` 280×2030：`DEDE63E6D4D98DEAEF144B9A2E1979E1A1089E10AC65B105E2811E3974B16C94`
+- 中英文 Hjson 严格解析成功，双方均为 794 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件空行数为 0；
+  工程手写 C# 总数变为 499；当前 Supernova 链已恢复 7/12。
+- 本次改动未提交、未推送；等待用户只测试乏燃料容器的三版本获取、Classic 兼容配方、普通/潜行
+  核爆与持续区、动画与酸尘、600/1200 帧辐射、掉落/匣子替换、多人/PvP 和卡顿表现，再恢复
+  已满足全部本地前置的 `Totality Breakers`。
+## 80. 2026-12-15 逐件恢复 Supernova 链：Totality Breakers
+- 用户已测试乏燃料容器，确认没有问题；其本地三件前置 `ConsecratedWater`、
+  `DesecratedWater` 与 `SpentFuelContainer` 已齐全，因此本次按链条恢复
+  `Totality Breakers / 终焉破灭者`。后续 `Shock Grenade`、`Penumbra`、
+  `StarofDestruction` 与最终 `Supernova` 继续保持移除。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 5 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/TotalityBreakers.cs`
+  - `Content/Projectiles/Rogue/TotalityFlask.cs`
+  - `Content/Projectiles/Rogue/TotalityTar.cs`
+  - `Content/Projectiles/Rogue/TotalityFire.cs`
+  - `Content/Projectiles/Rogue/TotalMeltdown.cs`
+- 本件没有新增共享代码：随机速度、潜行标记、经典盗贼面板/暴击/使用速度与外部盗贼弹幕标记
+  全部复用前七件已恢复的实现。
+- 战斗行为保持原记录：武器六十四盗贼伤害、二十八帧周期、五点击退与十二基础弹速；普通单发，
+  潜行手动生成药瓶并同步标记。`TotalityFlask` 20×20、一次穿透、180 帧寿命与燃烧瓶 AI；
+  潜行形态每 10 帧由所属客户端生成一份百分之六十伤害焦油。药瓶消失时仅所属客户端播放碎裂
+  音效、生成等伤害 `TotalMeltdown`，并喷发暗色尘、烟雾、高速火炬尘及二至三个百分之三十伤害
+  焦油团。
+- `TotalityTar` 14×14、无限穿透、30 帧寿命与 10 帧本地 NPC 受击冷却；前五帧逐步施加重力，
+  贴地水平速度每帧乘 0.97，低速上升额外乘 0.8，下落上限 16。命中 NPC 时解除浸油免疫并施加
+  600 帧浸油与 240 帧着火；PvP 只施加 240 帧着火。消失时跨端播放火焰音效与尘雾，所属客户端
+  再散射二至三团等伤害火焰。
+- `TotalityFire` 14×14、无限穿透、120 帧寿命与一次性本地受击冷却；三帧动画、两格残影缓存，
+  首帧随机选帧后每七次更新推进一格；撞墙不销毁并把朝向计时设为 10 帧。命中 NPC/PvP 施加
+  120 帧着火；绘制按全部历史位置线性衰减透明度。`TotalMeltdown` 120×122、无限穿透、65 帧
+  寿命与 30 帧本地 NPC 冷却，注册十三帧动画和 `MinionShot`，每五帧推进一格，命中施加
+  300 帧着火。四个新弹幕首帧均同步外部盗贼全局标记。
+- 经济按现代 1.4.4 为青柠色、四十五金、研究解锁 1 次。
+- 三版本配方按实际加载分支注册：
+  - Modern 1.4.4：`MolotovCocktail×50 + SolarVeil×10 @ MythrilAnvil`。
+  - CalRD 1.4.5.7：`MolotovCocktail×50 + SolarVeil×10 + 本工程 ConsecratedWater
+    + DesecratedWater + SpentFuelContainer @ MythrilAnvil`。
+  - Classic 1.4.2.101：`MolotovCocktail×50 + Ectoplasm×10 + 本工程 ConsecratedWater
+    + DesecratedWater + SpentFuelContainer @ MythrilAnvil`。
+- 四张二进制资源恢复后尺寸与 SHA-256 均与备份一致：
+  - `TotalityBreakers.png` 30×40：`020D6E7BEB666255793E1E1BCE478A2C4E3D18D20A185E59220BE7A13DAC1C74`
+  - `TotalityTar.png` 14×14：`33C6EAD30FF1A1E5771532C9BB0E60921BE9B401AF972D85DF897F60BE155B2D`
+  - `TotalityFire.png` 28×42：`89D1CC5FAF42093B47D5419CCD9A46BD20D67E2AD2A6BEE4460B4ABF0AE3713B`
+  - `TotalMeltdown.png` 120×1586：`788991E444C6FD6A70A8C8F5BA7508178D0B5D240FB4FDA6A92136FC8A77776F`
+- 中英文 Hjson 严格解析成功，双方均为 800 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增 C# 文件空行数为 0；
+  工程手写 C# 总数变为 504；当前 Supernova 链已恢复 8/12。
+- 本次改动未提交、未推送；等待用户只测试终焉破灭者的三版本配方与本地前置消耗、普通/潜行
+  药瓶、滴油节拍、爆炸核心、焦油铺地与浸油、火焰动画/残影/撞墙、全部着火时长、多人/PvP 与
+  卡顿表现，再恢复后续支流 `Shock Grenade`。
+## 81. 2026-12-15 逐件恢复 Supernova 链：Shock Grenade
+- 用户已测试终焉破灭者，确认没有问题；本次恢复后续独立支流
+  `Shock Grenade / 电击手雷`。它不依赖本地前置，供给最终 `Supernova`；剩余
+  `Penumbra`、`StarofDestruction` 与 `Supernova` 继续保持移除。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 5 个手写 C# 文件，内容与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/ShockGrenade.cs`
+  - `Content/Projectiles/Rogue/ShockGrenadeProjectile.cs`
+  - `Content/Projectiles/Rogue/ShockGrenadeBolt.cs`
+  - `Content/Projectiles/Rogue/ShockGrenadeExplosion.cs`
+  - `Content/Projectiles/Rogue/ShockTeslaAura.cs`
+- 恢复本件所需的共享能力：
+  - `DamageUtil` 增加 CalRD `throwingAmmoCost` 字段绑定与 `ConsumeRogueItem`；CalRD 按
+    `Main.rand.NextFloat() <= throwingAmmoCost` 决定是否消耗，现代与 Classic 缺少字段时保持必耗。
+  - `CalamityRebirthGlobalNPC` 增加 `ReplaceNativeShockGrenadeDrops`：CalRD 递归替换火星掉落中的
+    原生 `ShockGrenade`，Modern 递归替换 `DoomsdayDevice`，保留原概率、数量与条件结构。
+  - 增加 `AddClassicShockGrenadeDrops` 与 `AddShockGrenadeDropRule`：Classic 1.4.2.101 独占加载时，
+    火星军官专家 1/3、普通 1/4，掉落 3–8 枚；六类火星步兵专家 1/4、普通 1/5，掉落 1–4 枚。
+- 战斗行为保持原记录：九十盗贼伤害、十八帧周期、一点击退、七点五基础弹速；消耗品堆叠
+  999、黄色稀有度、六十金、研究解锁 1 次。普通默认单发，潜行手动生成并同步标记。主弹
+  10 像素判定、一次穿透、180 帧寿命，每帧重力 +0.1 且上限 16，沿朝向旋转 0.2；撞墙记录
+  水平/竖直反弹符号后立即销毁。
+- 手雷消失时播放音效并由所属客户端散射 5–10 枚半伤电击弹，方向会按撞墙符号翻转后叠加并
+  归一化到速度 10；潜行额外生成四分之一伤害光环，随后生成等伤害范围爆炸。
+- `ShockGrenadeBolt` 10 像素判定、三次穿透、120 帧寿命与四帧动画（每七次更新推进一格），
+  剩余寿命低于 55 帧才启用物块碰撞；潜行形态每帧向 999 像素内最近合法敌怪追加二次追踪速度
+  并把速度限制到 10。命中 NPC/PvP 施加 180 帧带电；两张电弧贴图由首 AI 参数选择，消散生成
+  五粒电弧尘。
+- `ShockGrenadeExplosion` 复用 `InvisibleProj`，320 像素载体按中心到目标四角的最短距离执行
+  100 像素范围命中；10 帧寿命、一次命中，前两帧每帧 50 粒速度 8 的蓝色/亮黄色电尘，命中施加
+  300 帧带电。`ShockTeslaAura` 使用共享 `TeslaAura` 三列六行图集，240 帧寿命、98 像素半径、
+  20 帧本地冷却；最后 20 帧淡出并补尘，命中 NPC 施加 300 帧带电并对可受击退合法目标施加
+  `Projectile.knockBack - (1 - knockBackResist)` 的径向推力（负值截零），PvP 只施加带电。
+- 四个新弹幕首帧均同步外部盗贼全局标记。
+- 三版本配方相同：`Grenade×10 + MartianConduitPlating×2 + Nanites×1 @ WorkBenches`，
+  每次产出 10 枚；未加载任何支持分支时不注册。
+- 五张二进制资源恢复后尺寸与 SHA-256 均与备份一致：
+  - `ShockGrenade.png` 14×30：`9B91B9A4F6CBC8413833647BF324D991AAF8CDEC891E8BBA558A5A282F9BBA8A`
+  - `ShockGrenadeGlow.png` 14×30：`2003DC30F5F64460C85470D5CD7F0816BACCD9665BD36B2FD0D38C7039B46174`
+  - `ShockGrenadeBolt.png` 12×104：`E51493CDF945E963FFE8BB3A5F1FD792AE3F01D634D39D863DCE307840E5029C`
+  - `ShockGrenadeBolt2.png` 12×104：`54C64A4E490B6EC5183F61092C3209C54AA13120672574D2D706A600D4E54C6F`
+  - `Content/Projectiles/Typeless/TeslaAura.png` 654×1308：`7EE5FE198A409ED1568E447517526ABE1E4E62E1B6208A206F4FC2B334CB176C`
+- 中英文 Hjson 严格解析成功，双方均为 806 条叶子路径，差异为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`；新增与修改的 C# 文件空行数为 0；
+  工程手写 C# 总数变为 509；当前 Supernova 链已恢复 9/12。
+- 本次改动未提交、未推送；等待用户只测试电击手雷的配方产出、消耗概率、普通/潜行手雷、撞墙
+  翻转、电击弹追踪与带电、光环推力/淡出、范围爆炸角点、火星人掉落替换、多人/PvP 与卡顿，
+  再恢复 `Penumbra`。
+## 82. 2026-12-15 恢复 Shock Grenade 并修复加载卡顿
+- 用户反馈删除电击手雷后 TML 立即恢复流畅；检查确认武器本体不是拖慢 Roslyn 的原因，
+  真正开销来自其接入的全局 NPC 掉落替换 Hook。`ModifyNPCLoot` 会对每一种 NPC 调用，
+  原实现却无条件为 CalRD 与现代分支各递归扫描一次完整掉落规则树，并在
+  `ReplaceDropItemTypes` 中对每个可枚举对象执行反射字段遍历与 `Cast<object>().ToArray()`，
+  导致模组构建/重载与内容注册阶段被大量无关规则扫描阻塞。
+- 恢复电击手雷本体、四个弹幕、五张资产、本地化、配方、经济与现有战斗逻辑，不改配方或
+  经济；配方仍为 `Grenade×10 + MartianConduitPlating×2 + Nanites×1 @ WorkBenches`
+  每次产出十枚，经济仍为黄色稀有度、六十金、研究解锁一次。
+- `CalamityRebirthGlobalNPC` 增加 `IsShockGrenadeDropCarrier`，仅允许火星军官与六类火星步兵
+  （脑扰乱者、灰咕噜、巨型电击器、火星工程师、射线枪手、鳞甲骑手）进入原生电击手雷 /
+  `DoomsdayDevice` 的掉落替换流程；`AddClassicShockGrenadeDrops` 也先执行同一过滤，
+  避免无关 NPC 调用模组探测与规则构造。过滤前后的目标掉落概率、数量和条件规则不变。
+- 五张贴图尺寸与 SHA-256 核对一致；修改与相关 C# 文件空行数均为 0。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`（3765530 字节，
+  SHA-256 `3455BB9C387DE81DC7A9E00749C4B868F7509CC3A6AA8F83374F03DDA34EFF36`）。
+- 本次改动未提交、未推送；等待用户重新检查 TML 构建/重载是否已无卡顿，并继续回归电击手雷。
+## 83. 2026-12-15 继续恢复 Supernova 链：Penumbra
+- 用户明确指定继续当前链条并采用 CalRD 1.4.5.7，因此本次恢复第十件
+  `Penumbra / 半影`。后续 `Star of Destruction` 与最终 `Supernova` 仍保持移除。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 3 个手写 C# 文件，内容与备份去尾换行后
+  逐行一致：
+  - `Content/Items/Weapons/Rogue/Penumbra.cs`
+  - `Content/Projectiles/Rogue/PenumbraBomb.cs`
+  - `Content/Projectiles/Rogue/PenumbraSoul.cs`
+- 从 CalRD 1.4.5.7 原件恢复两张正式贴图：`Penumbra.png` 46×32，
+  SHA-256 `FD18EE0C29113613ADB4E8D5AC1AB40DB243026C1EDADFDFC86FCD09E288C64E`；
+  `PenumbraSoul.png` 18×38，SHA-256
+  `53CC74CA899914665FA42C3CDF8DCCC25EE2A64E542635F98DD495A0C26E73E8`。
+  `PenumbraBomb` 复用物品贴图，未新增空贴图。
+- `Utilities/ProjUtil.cs` 恢复 `DrawAllAfterimagesCentered`，按全部历史槽位从约百分之百到
+  约百分之五线性衰减透明度并绘制中心化残影；既有 `DrawAfterimages` 行为不变。
+- 本体保持一千六百盗贼伤害、四十帧周期、十六点额外暴击、八击退、八点基础弹速、
+  四十六乘三十二面板与 `SoundID.Item103`；普通单发，潜行打击按玩家中心与鼠标世界位置
+  （含反转重力）计算光标落点，生成 `(0, -0.5)` 炸弹并同步潜行标记与次 AI 参数。
+- 经济保持宇宙紫稀有度、二铂金、研究解锁一次。三版本配方保持原记录：
+  Modern `CosmiliteBar×8 + NightmareFuel×20 + RuinousSoul×6 @ CosmicAnvil`；
+  CalRD 与 Classic `CosmiliteBar×6 + NightmareFuel×24 + RuinousSoul×6 @ DraedonsForge`。
+- `PenumbraBomb` 保持三十二像素判定、一百五十帧寿命、三倍更新、关闭物块碰撞与忽略水阻；
+  逐帧淡入到十透明度，按速度翻转并旋转，普通每两帧、潜行每四帧生成暗影尘。消失时所属
+  客户端释放六枚普通（主弹百分之十五、击退三）或九枚潜行（百分之八）追踪灵魂，
+  初始向量 `(13, 13)` 整体附加负三十至正三十度随机旋转；各端喷发七十或一百粒暗影尘、
+  播放爆炸音效，随后以一百一十像素框、无限穿透与十帧本地冷却结算一半伤害，PvP 施加
+  三百帧失明。
+- `PenumbraSoul` 保持十八像素判定、两次穿透、一百五十帧寿命、双倍更新、八十初始透明度、
+  十帧本地 NPC 受击冷却；每帧拖出暗影尘，在四百像素内以十二期望速度与三十五惯性权重
+  调用 `ProjUtil.HomeInNPCFirstTarget` 寻找首个合法目标；命中后速度乘零点四、停止追踪、
+  透明度加二十并封顶二百五十五，生成六至十粒暗影尘；消失时生成三十至四十粒暗影尘。
+  两个弹幕均在首帧同步外部盗贼全局标记，炸弹潜行状态经 `SendExtraAI` / `ReceiveExtraAI`
+  同步，灵魂只由所属客户端生成。
+- 中英文补齐 `Penumbra`、`PenumbraBomb` 与 `PenumbraSoul` 节点；全部新增或修改的 C# 文件
+  空行与尾随空白均为 0，工程手写 C# 总数变为 512。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`（3769501 字节，
+  SHA-256 `624A4E2ED539AE11EF1E7962122BC1A6426A8E31710E35473D769E6CD9D4C40C`）；
+  当前 Supernova 链已恢复 10/12。
+- 本次改动未提交、未推送；等待用户回归半影的三版本配方、光标落点与反转重力、普通/潜行
+  炸弹、六/九灵魂扇面、追踪与穿透、重置冷却、半伤范围、PvP 失明与多人同步，再恢复
+  `Star of Destruction`。
+## 84. 2026-12-15 继续恢复 Supernova 链：Star of Destruction
+- 用户确认半影无问题，并要求直接恢复此前移植版本，因此本次按备份恢复第十一件
+  `Star of Destruction / 毁灭之星`；保留此前用户指定的四百三十八基础伤害、红色稀有度、
+  一铂金售价与三版本配方，不退回 CalRD 原件的原始数值。最终 `Supernova` 仍保持移除。
+- 从 `SupernovaChain_2026-12-14_234559.zip` 恢复 3 个手写 C# 文件，去尾换行后与备份逐行一致：
+  - `Content/Items/Weapons/Rogue/StarofDestruction.cs`
+  - `Content/Projectiles/Rogue/DestructionStar.cs`
+  - `Content/Projectiles/Rogue/DestructionBolt.cs`
+- 本件未新增共享代码；继续复用 `ProjUtil.RandomVelocity`、`ProjUtil.DrawAfterimages`、
+  盗贼伤害与潜行同步工具及三版本配方解析。
+- 本体保持四百三十八盗贼伤害、三十八帧周期、十击退、五点基础弹速、九十四乘九十四面板与
+  `SoundID.Item1`；普通攻击默认单发，潜行攻击手动生成星体并写入次 AI 参数一和潜行标记。
+  三版本配方保持 Modern `MeldBlob×18 @ LunarCraftingStation`，CalRD 与 Classic
+  `MeldiateBar×10 @ LunarCraftingStation`。
+- `DestructionStar` 保持四百三十八面板传递后的星体形态：九十四像素绘制尺寸、四十七像素
+  圆形判定、十六次穿透、十帧本地 NPC 冷却、三百帧寿命与开关碰撞属性同原记录；每八次更新
+  有八分之一概率生成跟随一半速度的暗色尘，每帧按水平速度符号旋转八度；潜行或命中数超过
+  十六时固定为十六。消失时播放爆炸音效并生成十团扩张烟雾，所属客户端按命中数生成等量
+  半伤、零击退毁灭弹，随机方向范围一百、速度七至十，潜行固定十六枚。
+- `DestructionBolt` 保持十二像素判定、一次穿透、双倍更新、三百帧寿命与全透明起始；
+  每帧透明度减八，显形过半后才可伤害；所属客户端以五帧周期搜索三百像素内首个有视线的
+  合法 NPC，四像素内直接自毁，锁定后按三十权重转向目标方向六点速度，目标失效时重置搜索，
+  接近十像素内自毁。销毁时以中心扩为五十像素、无限穿透与十帧本地冷却执行范围伤害，
+  随后生成二十粒烟雾、四十五轮双速暗尘与九轮四向烟雾 Gore；绘制使用十格历史缓存、一号
+  模式与两步取样残影。
+- 两张正式贴图从 CalRD 1.4.5.7 原件恢复并核对一致：
+  - `StarofDestruction.png` 94×94：`7F5CB761EB43CA761CDAC22DBB61DCC1B98B1B93C4DF5FF0BB6040CEB8E574CE`
+  - `DestructionBolt.png` 30×106：`F56337E3A311BD756BD8F6AF6641F01C63998619E341859410DFB445F851E3D7`
+- 中英文补齐 `StarofDestruction`、`DestructionStar` 与 `DestructionBolt` 节点；新增文件
+  空行与尾随空白均为 0，工程手写 C# 总数变为 515。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`（3775798 字节，
+  SHA-256 `E38D8242050F7D8BBE79057CF3ACA9C32FF3F5607D5927D99191CD156B915974`）；
+  当前 Supernova 链已恢复 11/12，仅剩最终 `Supernova`。
+- 本次改动未提交、未推送；等待用户回归三版本配方、命中计数上限、潜行十六弹、毁灭弹显形
+  与锁定、三十权重转向、接近自毁、五十像素范围爆炸、Gore 与残影、PvP 和多人同步，再处理
+  `Supernova`。
+## 85. 2026-12-15 Supernova 链最终件：Supernova
+- 用户确认 `Star of Destruction` 无问题后要求恢复最后一件 `Supernova / 超新星`。
+  主备份压缩包建立于此前单独移除 `Supernova` 之后，包内没有最终五件；本次依据
+  CalRD 1.4.5.7 原件、`CalamityDemutation` 的现有适配实现与工程第 70 节已确认规格重建，
+  保留此前用户指定的二千二百五十盗贼伤害、十九帧周期、二十基础弹速、彩虹稀有度与既定配方。
+- 恢复 5 个手写 C# 文件：
+  - `Content/Items/Weapons/Rogue/Supernova.cs`
+  - `Content/Projectiles/Rogue/SupernovaBomb.cs`
+  - `Content/Projectiles/Rogue/SupernovaBoom.cs`
+  - `Content/Projectiles/Rogue/SupernovaHoming.cs`
+  - `Content/Projectiles/Rogue/SupernovaSpike.cs`
+- `Supernova` 本体为三十四乘三十六面板、二千二百五十盗贼伤害、十九帧使用与动画周期、
+  八击退、二十基础弹速、`SoundID.Item15`、终局异彩稀有度、二铂金四十金、研究解锁一次。
+  普通攻击默认单发；潜行攻击手动生成炸弹并写入同步标记。
+- 三版本配方恢复：
+  - Modern：`SealedSingularity + StarofDestruction + TotalityBreakers
+    + BallisticPoisonBomb + MiracleMatter @ DraedonsForge`。
+  - CalRD：`TotalityBreakers + BallisticPoisonBomb + ShockGrenade×200 + Penumbra
+    + StarofDestruction + SealedSingularity + AuricBar×4 @ DraedonsForge`。
+  - Classic 1.4.2.101：保留上述六件本地前置，经 `CRUtil.TryAddClassicAuricBar(recipe, 4)`
+    换算为二十份金源矿与四份龙魂碎片，在嘉登熔炉制作。
+- `SupernovaBomb` 使用三十四像素判定、一次穿透、二百帧寿命与物块碰撞，潜行状态经
+  `IStealthStrikeProjectile`、`SendExtraAI` / `ReceiveExtraAI` 同步；每个 AI 更新生成
+  三型彩虹能量尘与照明，十拍后施加重力，贴地水平速度每帧乘零点九七。潜行形态每八帧由
+  所属客户端在正上方生成一枚八成伤害追踪能量。消失时扩为一百二十八像素，所属客户端生成
+  等伤害 `SupernovaBoom`、三至四枚六成伤害 `SupernovaSpike` 与六枚五成伤害
+  `SupernovaHoming`，各端喷发彩虹尘、九轮双速火炬尘并生成三轮烟雾 Gore。
+- `SupernovaBoom` 使用五列四行二十帧动画，逐帧推进规则与原记录一致，四百零八乘四百一十
+  原生尺寸绘制，半径二百零四点五像素角点判定，十六帧本地 NPC 冷却；命中 NPC/PvP 均施加
+  混合元素减益。
+- `SupernovaHoming` 使用八像素判定、一次穿透，前八十九拍每帧速度乘零点九八且不可伤害，
+  第九十拍开启额外更新，在五百像素加目标半宽高、中心碰撞视线条件下选择首个合法目标，
+  按二十权重与十二期望速度插值，无目标即消散；消失时扩为二十四像素并生成三十六粒
+  `DustID.BoneTorch` 椭圆爆发尘。
+- `SupernovaSpike` 使用十像素判定、三次穿透、三倍更新频率与原版钉子 AI，五帧本地 NPC
+  冷却；逐帧淡入并循环推进红、黄、绿、青、蓝、紫六段十五步彩虹色，生成彩虹能量尘与
+  当前红色通道的火炬尘，命中 NPC/PvP 施加混合元素减益。
+- `BuffUtil` 恢复 NPC 与 PvP 玩家两份 `ApplyExoDebuffs`：原版灵液、诅咒狱火、霜燃、着火
+  各一百二十帧，外部 `ExoFreeze` 三十帧，外部 `BrimstoneFlames`、`GlacialState`、`Plague`、
+  `HolyFlames` 各一百二十帧，缺失分支安全跳过。`ProjUtil` 恢复
+  `GetSupernovaDustType`，先二选一、再以四分之一替换为第三型彩虹尘。
+- 两张正式贴图从 CalRD 1.4.5.7 原件恢复并核对一致：
+  - `Supernova.png` 34×36：`A1B8177C5B6180420E9225F75CB1876C059558B45AECD74CFB2C81C05B5638EB`
+  - `SupernovaBoom.png` 2040×1640：`6863E5D65A09253E427A4403EE4AF94EF9220EEFDB3D27CF6E6500F1BE8EF620`
+- 中英文补齐 `Supernova`、`SupernovaBomb`、`SupernovaBoom`、`SupernovaHoming` 与
+  `SupernovaSpike` 节点；全部新增或修改的 C# 文件无空行与尾随空白，工程手写 C# 总数 520。
+- 完整构建 0 警告、0 错误并重新生成 `CalamityRebirth.tmod`（3849689 字节，
+  SHA-256 `B0458558A83DA039DBDE4B8AACBA4EED5CA00DB4D5DCAC0D2C65D642E4AFA2DA`）；
+  `Supernova` 链 12/12 件已齐备。
+- 本次改动未提交、未推送；等待用户回归超新星三版本全链配方、普通/潜行炸弹、飞行能量、
+  爆炸扇面、尖刺彩虹动画、追踪延迟与自毁、混合元素减益、多人/PvP 与卡顿表现。

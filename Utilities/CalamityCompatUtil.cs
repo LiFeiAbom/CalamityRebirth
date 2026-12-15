@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 namespace CalamityRebirth.Utilities
 {
@@ -25,10 +26,16 @@ namespace CalamityRebirth.Utilities
         private static readonly Dictionary<string, (MethodInfo Getter, PropertyInfo Property)> AstralBindings = new();
         /// <summary>缓存外部模组的 buff 类型，避免每帧重复查找。</summary>
         private static readonly Dictionary<(string ModName, string BuffName), int> BuffTypeCache = new();
+        /// <summary>缓存外部模组的尘类型，供缺乏本地同名尘的专属弹幕复用。</summary>
+        private static readonly Dictionary<(string ModName, string DustName), int> DustTypeCache = new();
         /// <summary>缓存外部 ModPlayer 的布尔字段写入绑定。</summary>
         private static readonly Dictionary<string, (MethodInfo Getter, FieldInfo Field)> PlayerBoolBindings = new();
         /// <summary>缓存外部 ModPlayer 的整数和浮点字段读写绑定。</summary>
         private static readonly Dictionary<string, (MethodInfo Getter, FieldInfo Field)> PlayerNumberBindings = new();
+        /// <summary>缓存各灾厄分支的原生 NPC 牵引过滤委托。</summary>
+        private static readonly Dictionary<string, Func<NPC, bool>> NpcAffectBindings = new();
+        /// <summary>缓存各灾厄分支的超级假人 NPC 类型；缺失时记录为零。</summary>
+        private static readonly Dictionary<string, int> SuperDummyNpcTypeCache = new();
         /// <summary>
         /// Finds an external Calamity item by one or more internal type names.
         /// Candidate order resolves renamed progression materials without compile-time references.
@@ -291,6 +298,20 @@ namespace CalamityRebirth.Utilities
             target.AddBuff(buff.Type, duration);
             return true;
         }
+        /// <summary>
+        /// 按现代、CalRD、经典 1.4.2.101 的顺序给敌怪施加三个分支共用的同名减益。
+        /// 当前加载分支缺失或没有对应减益时继续尝试下一分支。
+        /// </summary>
+        /// <param name="target">需要施加减益的敌怪。</param>
+        /// <param name="buffName">三个分支约定共用的内部减益名称。</param>
+        /// <param name="duration">持续时间，单位为帧。</param>
+        /// <returns>任一分支成功施加减益时返回 true。</returns>
+        internal static bool TryAddCalamityBuff(NPC target, string buffName, int duration)
+        {
+            return TryAddBuff(target, ModernModName, buffName, duration)
+                || TryAddBuff(target, CalRDModName, buffName, duration)
+                || TryAddBuff(target, ClassicModName, buffName, duration);
+        }
         /// <summary>尝试给玩家施加指定外部模组的 buff，供 PvP 药水命中复用。</summary>
         internal static bool TryAddBuff(Player target, string modName, string buffName, int duration)
         {
@@ -298,6 +319,132 @@ namespace CalamityRebirth.Utilities
                 return false;
             target.AddBuff(buff.Type, duration);
             return true;
+        }
+        /// <summary>
+        /// 按现代、CalRD、经典 1.4.2.101 的顺序尝试给 PvP 玩家施加同名灾厄减益。
+        /// 当前加载分支缺少对应增益时继续尝试下一分支。
+        /// </summary>
+        /// <param name="target">PvP 命中目标。</param>
+        /// <param name="buffName">三个分支共用的内部增益名。</param>
+        /// <param name="duration">减益持续时间，单位为帧。</param>
+        /// <returns>任一分支成功施加减益时返回 true。</returns>
+        internal static bool TryAddCalamityBuff(Player target, string buffName, int duration)
+        {
+            return TryAddBuff(target, ModernModName, buffName, duration)
+                || TryAddBuff(target, CalRDModName, buffName, duration)
+                || TryAddBuff(target, ClassicModName, buffName, duration);
+        }
+        /// <summary>
+        /// 判断指定敌对 NPC 是否允许被黑洞等范围牵引效果影响。
+        /// 已加载的灾厄分支提供原生 ShouldAffectNPC 时复用其完整规则；
+        /// 单独运行或经典 1.4.2.101 未提供该接口时，使用等价的原版敌怪筛选兜底。
+        /// </summary>
+        /// <param name="target">当前正在检查的 NPC 实例。</param>
+        /// <returns>该 NPC 允许接受牵引时返回 true。</returns>
+        internal static bool ShouldAffectNPC(NPC target)
+        {
+            if (target is null || !target.active)
+                return false;
+            string targetModName = target.ModNPC?.Mod?.Name;
+            if (!string.IsNullOrEmpty(targetModName)
+                && TryInvokeNpcAffectFilter(targetModName, target, out bool targetResult))
+                return targetResult;
+            if (TryInvokeNpcAffectFilter(ModernModName, target, out bool modernResult))
+                return modernResult;
+            if (TryInvokeNpcAffectFilter(CalRDModName, target, out bool calRdResult))
+                return calRdResult;
+            return FallbackShouldAffectNPC(target);
+        }
+        /// <summary>
+        /// 判断目标是否为任一现代或经典灾厄分支注册的超级假人。
+        /// 黑洞允许牵引该测试目标，即使其伤害与普通敌怪筛选规则不同。
+        /// </summary>
+        /// <param name="target">当前正在检查的 NPC 实例。</param>
+        /// <returns>目标是已加载分支的 SuperDummyNPC 时返回 true。</returns>
+        internal static bool IsSuperDummyNPC(NPC target)
+        {
+            if (target is null || !target.active)
+                return false;
+            return IsSuperDummyNpcType(target.type, ModernModName)
+                || IsSuperDummyNpcType(target.type, CalRDModName)
+                || IsSuperDummyNpcType(target.type, ClassicModName);
+        }
+        /// <summary>缓存并调用指定灾厄分支的原生 NPC 牵引过滤方法。</summary>
+        /// <param name="modName">灾厄分支内部模组名。</param>
+        /// <param name="target">待检查的 NPC。</param>
+        /// <param name="result">原生过滤方法返回值。</param>
+        /// <returns>成功调用原生方法时返回 true。</returns>
+        private static bool TryInvokeNpcAffectFilter(string modName, NPC target, out bool result)
+        {
+            result = false;
+            if (string.IsNullOrEmpty(modName) || !ModLoader.TryGetMod(modName, out Mod mod))
+                return false;
+            if (!NpcAffectBindings.TryGetValue(modName, out Func<NPC, bool> filter))
+            {
+                string typeName = modName == ModernModName
+                    ? "CalamityMod.NPCs.CalamityGlobalNPC"
+                    : modName == CalRDModName ? "CalRD.NPCs.CalamityGlobalNPC" : null;
+                Type globalType = typeName is null ? null : mod.Code?.GetType(typeName);
+                MethodInfo method = globalType?.GetMethod("ShouldAffectNPC"
+                    , BindingFlags.Public | BindingFlags.Static, null
+                    , new[] { typeof(NPC) }, null);
+                if (method != null && method.ReturnType == typeof(bool))
+                    filter = (Func<NPC, bool>)Delegate.CreateDelegate(typeof(Func<NPC, bool>)
+                        , method);
+                NpcAffectBindings[modName] = filter;
+            }
+            if (filter is null)
+                return false;
+            result = filter(target);
+            return true;
+        }
+        /// <summary>查询并缓存指定分支的 SuperDummyNPC 类型编号。</summary>
+        /// <param name="npcType">当前 NPC 的类型编号。</param>
+        /// <param name="modName">灾厄分支内部模组名。</param>
+        /// <returns>目标类型与超级假人一致时返回 true。</returns>
+        private static bool IsSuperDummyNpcType(int npcType, string modName)
+        {
+            if (!SuperDummyNpcTypeCache.TryGetValue(modName, out int dummyType))
+            {
+                dummyType = ModLoader.TryGetMod(modName, out Mod mod)
+                    && mod.TryFind("SuperDummyNPC", out ModNPC dummy) ? dummy.Type : 0;
+                SuperDummyNpcTypeCache[modName] = dummyType;
+            }
+            return dummyType > 0 && npcType == dummyType;
+        }
+        /// <summary>
+        /// 在未取得灾厄原生过滤方法时复现其原版敌怪筛选。
+        /// 排除世界吞噬者、毁灭者体节、Boss、友好或无敌目标及指定特殊敌怪。
+        /// </summary>
+        /// <param name="target">待检查的 NPC。</param>
+        /// <returns>符合基础牵引条件时返回 true。</returns>
+        private static bool FallbackShouldAffectNPC(NPC target)
+        {
+            switch (target.type)
+            {
+                case NPCID.EaterofWorldsHead:
+                case NPCID.EaterofWorldsBody:
+                case NPCID.EaterofWorldsTail:
+                case NPCID.TheDestroyer:
+                case NPCID.TheDestroyerBody:
+                case NPCID.TheDestroyerTail:
+                    return false;
+            }
+            if (target.damage <= 0 || target.boss || target.friendly || target.dontTakeDamage)
+                return false;
+            switch (target.type)
+            {
+                case NPCID.Creeper:
+                case NPCID.MourningWood:
+                case NPCID.Everscream:
+                case NPCID.SantaNK1:
+                case NPCID.GolemFistLeft:
+                case NPCID.GolemFistRight:
+                case NPCID.DD2Betsy:
+                    return false;
+                default:
+                    return true;
+            }
         }
         /// <summary>取得外部模组 buff 的类型；模组或 buff 缺失时返回零。</summary>
         internal static int GetBuffType(string modName, string buffName)
@@ -309,14 +456,49 @@ namespace CalamityRebirth.Utilities
             BuffTypeCache[(modName, buffName)] = type;
             return type;
         }
+        /// <summary>取得指定外部模组的尘类型；模组或尘缺失时返回零。</summary>
+        /// <param name="modName">提供尘的外部模组内部名。</param>
+        /// <param name="dustName">外部尘的内部类型名。</param>
+        /// <returns>存在时返回外部尘类型，否则返回零。</returns>
+        internal static int GetDustType(string modName, string dustName)
+        {
+            if (DustTypeCache.TryGetValue((modName, dustName), out int cached))
+                return cached;
+            int type = ModContent.TryFind<ModDust>(modName, dustName, out ModDust dust)
+                ? dust.Type : 0;
+            DustTypeCache[(modName, dustName)] = type;
+            return type;
+        }
+        /// <summary>按给定模组顺序取得第一个存在的外部尘类型，全部缺失时返回零。</summary>
+        /// <param name="dustName">外部尘的内部类型名。</param>
+        /// <param name="modNames">按优先级排列的模组内部名。</param>
+        /// <returns>首个可用的外部尘类型，全部缺失时返回零。</returns>
+        internal static int GetFirstAvailableDustType(string dustName, params string[] modNames)
+        {
+            foreach (string modName in modNames)
+            {
+                int type = GetDustType(modName, dustName);
+                if (type > 0)
+                    return type;
+            }
+            return 0;
+        }
         /// <summary>清空跨模组缓存，防止热重载后继续引用旧类型。</summary>
         internal static void ClearBuffTypeCache() => BuffTypeCache.Clear();
+        /// <summary>清空外部尘类型缓存，防止热重载后继续引用旧类型。</summary>
+        internal static void ClearDustTypeCache() => DustTypeCache.Clear();
         /// <summary>清空外部 ModPlayer 布尔字段绑定缓存。</summary>
         internal static void ClearPlayerBoolBindings() => PlayerBoolBindings.Clear();
         /// <summary>清空外部 ModPlayer 数字字段绑定缓存。</summary>
         internal static void ClearPlayerNumberBindings() => PlayerNumberBindings.Clear();
         /// <summary>清空星辉环境反射绑定，避免热重载后引用失效类型。</summary>
         internal static void ClearAstralBindings() => AstralBindings.Clear();
+        /// <summary>清空 NPC 牵引过滤委托与超级假人类型缓存。</summary>
+        internal static void ClearNpcBindings()
+        {
+            NpcAffectBindings.Clear();
+            SuperDummyNpcTypeCache.Clear();
+        }
         /// <summary>在外部模组中按名称查找 ModBuff。</summary>
         private static bool TryFindBuff(string modName, string buffName, out ModBuff buff)
         {

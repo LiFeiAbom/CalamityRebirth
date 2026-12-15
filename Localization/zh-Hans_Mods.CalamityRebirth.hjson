@@ -44,6 +44,31 @@ Buffs: {
 		Description: 宇宙之力使四职业暴击率提高10%
 	}
 
+	SolarSpirit: {
+		DisplayName: 太阳精灵
+		Description: 太阳精灵会保护你
+	}
+
+	SolarSpiritGod: {
+		DisplayName: 太阳神精灵
+		Description: 太阳神精灵会保护你
+	}
+
+	SiriusBuff: {
+		DisplayName: 天狼星
+		Description: 夜空中最明亮的星辰守护着你
+	}
+
+	RadiantResolutionBuff: {
+		DisplayName: 萨罗斯附身
+		Description: 荣耀光环会保护你
+	}
+
+	MagicHatBuff: {
+		DisplayName: 魔法礼帽
+		Description: 我会一直留着你的灵魂当人质，但你找到的东西都得留下！
+	}
+
 	Enraged: {
 		DisplayName: 狂怒
 		Description: 敌怪陷入狂怒
@@ -290,6 +315,121 @@ Items: {
 	CalamitasInferno: {
 		DisplayName: 混沌之鞭
 		Tooltip: 见证世界燃烧……
+	}
+
+	SeafoamBomb: {
+		DisplayName: 海沫炸弹
+		Tooltip:
+			'''
+			投出一枚炸弹，爆炸后留下可对敌人造成额外伤害的海沫泡
+			潜行攻击投掷更快，并会爆炸成 5 个海沫泡
+			'''
+	}
+
+	BallisticPoisonBomb: {
+		DisplayName: 弹道毒弹
+		Tooltip:
+			'''
+			投出一枚粘附炸弹，爆炸后生成毒刺与持续毒云
+			潜行攻击会一次投出三枚
+			'''
+	}
+
+	DuststormInABottle: {
+		DisplayName: 瓶中沙尘暴
+		Tooltip:
+			'''
+			爆炸后形成一片沙尘云
+			潜行攻击会形成更密集且持续更久的沙尘云
+			'''
+	}
+
+	SealedSingularity: {
+		DisplayName: 封印奇点
+		Tooltip:
+			'''
+			撞击时碎裂，生成一个吸引附近敌人的黑洞
+			潜行打击生成的黑洞持续更久，且吸引力更强
+			'''
+	}
+
+	ConsecratedWater: {
+		DisplayName: 圣化之水
+		Tooltip:
+			'''
+			瓶子出人意料地积满了灰尘
+			投出一瓶圣水，消失时爆裂成一道神圣火柱
+			火柱下方没有物块时会消散
+			潜行打击命中时会生成三道火柱，而非一道
+			'''
+	}
+
+	DesecratedWater: {
+		DisplayName: 亵渎之水
+		Tooltip:
+			'''
+			投出一瓶不洁之水，消失时爆裂成一团邪恶魔泡
+			潜行打击会生成更多魔泡，并使其附带灵液与诅咒狱火
+			'''
+	}
+
+	SpentFuelContainer: {
+		DisplayName: 乏燃料容器
+		Tooltip:
+			'''
+			战争从未改变
+			投出一个含有微量钚的燃料容器，落地时引发核爆炸
+			下方没有物块时不会爆炸
+			潜行打击会在爆炸消散后留下一片持续辐射区
+			'''
+	}
+
+	TotalityBreakers: {
+		DisplayName: 终焉破灭者
+		Tooltip:
+			'''
+			爆炸后散布极易燃的黑色焦油
+			焦油会浸油敌人并将其点燃
+			潜行打击会在飞行途中持续泄漏焦油
+			'''
+	}
+
+	ShockGrenade: {
+		DisplayName: 电击手雷
+		Tooltip:
+			'''
+			投出一枚爆炸后爆裂成一片闪电的手雷
+			潜行打击会让手雷在爆炸时留下一个电击光环
+			'''
+	}
+
+	Penumbra: {
+		DisplayName: 半影
+		Tooltip:
+			'''
+			投出一枚暗影炸弹，爆炸后释放追踪灵魂
+			潜行打击会使炸弹直接在光标处显现，并爆裂出更多灵魂
+			'''
+	}
+
+	StarofDestruction: {
+		DisplayName: 毁灭之星
+		Tooltip:
+			'''
+			发射一颗巨大的毁灭地雷，爆炸后释放毁灭弹
+			毁灭弹数量随命中的敌人数增加，最多十六枚
+			潜行打击始终会释放最大数量的毁灭弹
+			'''
+	}
+
+	Supernova: {
+		DisplayName: 超新星
+		Tooltip:
+			'''
+			命中时制造一场巨大的爆炸
+			爆炸后释放尖刺与追踪能量
+			潜行打击会在飞行途中释放能量
+			'''
 	}
 
 	ForbiddenSun: {
@@ -1089,9 +1229,59 @@ Items: {
 		Tooltip:
 			'''
 			[c/FF0000:THERE WILL BE BLOOD!]
-                        击败神明吞噬者后才能挥动此剑
+			击败神明吞噬者后才能挥动此剑
 			按住左键持续挥出十四帧大型斩击
 			暴击率提高 30%
+			'''
+	}
+
+	SunSpiritStaff: {
+		DisplayName: 太阳精灵法杖
+		Tooltip: 召唤太阳精灵保护你
+	}
+
+	SunGodStaff: {
+		DisplayName: 太阳神法杖
+		Tooltip: 召唤太阳神精灵保护你
+	}
+
+	Sirius: {
+		DisplayName: 天狼星
+		Tooltip:
+			'''
+			召唤夜空中最明亮的星辰攻击敌人
+			占用 3 个仆从栏
+			必须从快捷栏使用
+			光束可贯穿 3 个目标
+			'''
+	}
+
+	SarosPossession: {
+		DisplayName: 萨罗斯附身
+		Tooltip:
+			'''
+			掌控纯粹的光芒
+			召唤荣耀光环
+			占用 4 个仆从栏
+			必须从快捷栏使用
+			光环威力按 4 个仆从栏计算
+			'''
+	}
+
+	SpikecragStaff: {
+		DisplayName: 尖刺岩法杖
+		Tooltip: 召唤尖刺岩哨兵，周期性向上发射尖刺
+	}
+
+	TemporalUmbrella: {
+		DisplayName: 光阴时流伞
+		Tooltip:
+			'''
+			[c/00BFFF:交涉失败，准备动手!]
+			召唤一顶魔法礼帽飘在你的头顶上
+			帽子会释放各种物体来攻击你的敌人
+			消耗5召唤栏位
+			只能存在一顶帽子
 			'''
 	}
 
@@ -1153,6 +1343,65 @@ Items: {
 			极星强化期间防御 +2，伤害减免 +1%
 			切换手持物品会清除全部北极星能量
 			“它承载着北极星的印记”
+			'''
+	}
+
+	TerraFlameburster: {
+		DisplayName: 泰拉焰爆器
+		Tooltip: 80% 的概率不消耗凝胶
+	}
+
+	Meowthrower: {
+		DisplayName: 喵喵喷射器
+		Tooltip:
+			'''
+			50% 的概率不消耗凝胶
+			发射蓝色与粉色火焰，命中敌人时发出猫叫声
+			'''
+	}
+
+	MepheticSprayer: {
+		DisplayName: 瘟疫喷吐器
+		Tooltip: ""
+	}
+
+	BrimstoneFlamesprayer: {
+		DisplayName: 浩劫之息
+		Tooltip: ""
+	}
+
+	ElementalEruption: {
+		DisplayName: 元素喷发
+		Tooltip:
+			'''
+			90% 的概率不消耗凝胶
+			散射彩虹火焰
+			'''
+	}
+
+	CleansingBlaze: {
+		DisplayName: 净化烈焰
+		Tooltip: 90% 的概率不消耗凝胶
+	}
+
+	Photoviscerator: {
+		DisplayName: 光噬者
+		Tooltip:
+			'''
+			90% 的概率不消耗凝胶
+			喷射外神火焰与光弹，光弹爆炸后会生成追踪火花
+			右键发射追踪并粘附敌人的耀斑，将其焚毁
+			'''
+	}
+
+	HalleysInferno: {
+		DisplayName: 哈雷狱火
+		Tooltip:
+			'''
+			哈雷比预想中来得更早
+			发射一颗燃烧的彗星
+			50% 的概率不消耗凝胶
+			右键缩放视野
 			'''
 	}
 
@@ -1701,6 +1950,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			提升红心拾取范围
 			敌怪死亡时有几率掉落额外红心
 			受到伤害时有 25% 几率获得生命再生增益
@@ -1720,6 +1970,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			降低敌怪生成速率
 			提升红心拾取范围
 			敌怪死亡时有几率掉落额外红心
@@ -1742,6 +1993,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			召唤伤害提高 50%
 			降低敌怪生成速率
 			提升红心拾取范围
@@ -1772,6 +2024,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			降低敌怪生成速率
 			提升红心拾取范围
 			敌怪死亡时有几率掉落额外红心
@@ -1791,6 +2044,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			降低敌怪生成速率
 			提升红心拾取范围
 			敌怪死亡时有几率掉落额外红心
@@ -1828,6 +2082,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			大幅提高生命再生并提高敌怪仇恨
 			受击敌人有几率掉落红心或魔力星
 			血月期间击杀的敌怪有几率掉落血珠
@@ -1847,6 +2102,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			大幅提高生命再生
 			受击敌人有几率掉落红心或魔力星
 			血月期间击杀的敌怪有几率掉落血珠
@@ -1866,6 +2122,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			大幅提高生命再生
 			受击敌人有几率掉落红心或魔力星
 			血月期间击杀的敌怪有几率掉落血珠
@@ -1884,6 +2141,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			召唤伤害提高 55%
 			大幅提高生命再生
 			受击敌人有几率掉落红心或魔力星
@@ -1903,6 +2161,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			大幅提高生命再生
 			受击敌人有几率掉落红心或魔力星
 			血月期间击杀的敌怪有几率掉落血珠
@@ -1946,6 +2205,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			免疫几乎所有减益
 			所有弹幕命中敌人时生成治疗叶球
 			最大跑速与加速度提高 5%
@@ -1963,6 +2223,7 @@ Items: {
 		Tooltip: 远程伤害和暴击率提高 13%
 		SetBonus:
 			'''
+			   
 			免疫几乎所有减益
 			所有弹幕命中敌人时生成治疗叶球
 			最大跑速与加速度提高 5%
@@ -1984,6 +2245,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			免疫几乎所有减益
 			所有弹幕命中敌人时生成治疗叶球
 			最大跑速与加速度提高 5%
@@ -2006,6 +2268,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			召唤伤害提高 75%
 			免疫几乎所有减益
 			所有弹幕命中敌人时生成治疗叶球
@@ -2027,6 +2290,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			免疫几乎所有减益
 			所有弹幕命中敌人时生成治疗叶球
 			最大跑速与加速度提高 5%
@@ -2071,6 +2335,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			获得龙蒿、血炎、弑神者与始源林海近战套装效果
 			所有弹幕命中敌人时生成治疗金源光球
 			最大跑速和加速度提高 10%
@@ -2090,6 +2355,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			获得龙蒿、血炎、弑神者与始源林海远程套装效果
 			所有弹幕命中敌人时生成治疗金源光球
 			最大跑速和加速度提高 10%
@@ -2109,6 +2375,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			获得龙蒿、血炎、弑神者与始源林海盗贼套装效果
 			所有弹幕命中敌人时生成治疗金源光球
 			最大跑速和加速度提高 10%
@@ -2134,6 +2401,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			获得龙蒿、血炎、弑神者与始源林海召唤套装效果
 			所有弹幕命中敌人时生成治疗金源光球
 			最大跑速和加速度提高 10%
@@ -2155,6 +2423,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			获得龙蒿、血炎、弑神者与始源林海法师套装效果
 			所有弹幕命中敌人时生成治疗金源光球
 			最大跑速和加速度提高 10%
@@ -2184,6 +2453,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			致命伤害不会杀死你，并回复 {1} 点生命
 			该效果有 45 秒冷却
 			冷却期间所有伤害提高 10%
@@ -2202,6 +2472,7 @@ Items: {
 		Tooltip: 远程伤害和暴击率提高 14%
 		SetBonus:
 			'''
+			   
 			致命伤害不会杀死你，并回复 {1} 点生命
 			该效果有 45 秒冷却
 			冷却期间所有伤害提高 10%
@@ -2225,6 +2496,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			召唤伤害提高 65%
 			致命伤害不会杀死你，并回复 {1} 点生命
 			该效果有 45 秒冷却
@@ -2255,6 +2527,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			致命伤害不会杀死你，并回复 {1} 点生命
 			该效果有 45 秒冷却
 			冷却期间所有伤害提高 10%
@@ -2279,6 +2552,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			致命伤害不会杀死你，并回复 {1} 点生命
 			该效果有 45 秒冷却
 			冷却期间所有伤害提高 10%
@@ -2300,6 +2574,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			所有伤害提高 100%
 			武器与弹幕命中时施加 5 秒魔影灼燃
 			受击时天降暗影束与恶魔镰刀
@@ -2345,6 +2620,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			近战伤害与暴击率提高 5%
 			近战攻击速度提高 30%，移动速度提高 20%
 			近战射弹命中时引发掠夺者爆炸
@@ -2363,6 +2639,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			魔法伤害提高 10%，魔法暴击率提高 10%
 			魔法射弹命中时获得 3 秒掠夺者之力
 			每 90 帧释放一圈十六枚孢子气团，并使敌人中毒
@@ -2379,6 +2656,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			每 2.5 秒为下一次非持续引导的远程攻击充能
 			充能攻击会追加三枚追踪火箭
 			'''
@@ -2394,6 +2672,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			鞭子攻击速度再提高 60%，攻击范围再提高 50%
 			召唤一枚不占仆从栏的掠夺者宝珠
 			宝珠会发射绿色光束并周期释放孢子气团
@@ -2410,6 +2689,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			最大潜行值提高 115
 			每枚盗贼弹幕每 60 帧生成一枚追踪生命裂片
 			'''
@@ -2443,6 +2723,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			所有职业弹幕命中时产生宇宙特效
 			受伤时获得 4 秒克希洛克之怒与克希洛克神怒
 			生命低于50%时持续获得原版愤怒与暴怒
@@ -2482,6 +2763,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			护甲穿透提高 50
 			所有伤害与暴击率提高 10%
 			短距离触手会吸取敌人生命来治疗你
@@ -2555,6 +2837,19 @@ Projectiles: {
 	PolarStar.DisplayName: 极星弹
 	ChargedBlast2.DisplayName: 极星分裂弹
 	ArcherfishShot.DisplayName: 水柱弹
+	TerraFireGreen.DisplayName: 泰拉火焰
+	TerraFireGreen2.DisplayName: 彩虹火焰
+	HalleysComet.DisplayName: 哈雷彗星
+	EssenceFire.DisplayName: 紫色外神火焰
+	ExoFire.DisplayName: 外神火焰
+	ExoLightBurst.DisplayName: 外神耀斑
+	ExoLightBomb.DisplayName: 外神光弹
+	ExoLight.DisplayName: 光弹
+	ExoSpark.DisplayName: 外神火花
+	MeowFire.DisplayName: 蓝色猫焰
+	MeowFire2.DisplayName: 粉色猫焰
+	CorossiveFlames.DisplayName: 腐蚀火焰
+	BrimstoneFireFriendly.DisplayName: 硫火
 	SeaDragonRocket.DisplayName: 火箭
 	DragonsBreathRound.DisplayName: 龙息弹
 	DragonsBreathExplosion.DisplayName: 爆炸
@@ -2564,6 +2859,39 @@ Projectiles: {
 	FabOrb.DisplayName: 绝学法球
 	FabBolt.DisplayName: 绝学追踪弹
 	AbyssalMirrorProjectile.DisplayName: 深渊魔镜弹幕
+	SeafoamBombProj.DisplayName: 海沫炸弹
+	SeafoamBubble.DisplayName: 海沫泡
+	BallisticPoisonBombProj.DisplayName: 毒弹
+	BallisticPoisonBombSpike.DisplayName: 尖刺
+	BallisticPoisonCloud.DisplayName: 毒云
+	DuststormInABottleProj.DisplayName: 沙尘暴
+	DuststormCloud.DisplayName: 沙尘云
+	DuststormCloudStealth.DisplayName: 沙尘云
+	SealedSingularityProj.DisplayName: 封印奇点
+	SealedSingularityGore.DisplayName: 封印奇点碎片
+	SealedSingularityBlackhole.DisplayName: 黑洞
+	ConsecratedWaterProjectile.DisplayName: 圣化之水
+	BlueFlamePillar.DisplayName: 烈焰火柱
+	DesecratedWaterProj.DisplayName: 亵渎之水
+	DesecratedBubble.DisplayName: 魔泡
+	SpentFuelContainerProjectile.DisplayName: 乏燃料容器
+	SulphuricNukesplosion.DisplayName: 核爆
+	TotalityFlask.DisplayName: 终焉药瓶
+	TotalityTar.DisplayName: 终焉焦油
+	TotalityFire.DisplayName: 火焰
+	TotalMeltdown.DisplayName: 爆炸
+	ShockGrenadeProjectile.DisplayName: 电击手雷
+	ShockGrenadeExplosion.DisplayName: 电击手雷爆炸
+	ShockGrenadeBolt.DisplayName: 电弧弹
+	ShockTeslaAura.DisplayName: 电击光环
+	PenumbraBomb.DisplayName: 半影炸弹
+	PenumbraSoul.DisplayName: 半影灵魂
+	DestructionStar.DisplayName: 毁灭之星
+	DestructionBolt.DisplayName: 毁灭弹
+	SupernovaBomb.DisplayName: 超新星炸弹
+	SupernovaBoom.DisplayName: 爆炸
+	SupernovaHoming.DisplayName: 超新星能量
+	SupernovaSpike.DisplayName: 尖刺
 	EclipseMirrorBurst.DisplayName: 蚀日魔镜闪光
 	NanotechBlade.DisplayName: 纳米刀刃
 	NebulaStar.DisplayName: 星云之星
@@ -2633,6 +2961,25 @@ Projectiles: {
 	XerocBlast.DisplayName: 克希洛克爆炸
 	XerocHealOrb.DisplayName: 克希洛克治疗球
 	OmegaBlueTentacle.DisplayName: 蓝色欧米茄触手
+	SolarPixie.DisplayName: 太阳精灵
+	SolarGod.DisplayName: 太阳神精灵
+	SolarBeam.DisplayName: 太阳光束
+	SiriusMinion.DisplayName: 天狼星
+	SiriusBeam.DisplayName: 天狼星光束
+	SiriusExplosion.DisplayName: 天狼星爆炸
+	RadiantResolutionAura.DisplayName: 萨罗斯附身
+	RadiantResolutionFire.DisplayName: 荣耀火焰
+	RadiantResolutionOrb.DisplayName: 荣耀太阳
+	Spikecrag.DisplayName: 尖刺岩
+	SpikecragSpike.DisplayName: 尖刺岩尖刺
+	MagicHat.DisplayName: 魔法礼帽
+	MagicUmbrella.DisplayName: 青色雨伞
+	MagicRifle.DisplayName: 淡紫色步枪
+	MagicBullet.DisplayName: 魔法子弹
+	MagicHammer.DisplayName: 果酱锤
+	MagicAxe.DisplayName: 翡翠斧
+	MagicBird.DisplayName: 魔法鸟
+	MagicBat.DisplayName: 魔法蝙蝠
 }
 
 Keybinds: {

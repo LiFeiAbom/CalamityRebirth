@@ -10,6 +10,8 @@ using CalamityRebirth.Content.Items.Accessories.Movement;
 using CalamityRebirth.Content.Items.Weapons.Magic;
 using CalamityRebirth.Content.Items.Weapons.Melee;
 using CalamityRebirth.Content.Items.Weapons.Ranged;
+using CalamityRebirth.Content.Items.Weapons.Rogue;
+using CalamityRebirth.Content.Items.Weapons.Summon;
 using CalamityRebirth.Content.Particles;
 using CalamityRebirth.Players;
 using CalamityRebirth.Utilities;
@@ -264,12 +266,266 @@ namespace CalamityRebirth.NPCs
             AddBossLootForMod(npc, npcLoot, "CalamityMod");
             AddBossLootForMod(npc, npcLoot, "CalamityModClassicPreTrailer");
             AddBossLootForMod(npc, npcLoot, "CalRD");
+            ReplaceNativeMeowthrowerDrops(npc, npcLoot);
+            ReplaceNativeMepheticSprayerDrops(npc, npcLoot);
+            ReplaceNativeBrimstoneFlamesprayerDrops(npc, npcLoot);
             AddSpongeChainDrops(npc, npcLoot);
             AddFrostBarrierDrops(npc, npcLoot);
             AddLeadCoreDrops(npc, npcLoot);
             ReplaceYharonDragonBreathDrop(npc, npcLoot, "CalamityMod");
             ReplaceYharonDragonBreathDrop(npc, npcLoot, "CalamityModClassicPreTrailer");
             ReplaceYharonDragonBreathDrop(npc, npcLoot, "CalRD");
+            ReplaceSpikecragStaffDrop(npc, npcLoot, "CalamityMod");
+            ReplaceSpikecragStaffDrop(npc, npcLoot, "CalamityModClassicPreTrailer");
+            ReplaceSpikecragStaffDrop(npc, npcLoot, "CalRD");
+            ReplaceSpentFuelContainerDrop(npc, npcLoot, "CalamityMod");
+            ReplaceSpentFuelContainerDrop(npc, npcLoot, "CalRD");
+            ReplaceSpentFuelContainerDrop(npc, npcLoot, "CalamityModClassicPreTrailer");
+            if (IsShockGrenadeDropCarrier(npc.type))
+            {
+                ReplaceNativeShockGrenadeDrops(npcLoot, "CalRD", "ShockGrenade");
+                ReplaceNativeShockGrenadeDrops(npcLoot, "CalamityMod", "DoomsdayDevice");
+            }
+            AddClassicShockGrenadeDrops(npc, npcLoot);
+        }
+        /// <summary>
+        /// 把三个灾厄分支中血肉墙的原生喵喵喷射器原位替换为本工程版本。
+        /// 递归替换保留普通模式的百分比、武器池条件和选项权重。
+        /// </summary>
+        /// <param name="npc">当前正在生成掉落的 NPC。</param>
+        /// <param name="npcLoot">NPC 掉落表。</param>
+        private static void ReplaceNativeMeowthrowerDrops(NPC npc, NPCLoot npcLoot)
+        {
+            if (npc.type != NPCID.WallofFlesh)
+                return;
+            int localType = ModContent.ItemType<Meowthrower>();
+            bool replaced = false;
+            foreach (string modName in new[]
+            {
+                "CalamityMod",
+                "CalamityModClassicPreTrailer",
+                "CalRD"
+            })
+            {
+                if (!ModLoader.TryGetMod(modName, out Mod mod)
+                    || !mod.TryFind<ModItem>("Meowthrower", out ModItem native))
+                    continue;
+                HashSet<object> visited = new();
+                foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                {
+                    if (!ReplaceDropItemTypes(rule, native.Type, localType, visited))
+                        continue;
+                    replaced = true;
+                    break;
+                }
+                if (replaced)
+                    break;
+            }
+            if (!replaced)
+            {
+                LeadingConditionRule normalOnly = new(new Conditions.NotExpert());
+                normalOnly.OnSuccess(new CommonDrop(localType, 5));
+                npcLoot.Add(normalOnly);
+            }
+        }
+        /// <summary>
+        /// 把两个经典灾厄分支中瘟疫使者歌莉娅的原生瘟疫喷吐器替换为本工程版本。
+        /// 修改武器池内部物品类型，因此保留普通模式每个武器四分之一的基础掉率。
+        /// </summary>
+        /// <param name="npc">当前正在生成掉落的 NPC。</param>
+        /// <param name="npcLoot">NPC 掉落表。</param>
+        private static void ReplaceNativeMepheticSprayerDrops(NPC npc, NPCLoot npcLoot)
+        {
+            int localType = ModContent.ItemType<MepheticSprayer>();
+            foreach (string modName in new[]
+            {
+                "CalamityModClassicPreTrailer",
+                "CalRD"
+            })
+            {
+                if (!ModLoader.TryGetMod(modName, out Mod mod)
+                    || !NpcMatchesAny(mod, npc, "PlaguebringerGoliath")
+                    || !mod.TryFind<ModItem>("MepheticSprayer", out ModItem native))
+                    continue;
+                HashSet<object> visited = new();
+                foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                    ReplaceDropItemTypes(rule, native.Type, localType, visited);
+            }
+        }
+        /// <summary>
+        /// 把三个灾厄分支灾难掉落的逻辑同名硫火喷射器替换为本工程版本。
+        /// 现代分支使用 HavocsBreath，两个经典分支使用 BrimstoneFlamesprayer。
+        /// </summary>
+        /// <param name="npc">当前正在生成掉落的 NPC。</param>
+        /// <param name="npcLoot">NPC 掉落表。</param>
+        private static void ReplaceNativeBrimstoneFlamesprayerDrops(NPC npc
+            , NPCLoot npcLoot)
+        {
+            int localType = ModContent.ItemType<BrimstoneFlamesprayer>();
+            foreach (string modName in new[]
+            {
+                "CalamityMod",
+                "CalamityModClassicPreTrailer",
+                "CalRD"
+            })
+            {
+                if (!ModLoader.TryGetMod(modName, out Mod mod))
+                    continue;
+                string npcName = modName == "CalamityMod" ? "Cataclysm" : "CalamitasRun";
+                string itemName = modName == "CalamityMod"
+                    ? "HavocsBreath" : "BrimstoneFlamesprayer";
+                if (!NpcMatchesAny(mod, npc, npcName)
+                    || !mod.TryFind<ModItem>(itemName, out ModItem native))
+                    continue;
+                HashSet<object> visited = new();
+                foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                    ReplaceDropItemTypes(rule, native.Type, localType, visited);
+            }
+        }
+        /// <summary>
+        /// 把三个灾厄分支掠夺者普通武器池中的原生尖刺岩法杖原位替换为本地版本。
+        /// 递归修改保留原掉落概率、条件与选项权重，不追加第二次抽取。
+        /// </summary>
+        /// <param name="npc">当前正在生成掉落的 NPC。</param>
+        /// <param name="npcLoot">NPC 掉落表。</param>
+        /// <param name="modName">灾厄分支内部模组名。</param>
+        private static void ReplaceSpikecragStaffDrop(NPC npc, NPCLoot npcLoot
+            , string modName)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModItem>("SpikecragStaff", out ModItem native))
+                return;
+            bool isRavager = mod.TryFind<ModNPC>("RavagerBody", out ModNPC ravager)
+                && npc.type == ravager.Type;
+            if (!isRavager)
+            {
+                isRavager = mod.TryFind<ModNPC>("ScavengerBody", out ModNPC scavenger)
+                    && npc.type == scavenger.Type;
+            }
+            if (!isRavager)
+                return;
+            int localType = ModContent.ItemType<SpikecragStaff>();
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, native.Type, localType, visited);
+        }
+        /// <summary>
+        /// 把指定灾厄分支所有掉落规则中的原生电击手雷或其现代重命名物品递归替换为本工程版本；
+        /// 保留原掉落概率、数量范围、专家条件和选项权重。
+        /// </summary>
+        /// <param name="npcLoot">当前 NPC 的完整掉落表。</param>
+        /// <param name="modName">提供原生物品的灾厄分支内部模组名。</param>
+        /// <param name="nativeItemName">该分支中对应电击手雷的内部物品类型名。</param>
+        private static void ReplaceNativeShockGrenadeDrops(NPCLoot npcLoot, string modName
+            , string nativeItemName)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModItem>(nativeItemName, out ModItem native))
+                return;
+            int localType = ModContent.ItemType<ShockGrenade>();
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, native.Type, localType, visited);
+        }
+        /// <summary>
+        /// 判断指定 NPC 是否可能携带电击手雷或其现代重命名物品的原生掉落规则。
+        /// 该过滤把全 NPC 掉落表反射扫描限制在火星军官与六类火星步兵，避免模组加载时
+        /// 对数千个无关掉落规则执行无条件递归遍历。
+        /// </summary>
+        /// <param name="npcType">当前正在注册掉落表的 NPC 类型。</param>
+        /// <returns>属于电击手雷目标掉落来源时返回 true。</returns>
+        private static bool IsShockGrenadeDropCarrier(int npcType)
+        {
+            switch (npcType)
+            {
+                case NPCID.MartianOfficer:
+                case NPCID.BrainScrambler:
+                case NPCID.GrayGrunt:
+                case NPCID.GigaZapper:
+                case NPCID.MartianEngineer:
+                case NPCID.RayGunner:
+                case NPCID.ScutlixRider:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        /// <summary>
+        /// 经典分支既没有电击手雷也没有现代重命名项，因此只在独占加载该分支时，
+        /// 为火星暴乱军官与六类火星步兵补充固定的普通/专家掉落规则。
+        /// </summary>
+        /// <param name="npc">当前正在生成掉落的 NPC。</param>
+        /// <param name="npcLoot">该 NPC 的掉落表。</param>
+        private static void AddClassicShockGrenadeDrops(NPC npc, NPCLoot npcLoot)
+        {
+            if (!IsShockGrenadeDropCarrier(npc.type))
+                return;
+            if (!ModLoader.HasMod("CalamityModClassicPreTrailer")
+                || ModLoader.HasMod("CalamityMod")
+                || ModLoader.HasMod("CalRD"))
+                return;
+            int localType = ModContent.ItemType<ShockGrenade>();
+            switch (npc.type)
+            {
+                case NPCID.MartianOfficer:
+                    AddShockGrenadeDropRule(npcLoot, localType, true, 3, 3, 8);
+                    AddShockGrenadeDropRule(npcLoot, localType, false, 4, 3, 8);
+                    break;
+                case NPCID.BrainScrambler:
+                case NPCID.GrayGrunt:
+                case NPCID.GigaZapper:
+                case NPCID.MartianEngineer:
+                case NPCID.RayGunner:
+                case NPCID.ScutlixRider:
+                    AddShockGrenadeDropRule(npcLoot, localType, true, 4, 1, 4);
+                    AddShockGrenadeDropRule(npcLoot, localType, false, 5, 1, 4);
+                    break;
+            }
+        }
+        /// <summary>按专家或普通条件追加一条带掉落数量范围的电击手雷规则。</summary>
+        /// <param name="npcLoot">目标 NPC 掉落表。</param>
+        /// <param name="itemType">本工程电击手雷物品类型。</param>
+        /// <param name="expert">为 true 时只在专家及大师世界生效。</param>
+        /// <param name="chanceDenominator">掉率分母。</param>
+        /// <param name="minimumDrops">最少掉落数量。</param>
+        /// <param name="maximumDrops">最多掉落数量。</param>
+        private static void AddShockGrenadeDropRule(NPCLoot npcLoot, int itemType
+            , bool expert, int chanceDenominator, int minimumDrops, int maximumDrops)
+        {
+            IItemDropRuleCondition condition;
+            if (expert)
+                condition = new Conditions.IsExpert();
+            else
+                condition = new Conditions.NotExpert();
+            LeadingConditionRule rule = new(condition);
+            rule.OnSuccess(new CommonDrop(itemType, chanceDenominator
+                , minimumDrops, maximumDrops));
+            npcLoot.Add(rule);
+        }
+        /// <summary>
+        /// 把指定灾厄分支中酸雨首领的乏燃料容器掉落原位替换为本工程版本；
+        /// 递归改写保留原生普通/专家概率、击杀进度条件与选项权重。
+        /// 该分支没有同名原生物品但存在首领时，改为补充一条固定掉落。
+        /// </summary>
+        /// <param name="npc">当前正在生成掉落的 NPC。</param>
+        /// <param name="npcLoot">该 NPC 的掉落表。</param>
+        /// <param name="modName">待匹配的灾厄分支内部模组名。</param>
+        private static void ReplaceSpentFuelContainerDrop(NPC npc, NPCLoot npcLoot
+            , string modName)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModNPC>("CragmawMire", out ModNPC cragmawMire)
+                || npc.type != cragmawMire.Type)
+                return;
+            int localType = ModContent.ItemType<SpentFuelContainer>();
+            if (!mod.TryFind<ModItem>("SpentFuelContainer", out ModItem native))
+            {
+                npcLoot.Add(ItemDropRule.Common(localType));
+                return;
+            }
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in npcLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, native.Type, localType, visited);
         }
         /// <summary>
         /// 在指定灾厄分支的 Yharon 掉落池中把原生 Dragon's Breath 替换为本工程版本。
@@ -337,7 +593,8 @@ namespace CalamityRebirth.NPCs
                     }
                     if (child is IEnumerable enumerable)
                     {
-                        foreach (object entry in enumerable)
+                        // 掉落规则可能直接保存字典；递归会改写字典值，因此先复制快照再遍历。
+                        foreach (object entry in enumerable.Cast<object>().ToArray())
                             changed |= ReplaceDropItemTypes(entry, nativeItemType
                                 , replacementItemType, visited);
                         continue;

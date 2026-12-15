@@ -237,6 +237,42 @@ namespace CalamityRebirth.Utilities
                 CalamityCompatUtil.TryAddBuff(player
                     , "CalamityModClassicPreTrailer", "GravityNormalizerBuff", 600);
         }
+        /// <summary>
+        /// 为命中的 NPC 施加终局爆炸共用的混合元素减益：
+        /// 原版灵液、诅咒狱火、霜燃与着火各一百二十帧，已加载灾厄分支的极寒冻结三十帧，
+        /// 以及硫火、冰河、瘟疫与圣火各一百二十帧；外部减益缺失时安全跳过。
+        /// </summary>
+        /// <param name="target">被终局爆炸命中的敌怪。</param>
+        internal static void ApplyExoDebuffs(NPC target)
+        {
+            target.AddBuff(BuffID.Ichor, 120);
+            target.AddBuff(BuffID.CursedInferno, 120);
+            target.AddBuff(BuffID.Frostburn, 120);
+            target.AddBuff(BuffID.OnFire, 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "ExoFreeze", 30);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "BrimstoneFlames", 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "GlacialState", 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "Plague", 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "HolyFlames", 120);
+        }
+        /// <summary>
+        /// 为 PvP 命中玩家施加与 NPC 相同的混合元素减益：
+        /// 原版灵液、诅咒狱火、霜燃与着火各一百二十帧，外部极寒冻结三十帧，
+        /// 外部硫火、冰河、瘟疫与圣火各一百二十帧；未加载对应灾厄分支时跳过该条。
+        /// </summary>
+        /// <param name="target">被 PvP 弹幕命中的玩家。</param>
+        internal static void ApplyExoDebuffs(Player target)
+        {
+            target.AddBuff(BuffID.Ichor, 120);
+            target.AddBuff(BuffID.CursedInferno, 120);
+            target.AddBuff(BuffID.Frostburn, 120);
+            target.AddBuff(BuffID.OnFire, 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "ExoFreeze", 30);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "BrimstoneFlames", 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "GlacialState", 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "Plague", 120);
+            CalamityCompatUtil.TryAddCalamityBuff(target, "HolyFlames", 120);
+        }
         internal static void Unload()
         {
             debuffs = null;

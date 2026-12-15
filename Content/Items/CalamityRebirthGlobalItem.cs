@@ -11,6 +11,8 @@ using CalamityRebirth.Content.Items.Accessories.HealthandMana;
 using CalamityRebirth.Content.Items.Accessories.Movement;
 using CalamityRebirth.Content.Items.Weapons.Magic;
 using CalamityRebirth.Content.Items.Weapons.Ranged;
+using CalamityRebirth.Content.Items.Weapons.Rogue;
+using CalamityRebirth.Content.Items.Weapons.Summon;
 using CalamityRebirth.Systems;
 using CalamityRebirth.Utilities;
 using Microsoft.Xna.Framework;
@@ -147,6 +149,14 @@ namespace CalamityRebirth.Content.Items
         {
             ReplaceArcherfishCrateLoot("CalamityMod", item, itemLoot, "HydrothermalCrate");
             ReplaceArcherfishCrateLoot("CalRD", item, itemLoot, "AbyssalCrate");
+            ReplaceSpentFuelContainerCrateLoot("CalamityMod", item, itemLoot
+                , "HydrothermalCrate");
+            ReplaceSpentFuelContainerCrateLoot("CalRD", item, itemLoot, "AbyssalCrate");
+            ReplaceMeowthrowerBagDrop(item, itemLoot);
+            ReplaceMepheticSprayerBagDrop(item, itemLoot);
+            ReplaceSpikecragBagDrop("CalamityMod", item, itemLoot);
+            ReplaceSpikecragBagDrop("CalamityModClassicPreTrailer", item, itemLoot);
+            ReplaceSpikecragBagDrop("CalRD", item, itemLoot);
             AddBloodGodBagDrops("CalamityMod", item, itemLoot);
             AddBloodGodBagDrops("CalamityModClassicPreTrailer", item, itemLoot);
             AddBloodGodBagDrops("CalRD", item, itemLoot);
@@ -405,6 +415,108 @@ namespace CalamityRebirth.Content.Items
                 ReplaceDropItemTypes(rule, nativeArcherfish.Type, localArcherfish, visited);
         }
         /// <summary>
+        /// 将指定灾厄分支匣子武器池中的乏燃料容器替换为本工程版本；
+        /// 只改写实际命中目标匣子的掉落规则，保留原有抽取权重和其他选项。
+        /// </summary>
+        /// <param name="modName">匣子所属灾厄分支的内部模组名。</param>
+        /// <param name="item">当前正在生成拾取物的匣子。</param>
+        /// <param name="itemLoot">该匣子的掉落表。</param>
+        /// <param name="crateName">匣子的内部类型名。</param>
+        private static void ReplaceSpentFuelContainerCrateLoot(string modName, Item item
+            , ItemLoot itemLoot, string crateName)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModItem>(crateName, out ModItem crate)
+                || item.type != crate.Type
+                || !mod.TryFind<ModItem>("SpentFuelContainer", out ModItem native))
+                return;
+            int localType = ModContent.ItemType<SpentFuelContainer>();
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in itemLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, native.Type, localType, visited);
+        }
+        /// <summary>
+        /// 把三个灾厄分支写入血肉墙专家宝藏袋的原生喵喵喷射器替换为本工程版本。
+        /// 修改发生在原掉落规则内部，因此保留各分支原有的三分之一权重或武器池结构。
+        /// </summary>
+        /// <param name="item">正在生成掉落的宝藏袋。</param>
+        /// <param name="itemLoot">宝藏袋掉落表。</param>
+        private static void ReplaceMeowthrowerBagDrop(Item item, ItemLoot itemLoot)
+        {
+            if (item.type != ItemID.WallOfFleshBossBag)
+                return;
+            int localType = ModContent.ItemType<Meowthrower>();
+            bool replaced = false;
+            foreach (string modName in new[]
+            {
+                "CalamityMod",
+                "CalamityModClassicPreTrailer",
+                "CalRD"
+            })
+            {
+                if (!ModLoader.TryGetMod(modName, out Mod mod)
+                    || !mod.TryFind<ModItem>("Meowthrower", out ModItem native))
+                    continue;
+                HashSet<object> visited = new();
+                foreach (IItemDropRule rule in itemLoot.Get().ToArray())
+                {
+                    if (!ReplaceDropItemTypes(rule, native.Type, localType, visited))
+                        continue;
+                    replaced = true;
+                    break;
+                }
+                if (replaced)
+                    break;
+            }
+            if (!replaced)
+                itemLoot.Add(ItemDropRule.Common(localType, 3));
+        }
+        /// <summary>
+        /// 把两个经典灾厄分支瘟疫使者歌莉娅宝藏袋中的原生瘟疫喷吐器替换为本工程版本。
+        /// 修改发生在原武器池规则内部，因此保留每个武器三分之一的袋内掉率。
+        /// </summary>
+        /// <param name="item">正在生成掉落的宝藏袋。</param>
+        /// <param name="itemLoot">宝藏袋掉落表。</param>
+        private static void ReplaceMepheticSprayerBagDrop(Item item, ItemLoot itemLoot)
+        {
+            int localType = ModContent.ItemType<MepheticSprayer>();
+            foreach (string modName in new[]
+            {
+                "CalamityModClassicPreTrailer",
+                "CalRD"
+            })
+            {
+                if (!ModLoader.TryGetMod(modName, out Mod mod)
+                    || !mod.TryFind<ModItem>("PlaguebringerGoliathBag", out ModItem bag)
+                    || item.type != bag.Type
+                    || !mod.TryFind<ModItem>("MepheticSprayer", out ModItem native))
+                    continue;
+                HashSet<object> visited = new();
+                foreach (IItemDropRule rule in itemLoot.Get().ToArray())
+                    ReplaceDropItemTypes(rule, native.Type, localType, visited);
+            }
+        }
+        /// <summary>
+        /// 把三个灾厄分支掠夺者宝藏袋中的原生尖刺岩法杖原位替换为本地版本。
+        /// 原地递归修改后仍由原武器池抽取，不会同时生成原生与本地两份。
+        /// </summary>
+        /// <param name="modName">灾厄分支内部模组名。</param>
+        /// <param name="item">正在生成掉落的物品。</param>
+        /// <param name="itemLoot">宝藏袋掉落表。</param>
+        private static void ReplaceSpikecragBagDrop(string modName, Item item
+            , ItemLoot itemLoot)
+        {
+            if (!ModLoader.TryGetMod(modName, out Mod mod)
+                || !mod.TryFind<ModItem>("RavagerBag", out ModItem bag)
+                || item.type != bag.Type
+                || !mod.TryFind<ModItem>("SpikecragStaff", out ModItem native))
+                return;
+            int localType = ModContent.ItemType<SpikecragStaff>();
+            HashSet<object> visited = new();
+            foreach (IItemDropRule rule in itemLoot.Get().ToArray())
+                ReplaceDropItemTypes(rule, native.Type, localType, visited);
+        }
+        /// <summary>
         /// 递归替换掉落规则对象中的物品类型整数。
         /// 支持顶层单物品规则、整数数组选项和链式规则，并通过访问集合避免重复遍历或循环引用。
         /// </summary>
@@ -457,7 +569,8 @@ namespace CalamityRebirth.Content.Items
                     }
                     if (child is IEnumerable enumerable)
                     {
-                        foreach (object entry in enumerable)
+                        // 掉落规则可能直接保存字典；递归会改写字典值，因此先复制快照再遍历。
+                        foreach (object entry in enumerable.Cast<object>().ToArray())
                             changed |= ReplaceDropItemTypes(entry, nativeItemType
                                 , replacementItemType, visited);
                         continue;

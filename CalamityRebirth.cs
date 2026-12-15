@@ -46,9 +46,11 @@ namespace CalamityRebirth
 			Instance = null;
 			BuffUtil.Unload();
 			CalamityCompatUtil.ClearBuffTypeCache();
+			CalamityCompatUtil.ClearDustTypeCache();
 			CalamityCompatUtil.ClearPlayerBoolBindings();
 			CalamityCompatUtil.ClearPlayerNumberBindings();
 			CalamityCompatUtil.ClearAstralBindings();
+			CalamityCompatUtil.ClearNpcBindings();
 			CalamityRebirthPlayer.ResetSilvaStaticCache();
 			CalamityRebirthPlayer.ResetTarragonStaticCache();
 			DamageUtil.Unload();

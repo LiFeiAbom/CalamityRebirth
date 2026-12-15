@@ -44,6 +44,31 @@ Buffs: {
 		Description: Cosmic power increases four-class critical strike chance by 10%
 	}
 
+	SolarSpirit: {
+		DisplayName: Solar Spirit
+		Description: The solar spirit will protect you
+	}
+
+	SolarSpiritGod: {
+		DisplayName: Solar God Spirit
+		Description: The solar god spirit will protect you
+	}
+
+	SiriusBuff: {
+		DisplayName: Sirius
+		Description: A bit too bright, but it helps you
+	}
+
+	RadiantResolutionBuff: {
+		DisplayName: Saros Possession
+		Description: A radiant aura protects you
+	}
+
+	MagicHatBuff: {
+		DisplayName: Magic Hat
+		Description: The hat carries your soul, bound by a contract
+	}
+
 	Enraged: {
 		DisplayName: Enraged
 		Description: Enemies are enraged
@@ -290,6 +315,121 @@ Items: {
 	CalamitasInferno: {
 		DisplayName: Lashes of Chaos
 		Tooltip: Watch the world burn...
+	}
+
+	SeafoamBomb: {
+		DisplayName: Seafoam Bomb
+		Tooltip:
+			'''
+			Throws a bomb that explodes into a bubble which deals extra damage to enemies
+			Stealth strikes are faster and explode into 5 bubbles
+			'''
+	}
+
+	BallisticPoisonBomb: {
+		DisplayName: Ballistic Poison Bomb
+		Tooltip:
+			'''
+			Throws a sticky bomb that explodes into spikes and poison clouds
+			Stealth strikes throw three at once
+			'''
+	}
+
+	DuststormInABottle: {
+		DisplayName: Duststorm in a Bottle
+		Tooltip:
+			'''
+			Explodes into a dust cloud
+			Stealth strikes form a more intense and longer lasting dust cloud
+			'''
+	}
+
+	SealedSingularity: {
+		DisplayName: Sealed Singularity
+		Tooltip:
+			'''
+			Shatters on impact, summoning a black hole that sucks in nearby enemies
+			Stealth strikes summon a black hole that lasts longer and sucks enemies with stronger force
+			'''
+	}
+
+	ConsecratedWater: {
+		DisplayName: Consecrated Water
+		Tooltip:
+			'''
+			The bottle is surprisingly dusty
+			Throws a holy flask of water that explodes into a sacred flame pillar on death
+			The pillar is destroyed if there's no tiles below it
+			Stealth strikes create three flame pillars instead of one on impact
+			'''
+	}
+
+	DesecratedWater: {
+		DisplayName: Desecrated Water
+		Tooltip:
+			'''
+			Throws an unholy flask of water that explodes into an explosion of bubbles on death
+			Stealth strikes spawn additional bubbles that inflict Ichor and Cursed Inferno
+			'''
+	}
+
+	SpentFuelContainer: {
+		DisplayName: Spent Fuel Container
+		Tooltip:
+			'''
+			War Never Changes
+			Throws a fuel container with trace amounts of plutonium that causes a nuclear explosion
+			The explosion does not occur if there are no tiles below it
+			Stealth strikes leave a lingering irradiated zone after the explosion dissipates
+			'''
+	}
+
+	TotalityBreakers: {
+		DisplayName: Totality Breakers
+		Tooltip:
+			'''
+			Explodes into highly flammable black tar
+			Tar oils enemies and sets them alight
+			Stealth strikes leak tar as they fly
+			'''
+	}
+
+	ShockGrenade: {
+		DisplayName: Shock Grenade
+		Tooltip:
+			'''
+			Throws a grenade that explodes into a burst of lightning
+			Stealth strikes cause the grenade to leave an electrifying aura when it explodes
+			'''
+	}
+
+	Penumbra: {
+		DisplayName: Penumbra
+		Tooltip:
+			'''
+			Throws a shadow bomb that explodes into homing souls
+			Stealth strikes make the bomb manifest on the cursor and explode into more souls
+			'''
+	}
+
+	StarofDestruction: {
+		DisplayName: Star of Destruction
+		Tooltip:
+			'''
+			Fires a huge destructive mine that explodes into destruction bolts
+			Amount of bolts scales with enemies hit, up to 16
+			Stealth strikes always explode into the max amount of bolts
+			'''
+	}
+
+	Supernova: {
+		DisplayName: Supernova
+		Tooltip:
+			'''
+			Creates a massive explosion on impact
+			Explodes into spikes and homing energy
+			Stealth strikes release energy as they fly
+			'''
 	}
 
 	ForbiddenSun: {
@@ -1087,9 +1227,59 @@ Items: {
 		Tooltip:
 			'''
 			[c/FF0000:THERE WILL BE BLOOD!]
-                        Can only be wielded after defeating the Devourer of Gods
+			Can only be wielded after defeating the Devourer of Gods
 			Hold left click to perform a relentless fourteen-frame slash
 			Strikes have a 30% increased critical strike chance
+			'''
+	}
+
+	SunSpiritStaff: {
+		DisplayName: Sun Spirit Staff
+		Tooltip: Summons a solar spirit to protect you
+	}
+
+	SunGodStaff: {
+		DisplayName: Sun God Staff
+		Tooltip: Summons a solar god spirit to protect you
+	}
+
+	Sirius: {
+		DisplayName: Sirius
+		Tooltip:
+			'''
+			Summons the brightest star in the night sky to shine upon your foes
+			Consumes 3 minion slots
+			Must be used from the hotbar
+			Its beam is calibrated to pierce 3 targets
+			'''
+	}
+
+	SarosPossession: {
+		DisplayName: Saros Possession
+		Tooltip:
+			'''
+			Gain absolute control over light itself
+			Summons a radiant aura
+			Consumes 4 minion slots
+			Must be used from the hotbar
+			Its power is calibrated to 4 minion slots
+			'''
+	}
+
+	SpikecragStaff: {
+		DisplayName: Spikecrag Staff
+		Tooltip: Summons a spikecrag sentry that launches spikes upward
+	}
+
+	TemporalUmbrella: {
+		DisplayName: Temporal Umbrella
+		Tooltip:
+			'''
+			[c/00BFFF:Surprisingly sturdy, I reckon this could defeat the Mafia in a single blow]
+			Summons a magic hat to hover above your head
+			The hat will release a variety of objects to assault your foes
+			Requires 5 minion slots to use
+			There can only be one
 			'''
 	}
 
@@ -1151,6 +1341,65 @@ Items: {
 			Polaris Boost grants +2 defense and +1% damage reduction
 			Switching held items clears all Northern Star energy
 			'It carries the mark of the Northern Star'
+			'''
+	}
+
+	TerraFlameburster: {
+		DisplayName: Terra Flameburster
+		Tooltip: 80% chance to not consume gel
+	}
+
+	Meowthrower: {
+		DisplayName: Meowthrower
+		Tooltip:
+			'''
+			50% chance to not consume gel
+			Fires blue and pink flames that emit meows on enemy hits
+			'''
+	}
+
+	MepheticSprayer: {
+		DisplayName: Blight Spewer
+		Tooltip: ""
+	}
+
+	BrimstoneFlamesprayer: {
+		DisplayName: Havoc's Breath
+		Tooltip: ""
+	}
+
+	ElementalEruption: {
+		DisplayName: Elemental Eruption
+		Tooltip:
+			'''
+			90% chance to not consume gel
+			Fires a spread of rainbow flames
+			'''
+	}
+
+	CleansingBlaze: {
+		DisplayName: Cleansing Blaze
+		Tooltip: 90% chance to not consume gel
+	}
+
+	Photoviscerator: {
+		DisplayName: Photoviscerator
+		Tooltip:
+			'''
+			90% chance to not consume gel
+			Fires a stream of exo flames and light that explodes into homing sparks
+			Right click to fire homing flares which stick to enemies and incinerate them
+			'''
+	}
+
+	HalleysInferno: {
+		DisplayName: Halley's Inferno
+		Tooltip:
+			'''
+			Halley came sooner than expected
+			Fires a flaming comet
+			50% chance to not consume gel
+			Right click to zoom out
 			'''
 	}
 
@@ -1699,6 +1948,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Increases heart pickup range
 			Enemies have a chance to drop extra hearts
 			25% chance to gain life regeneration when struck
@@ -1718,6 +1968,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Reduces enemy spawn rates
 			Increases heart pickup range
 			Enemies have a chance to drop extra hearts
@@ -1740,6 +1991,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			50% increased summon damage
 			Reduces enemy spawn rates
 			Increases heart pickup range
@@ -1770,6 +2022,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Reduces enemy spawn rates
 			Increases heart pickup range
 			Enemies have a chance to drop extra hearts
@@ -1789,6 +2042,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Reduces enemy spawn rates
 			Increases heart pickup range
 			Enemies have a chance to drop extra hearts
@@ -1826,6 +2080,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Greatly increases life regeneration and increases enemy aggro
 			Damaged enemies may drop hearts or mana stars
 			Enemies killed during a Blood Moon may drop Blood Orbs
@@ -1845,6 +2100,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Greatly increases life regeneration
 			Damaged enemies may drop hearts or mana stars
 			Enemies killed during a Blood Moon may drop Blood Orbs
@@ -1864,6 +2120,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Greatly increases life regeneration
 			Damaged enemies may drop hearts or mana stars
 			Enemies killed during a Blood Moon may drop Blood Orbs
@@ -1882,6 +2139,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			55% increased summon damage
 			Greatly increases life regeneration
 			Damaged enemies may drop hearts or mana stars
@@ -1901,6 +2159,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Greatly increases life regeneration
 			Damaged enemies may drop hearts or mana stars
 			Enemies killed during a Blood Moon may drop Blood Orbs
@@ -1944,6 +2203,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			You are immune to almost all debuffs
 			All projectiles spawn healing leaf orbs on enemy hits
 			Maximum run speed and acceleration increased by 5%
@@ -1961,6 +2221,7 @@ Items: {
 		Tooltip: 13% increased ranged damage and critical strike chance
 		SetBonus:
 			'''
+			   
 			You are immune to almost all debuffs
 			All projectiles spawn healing leaf orbs on enemy hits
 			Maximum run speed and acceleration increased by 5%
@@ -1982,6 +2243,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			You are immune to almost all debuffs
 			All projectiles spawn healing leaf orbs on enemy hits
 			Maximum run speed and acceleration increased by 5%
@@ -2004,6 +2266,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			75% increased summon damage
 			You are immune to almost all debuffs
 			All projectiles spawn healing leaf orbs on enemy hits
@@ -2025,6 +2288,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			You are immune to almost all debuffs
 			All projectiles spawn healing leaf orbs on enemy hits
 			Maximum run speed and acceleration increased by 5%
@@ -2069,6 +2333,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Grants melee Tarragon, Bloodflare, God Slayer, and Silva armor effects
 			All projectile hits spawn healing auric orbs
 			Maximum run speed and acceleration increased by 10%
@@ -2088,6 +2353,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Grants ranged Tarragon, Bloodflare, God Slayer, and Silva armor effects
 			All projectile hits spawn healing auric orbs
 			Maximum run speed and acceleration increased by 10%
@@ -2107,6 +2373,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Grants rogue Tarragon, Bloodflare, God Slayer, and Silva armor effects
 			All projectile hits spawn healing auric orbs
 			Maximum run speed and acceleration increased by 10%
@@ -2132,6 +2399,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Grants summon Tarragon, Bloodflare, God Slayer, and Silva armor effects
 			All projectile hits spawn healing auric orbs
 			Maximum run speed and acceleration increased by 10%
@@ -2153,6 +2421,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Grants magic Tarragon, Bloodflare, God Slayer, and Silva armor effects
 			All projectile hits spawn healing auric orbs
 			Maximum run speed and acceleration increased by 10%
@@ -2182,6 +2451,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Fatal damage heals you for {1} HP instead of killing you
 			This effect has a 45-second cooldown
 			While the cooldown is active you gain 10% increased all damage
@@ -2200,6 +2470,7 @@ Items: {
 		Tooltip: 14% increased ranged damage and critical strike chance
 		SetBonus:
 			'''
+			   
 			Fatal damage heals you for {1} HP instead of killing you
 			This effect has a 45-second cooldown
 			While the cooldown is active you gain 10% increased all damage
@@ -2223,6 +2494,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			65% increased summon damage
 			Fatal damage heals you for {1} HP instead of killing you
 			This effect has a 45-second cooldown
@@ -2253,6 +2525,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Fatal damage heals you for {1} HP instead of killing you
 			This effect has a 45-second cooldown
 			While the cooldown is active you gain 10% increased all damage
@@ -2277,6 +2550,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Fatal damage heals you for {1} HP instead of killing you
 			This effect has a 45-second cooldown
 			While the cooldown is active you gain 10% increased all damage
@@ -2298,6 +2572,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			100% increased all damage
 			Weapon and projectile hits inflict 5 seconds of Demonshade Burn
 			Shadowbeams and demon scythes fall when you are hit
@@ -2344,6 +2619,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			5% increased melee damage and critical strike chance
 			30% increased melee attack speed and 20% increased movement speed
 			Melee projectiles explode on hit
@@ -2363,6 +2639,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			10% increased magic damage and critical strike chance
 			Magic projectile hits grant Reaver Mage Power for 3 seconds
 			Every 90 frames, releases sixteen spore clouds and poisons nearby enemies
@@ -2380,6 +2657,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Every 2.5 seconds, the next ranged attack that does not use channeling is charged
 			The charged attack launches three homing rockets
 			'''
@@ -2395,6 +2673,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			An additional 60% increased whip attack speed and 50% increased whip range
 			Summons a Reaver Orb that does not use a minion slot
 			The orb fires green beams and periodically releases spore clouds
@@ -2411,6 +2690,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			+115 maximum stealth
 			Each rogue projectile spawns a homing life shard every 60 frames
 			'''
@@ -2444,6 +2724,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			All projectile types gain cosmic effects on enemy hits
 			Taking damage grants 4 seconds of Xeroc Rage and Xeroc Wrath
 			Below 50% life, continuously grants vanilla Wrath and Rage
@@ -2483,6 +2764,7 @@ Items: {
 			'''
 		SetBonus:
 			'''
+			   
 			Increases armor penetration by 50
 			Increases all damage and critical strike chance by 10%
 			Short-ranged tentacles heal you by sucking enemy life
@@ -2556,6 +2838,19 @@ Projectiles: {
 	PolarStar.DisplayName: Polar Star
 	ChargedBlast2.DisplayName: Polar Split
 	ArcherfishShot.DisplayName: Water Round
+	TerraFireGreen.DisplayName: Terra Flame
+	TerraFireGreen2.DisplayName: Rainbow Flame
+	HalleysComet.DisplayName: Halley's Comet
+	EssenceFire.DisplayName: Purple Exo Flame
+	ExoFire.DisplayName: Fire
+	ExoLightBurst.DisplayName: Exo Flare
+	ExoLightBomb.DisplayName: Exo Light
+	ExoLight.DisplayName: Light
+	ExoSpark.DisplayName: Exo Spark
+	MeowFire.DisplayName: Blue Meow Flame
+	MeowFire2.DisplayName: Pink Meow Flame
+	CorossiveFlames.DisplayName: Flames
+	BrimstoneFireFriendly.DisplayName: Fire
 	SeaDragonRocket.DisplayName: RPG
 	DragonsBreathRound.DisplayName: Dragon's Breath Round
 	DragonsBreathExplosion.DisplayName: Explosion
@@ -2565,6 +2860,39 @@ Projectiles: {
 	FabOrb.DisplayName: Fab Orb
 	FabBolt.DisplayName: Fab Bolt
 	AbyssalMirrorProjectile.DisplayName: Abyssal Mirror Projectile
+	SeafoamBombProj.DisplayName: Seafoam Bomb
+	SeafoamBubble.DisplayName: Seafoam Bubble
+	BallisticPoisonBombProj.DisplayName: Poison Bomb
+	BallisticPoisonBombSpike.DisplayName: Spike
+	BallisticPoisonCloud.DisplayName: Cloud
+	DuststormInABottleProj.DisplayName: Duststorm
+	DuststormCloud.DisplayName: Cloud
+	DuststormCloudStealth.DisplayName: Cloud
+	SealedSingularityProj.DisplayName: Sealed Singularity
+	SealedSingularityGore.DisplayName: Sealed Singularity Fragment
+	SealedSingularityBlackhole.DisplayName: Blackhole
+	ConsecratedWaterProjectile.DisplayName: Consecrated Water
+	BlueFlamePillar.DisplayName: Flame Pillar
+	DesecratedWaterProj.DisplayName: Desecrated Water
+	DesecratedBubble.DisplayName: Bubble
+	SpentFuelContainerProjectile.DisplayName: Spent Fuel Container
+	SulphuricNukesplosion.DisplayName: Nuke
+	TotalityFlask.DisplayName: Totality Flask
+	TotalityTar.DisplayName: Totality Tar
+	TotalityFire.DisplayName: Fire
+	TotalMeltdown.DisplayName: Explosion
+	ShockGrenadeProjectile.DisplayName: Shock Grenade
+	ShockGrenadeExplosion.DisplayName: Shock Grenade Explosion
+	ShockGrenadeBolt.DisplayName: Bolt
+	ShockTeslaAura.DisplayName: Electrifying Aura
+	PenumbraBomb.DisplayName: Penumbra Bomb
+	PenumbraSoul.DisplayName: Penumbra Soul
+	DestructionStar.DisplayName: Star of Destruction
+	DestructionBolt.DisplayName: Destruction Bolt
+	SupernovaBomb.DisplayName: Supernova Bomb
+	SupernovaBoom.DisplayName: Explosion
+	SupernovaHoming.DisplayName: Supernova Energy
+	SupernovaSpike.DisplayName: Spike
 	EclipseMirrorBurst.DisplayName: Eclipse Mirror Burst
 	NanotechBlade.DisplayName: Nanotech Blade
 	NebulaStar.DisplayName: Nebula Star
@@ -2634,6 +2962,25 @@ Projectiles: {
 	XerocBlast.DisplayName: Xeroc Blast
 	XerocHealOrb.DisplayName: Xeroc Heal Orb
 	OmegaBlueTentacle.DisplayName: Omega Blue Tentacle
+	SolarPixie.DisplayName: Solar Pixie
+	SolarGod.DisplayName: Solar God
+	SolarBeam.DisplayName: Solar Beam
+	SiriusMinion.DisplayName: Sirius
+	SiriusBeam.DisplayName: Sirius Beam
+	SiriusExplosion.DisplayName: Sirius Explosion
+	RadiantResolutionAura.DisplayName: Saros Possession
+	RadiantResolutionFire.DisplayName: Radiant Fire
+	RadiantResolutionOrb.DisplayName: Radiant Sun
+	Spikecrag.DisplayName: Spikecrag
+	SpikecragSpike.DisplayName: Spikecrag Spike
+	MagicHat.DisplayName: Magic Hat
+	MagicUmbrella.DisplayName: Magic Umbrella
+	MagicRifle.DisplayName: Magic Rifle
+	MagicBullet.DisplayName: Magic Bullet
+	MagicHammer.DisplayName: Magic Hammer
+	MagicAxe.DisplayName: Magic Axe
+	MagicBird.DisplayName: Magic Bird
+	MagicBat.DisplayName: Magic Bat
 }
 
 Keybinds: {
